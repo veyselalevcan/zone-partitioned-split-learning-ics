@@ -1,0 +1,157 @@
+# SWaT (iTrust) plant topology for defensive risk analysis.
+# Sources: Goh et al., "A Dataset to Support Research in the Design of Secure Water
+# Treatment Systems" (CRITIS 2016): Level 1 star network between SCADA and six PLCs,
+# Level 0 ring network per stage between sensors/actuators and their PLC; SCADA, HMI,
+# engineering workstation and historian at the supervisory level; wired or wireless links.
+#
+# criticality : importance of the asset in [0, 1]
+# features    : telemetry tags owned by the asset (localises K1 culprits)
+# plc         : controller of a process asset
+# hazard      : physical consequence text used by the XAI report
+# weaknesses  : weakness classes (CWE) present; set `mitigated: true` when controlled
+# safeguards  : protective controls that damp arriving impact (present: false = absent)
+
+assets:
+  l1_network:
+    name: Level 1 control network (star)
+    level: L1
+    criticality: 0.6
+    weaknesses:
+      - {cwe: CWE-1188, name: "Flat control network without segmentation between stages", exploitability: 0.8, mitigated: false}
+
+  scada:
+    name: SCADA workstation
+    level: L2
+    criticality: 0.8
+    weaknesses:
+      - {cwe: CWE-345, name: "Displays PLC values without data-authenticity verification", exploitability: 0.8, mitigated: false}
+
+  hmi:
+    name: Operator HMI
+    level: L2
+    criticality: 0.7
+
+  historian:
+    name: Historian
+    level: L2
+    criticality: 0.5
+
+  eng_ws:
+    name: Engineering workstation
+    level: L2
+    criticality: 0.9
+
+  plc1: {name: PLC-1 (raw water),        level: L1, criticality: 0.9, weaknesses: &plcw [
+          {cwe: CWE-306, name: "Control-protocol messages accepted without authentication", exploitability: 0.9, mitigated: false},
+          {cwe: CWE-345, name: "Field values accepted without authenticity check", exploitability: 0.85, mitigated: false},
+          {cwe: CWE-319, name: "Cleartext control traffic", exploitability: 0.8, mitigated: false}]}
+  plc2: {name: PLC-2 (chemical dosing),  level: L1, criticality: 0.9, weaknesses: *plcw}
+  plc3: {name: PLC-3 (ultrafiltration),  level: L1, criticality: 0.9, weaknesses: *plcw}
+  plc4: {name: PLC-4 (dechlorination),   level: L1, criticality: 0.9, weaknesses: *plcw}
+  plc5: {name: PLC-5 (reverse osmosis),  level: L1, criticality: 0.9, weaknesses: *plcw}
+  plc6: {name: PLC-6 (backwash),         level: L1, criticality: 0.8, weaknesses: *plcw}
+
+  p1_tank:
+    name: Stage 1 raw water tank T-101 and inlet valve
+    level: L0
+    plc: plc1
+    criticality: 0.8
+    features: [FIT101, LIT101, MV101]
+    hazard: "Tank T-101 overflow or underflow"
+  p1_pumps:
+    name: Stage 1 transfer pumps P-101/P-102
+    level: L0
+    plc: plc1
+    criticality: 0.7
+    features: [P101, P102]
+    hazard: "Pump dry-running damage; pipe over-pressure"
+  p2_dosing:
+    name: Stage 2 chemical dosing (NaCl, HCl, NaOCl)
+    level: L0
+    plc: plc2
+    criticality: 0.9
+    features: [AIT201, AIT202, AIT203, FIT201, MV201, P201, P202, P203, P204, P205, P206]
+    hazard: "Wrong chemical dosing; water-quality deviation"
+  p3_uf:
+    name: Stage 3 ultrafiltration and tank T-301
+    level: L0
+    plc: plc3
+    criticality: 0.8
+    features: [DPIT301, FIT301, LIT301, MV301, MV302, MV303, MV304, P301, P302]
+    hazard: "Tank T-301 overflow or underflow; UF membrane damage"
+  p4_dechlor:
+    name: Stage 4 dechlorination (UV, NaHSO3) and tank T-401
+    level: L0
+    plc: plc4
+    criticality: 0.85
+    features: [AIT401, AIT402, FIT401, LIT401, P401, P402, P403, P404, UV401]
+    hazard: "Residual chlorine reaches the RO membranes; tank T-401 overflow or underflow"
+  p5_ro:
+    name: Stage 5 reverse osmosis
+    level: L0
+    plc: plc5
+    criticality: 0.9
+    features: [AIT501, AIT502, AIT503, AIT504, FIT501, FIT502, FIT503, FIT504, P501, P502, PIT501, PIT502, PIT503]
+    hazard: "RO membrane damage; reduced product output"
+  p6_backwash:
+    name: Stage 6 RO permeate transfer and UF backwash
+    level: L0
+    plc: plc6
+    criticality: 0.6
+    features: [FIT601, P601, P602, P603]
+    hazard: "UF backwash disruption"
+  product_water:
+    name: Treated water to consumers
+    level: L0
+    criticality: 1.0
+    hazard: "Out-of-specification water delivered to consumers"
+    safeguards:
+      - {id: quality_hold, name: "Independent water-quality hold before distribution", protects: [S], effectiveness: 0.8, present: false}
+
+# Directed edges: impact on `src` reaches `dst` with probability `p`; `carries` lists the
+# impact dimensions (C, I, A, S) that travel along the edge.
+edges:
+  # supervisory <-> control network
+  - {src: l1_network, dst: scada,     type: network, p: 0.8, carries: [C, I, A]}
+  - {src: l1_network, dst: historian, type: network, p: 0.7, carries: [C, I]}
+  - {src: scada,      dst: hmi,       type: data,    p: 0.9, carries: [I, A]}
+  - {src: eng_ws,     dst: l1_network,type: network, p: 0.8, carries: [C, I, A]}
+  - {src: l1_network, dst: plc1, type: network, p: 0.9, carries: [C, I, A]}
+  - {src: l1_network, dst: plc2, type: network, p: 0.9, carries: [C, I, A]}
+  - {src: l1_network, dst: plc3, type: network, p: 0.9, carries: [C, I, A]}
+  - {src: l1_network, dst: plc4, type: network, p: 0.9, carries: [C, I, A]}
+  - {src: l1_network, dst: plc5, type: network, p: 0.9, carries: [C, I, A]}
+  - {src: l1_network, dst: plc6, type: network, p: 0.9, carries: [C, I, A]}
+  - {src: plc1, dst: l1_network, type: data, p: 0.9, carries: [I, A]}
+  - {src: plc2, dst: l1_network, type: data, p: 0.9, carries: [I, A]}
+  - {src: plc3, dst: l1_network, type: data, p: 0.9, carries: [I, A]}
+  - {src: plc4, dst: l1_network, type: data, p: 0.9, carries: [I, A]}
+  - {src: plc5, dst: l1_network, type: data, p: 0.9, carries: [I, A]}
+  - {src: plc6, dst: l1_network, type: data, p: 0.9, carries: [I, A]}
+  # Level 0 rings: PLC control and field sensing
+  - {src: plc1, dst: p1_tank,     type: control, p: 0.95, carries: [I, A, S]}
+  - {src: plc1, dst: p1_pumps,    type: control, p: 0.95, carries: [I, A, S]}
+  - {src: plc2, dst: p2_dosing,   type: control, p: 0.95, carries: [I, A, S]}
+  - {src: plc3, dst: p3_uf,       type: control, p: 0.95, carries: [I, A, S]}
+  - {src: plc4, dst: p4_dechlor,  type: control, p: 0.95, carries: [I, A, S]}
+  - {src: plc5, dst: p5_ro,       type: control, p: 0.95, carries: [I, A, S]}
+  - {src: plc6, dst: p6_backwash, type: control, p: 0.95, carries: [I, A, S]}
+  - {src: p1_tank,     dst: plc1, type: sensing, p: 0.9, carries: [I]}
+  - {src: p2_dosing,   dst: plc2, type: sensing, p: 0.9, carries: [I]}
+  - {src: p3_uf,       dst: plc3, type: sensing, p: 0.9, carries: [I]}
+  - {src: p4_dechlor,  dst: plc4, type: sensing, p: 0.9, carries: [I]}
+  - {src: p5_ro,       dst: plc5, type: sensing, p: 0.9, carries: [I]}
+  - {src: p6_backwash, dst: plc6, type: sensing, p: 0.9, carries: [I]}
+  # cross-stage interlocks (e.g. PLC-1 pumping depends on the T-301 level)
+  - {src: plc3, dst: plc1, type: interlock, p: 0.7, carries: [I, A]}
+  - {src: plc4, dst: plc3, type: interlock, p: 0.7, carries: [I, A]}
+  - {src: plc5, dst: plc4, type: interlock, p: 0.6, carries: [I, A]}
+  # physical water flow
+  - {src: p1_tank,     dst: p1_pumps,      type: physical, p: 0.9, carries: [A, S]}
+  - {src: p1_pumps,    dst: p2_dosing,     type: physical, p: 0.9, carries: [A, S]}
+  - {src: p2_dosing,   dst: p3_uf,         type: physical, p: 0.85, carries: [A, S]}
+  - {src: p3_uf,       dst: p4_dechlor,    type: physical, p: 0.85, carries: [A, S]}
+  - {src: p4_dechlor,  dst: p5_ro,         type: physical, p: 0.85, carries: [A, S]}
+  - {src: p5_ro,       dst: product_water, type: physical, p: 0.8, carries: [A, S]}
+  - {src: p5_ro,       dst: p6_backwash,   type: physical, p: 0.7, carries: [A]}
+  - {src: p6_backwash, dst: p3_uf,         type: physical, p: 0.7, carries: [A]}

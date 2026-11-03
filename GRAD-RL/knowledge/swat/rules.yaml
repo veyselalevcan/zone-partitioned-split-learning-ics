@@ -1,0 +1,81 @@
+# Response actions for SWaT.
+#   cost       : operational cost per use (K4 reward units)
+#   reversible : irreversible actions always require a human (gate.always_human_actions)
+#   effects    : generic roles used by the K4 environment
+#                stop_source  - the offending traffic/host is cut off
+#                clear_latch  - controller/actuator state returned to the control logic
+#                verify       - operator switched to verified/redundant readings
+#                isolate      - asset disconnected from the control network (ongoing cost)
+#                shutdown     - safe stop of the plant (ends the incident)
+#                notify       - operator informed
+actions:
+  MONITOR:             {cost: 0.0,  reversible: true,  effects: [],            description: "Keep observing; no intervention."}
+  ALERT_OPERATOR:      {cost: 0.05, reversible: true,  effects: [notify],      description: "Notify the operator with the XAI report."}
+  BLOCK_SOURCE:        {cost: 0.3,  reversible: true,  effects: [stop_source], description: "Block the unauthorised host on the Level 1 network (switch ACL)."}
+  RESTORE_PLC_STATE:   {cost: 0.5,  reversible: true,  effects: [clear_latch], description: "Return the affected stage to automatic control with last-known-good setpoints."}
+  VERIFY_SENSORS:      {cost: 0.2,  reversible: true,  effects: [verify],      description: "Cross-check the affected measurements against redundant/manual readings."}
+  ISOLATE_PLC_NETWORK: {cost: 1.5,  reversible: false, effects: [stop_source, isolate], description: "Put the affected stage in local control, disconnected from Level 1."}
+  EMERGENCY_SHUTDOWN:  {cost: 30.0, reversible: false, effects: [shutdown],    description: "Bring the plant to a safe stop (production lost)."}
+
+# IFTTT rules: IF all conditions hold THEN the effects apply.
+# Conditions: technique_in, technique_contains, weakness_unmitigated [asset, CWE],
+#             k1_alarm, k2_conf_lt, k2_conf_ge, risk_ge, hazard_ge (normalised hazard index)
+# Effects:    consequence, mitigations, allow, deny, escalate_risk
+# MONITOR and ALERT_OPERATOR are always allowed.
+rules:
+  - id: R01_UNAUTHENTICATED_CONTROL
+    if:
+      technique_in: [T0855, T0856, T0855+T0856]
+      weakness_unmitigated: [l1_network, CWE-1188]
+    then:
+      consequence: "The Level 1 network is flat, so an unauthorised host can reach every PLC; cutting it off stops further manipulation."
+      mitigations: ["Segment Level 1 per stage", "Allow-list control-protocol peers on each PLC"]
+      allow: [BLOCK_SOURCE, ISOLATE_PLC_NETWORK]
+
+  - id: R02_ACTUATOR_MANIPULATION
+    if:
+      technique_contains: T0855
+    then:
+      consequence: "Actuator states deviate from the control logic and stay latched until control is restored."
+      mitigations: ["Authenticate control commands (CWE-306)", "Alarm on actuator state changes not issued by the PLC program"]
+      allow: [BLOCK_SOURCE, RESTORE_PLC_STATE]
+
+  - id: R03_SPOOFED_MEASUREMENT
+    if:
+      technique_contains: T0856
+    then:
+      consequence: "Reported measurements are not trustworthy; the controller and operator may act on false values."
+      mitigations: ["Authenticate field values (CWE-345)", "Add physics-based consistency checks between stages"]
+      allow: [BLOCK_SOURCE, VERIFY_SENSORS, RESTORE_PLC_STATE]
+
+  - id: R04_HAZARD_NEAR_LIMIT
+    if:
+      hazard_ge: 0.85
+    then:
+      consequence: "A tank level is within 15 % of its overflow/underflow limit."
+      mitigations: ["Hard-wired high/low level trips independent of the PLC"]
+      allow: [RESTORE_PLC_STATE, EMERGENCY_SHUTDOWN]
+      escalate_risk: 9.5
+
+  - id: R05_UNKNOWN_ANOMALY
+    if:
+      technique_in: [UNKNOWN]
+      k1_alarm: true
+    then:
+      consequence: "The anomaly does not match a known technique; treated as a possible new variant with conservative risk."
+      mitigations: ["Analyst triage of the culprit stage"]
+      allow: [BLOCK_SOURCE, VERIFY_SENSORS]
+
+  - id: R06_LOW_CONFIDENCE
+    if:
+      k2_conf_lt: 0.6
+    then:
+      consequence: "Classification confidence is low; isolating a stage is not justified on this evidence."
+      deny: [ISOLATE_PLC_NETWORK]
+
+  - id: R07_NO_ALARM
+    if:
+      k1_alarm: false
+      technique_in: [Normal]
+    then:
+      consequence: "No anomaly; normal operation."

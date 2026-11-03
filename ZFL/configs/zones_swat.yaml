@@ -1,0 +1,30 @@
+# Zone partition for SWaT (DESIGN.md D1): 5 zones, P5 and P6 merged.
+# A tag belongs to the stage given by its first digit (FIT101 -> 1, P602 -> 6).
+grad_rl_config: ../GRAD-RL/configs/swat.yaml   # relative to the ZFL root
+
+zones:
+  Z1:  {stages: [1]}
+  Z2:  {stages: [2]}
+  Z3:  {stages: [3]}
+  Z4:  {stages: [4]}
+  Z56: {stages: [5, 6]}
+
+# Zone-local LSTM-AE (DESIGN.md D2); all other K1 settings from the GRAD-RL config
+zone_k1: {hidden: 32, latent: 8}
+
+# Cross-zone signals sent in clear over the conduit (D4, D7)
+conduit_signals:
+  invariants: [P101, P102, FIT201, FIT301, LIT301]
+  hazard: [LIT101, LIT401]
+
+# Measured-impact label (DESIGN.md 5.2)
+impact:
+  quantiles: [0.1, 99.9]      # train-normal range per continuous tag, in percent
+  min_out_s: 30               # a tag counts if it stays outside the range this long
+  after_s: 300                # attack window is extended by this much
+  pre_s: 300                  # a tag already outside the range in the 300 s before the attack does not count
+  exclude: [AIT201, P201]     # regime change on 30 Dec (GRAD-RL v2)
+  # Rule revision 1 (2026-10-30, before any ZFL detector existed): analyser tags drift slowly during
+  # the attack week (AIT502 alone flagged 6 attacks incl. P1 level attacks), so they mark drift, not
+  # process impact. The first run (with AIT) is kept as labels/cross_stage_2015_rule0.csv.
+  exclude_prefix: [AIT]

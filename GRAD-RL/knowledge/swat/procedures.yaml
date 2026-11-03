@@ -1,0 +1,53 @@
+# Technique models for SWaT (MITRE ATT&CK for ICS identifiers), written for defence:
+# which assets a technique affects, which weakness classes it depends on, and the impact
+# dimensions (C, I, A, S in [0, 1]) on the affected assets.
+#
+# "$target" = asset that owns the K1 culprit sensor; "$target_plc" = its controller.
+# steps[].requires lists (asset, CWE) preconditions; K3 uses them for the sustainment
+# likelihood and the XAI report shows whether each is still open or mitigated.
+
+techniques:
+  T0856:
+    name: Spoof Reporting Message
+    tactic: Evasion
+    summary: "Field values reported to the controller do not match the physical process."
+    steps:
+      - {technique: T0846, name: Remote System Discovery, tactic: Discovery, src: l1_network, dst: $target_plc, requires: [[l1_network, CWE-1188]]}
+      - {technique: T0856, name: Spoof Reporting Message, tactic: Evasion, src: l1_network, dst: $target_plc, requires: [[$target_plc, CWE-345]]}
+    impacts:
+      $target_plc: {I: 0.5}
+      $target: {I: 0.7, A: 0.4, S: 0.35}
+      scada: {I: 0.5}
+    consequence: "The controller acts on false values; {target_hazard}."
+    expected_assets: [$target]
+
+  T0855:
+    name: Unauthorized Command Message
+    tactic: Impair Process Control
+    summary: "Actuators are driven by commands that did not come from the control logic."
+    steps:
+      - {technique: T0846, name: Remote System Discovery, tactic: Discovery, src: l1_network, dst: $target_plc, requires: [[l1_network, CWE-1188]]}
+      - {technique: T0855, name: Unauthorized Command Message, tactic: Impair Process Control, src: l1_network, dst: $target_plc, requires: [[$target_plc, CWE-306]]}
+      - {technique: T0831, name: Manipulation of Control, tactic: Impact, src: $target_plc, dst: $target, requires: []}
+    impacts:
+      $target_plc: {I: 0.6}
+      $target: {I: 0.6, A: 0.8, S: 0.5}
+    consequence: "Actuators deviate from the control logic; {target_hazard}."
+    expected_assets: [$target]
+
+  T0855+T0856:
+    name: Unauthorized Command + Spoofed Reporting (multi-point)
+    tactic: Impair Process Control
+    summary: "Actuators are commanded while the related measurements are falsified, hiding the effect."
+    combine: [T0855, T0856]
+    consequence: "Process is driven off-specification while the operator view is masked; {target_hazard}."
+    expected_assets: [$target]
+
+  UNKNOWN:
+    name: Unclassified anomaly
+    tactic: Unknown
+    summary: "K1 raised an alarm that K2 does not attribute to a known technique."
+    steps: []
+    generic_impact: {I: 0.5, A: 0.5, S: 0.4}
+    consequence: "Unknown behaviour on the culprit asset; {target_hazard}. Conservative risk applied until analysts classify it."
+    expected_assets: [$target]

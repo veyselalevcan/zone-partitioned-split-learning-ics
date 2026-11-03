@@ -1,0 +1,104 @@
+# Response actions available in the GRFICSv3 testbed.
+# cost     : operational cost per use (reward units in K4)
+# reversible: false actions always go to a human (see gate.always_human_actions)
+actions:
+  MONITOR:             {cost: 0.0,  effects: [], reversible: true,  description: "Keep observing; no intervention."}
+  ALERT_OPERATOR:      {cost: 0.05, effects: [notify], reversible: true,  description: "Notify the operator with the XAI report."}
+  BLOCK_SOURCE:        {cost: 0.3,  effects: [stop_source], reversible: true,  description: "Block the offending host at the Docker host firewall."}
+  RESTORE_PLC_STATE:   {cost: 0.5,  effects: [clear_latch], reversible: true,  description: "Return the PLC to run state with last-known-good setpoints."}
+  VERIFY_HMI:          {cost: 0.2,  effects: [verify], reversible: true,  description: "Switch operator to field values (input registers) and flag HMI values as untrusted."}
+  ISOLATE_PLC_NETWORK: {cost: 1.5,  effects: [stop_source, isolate], reversible: false, description: "Disconnect the PLC from the OT bridge (HMI loses view and control)."}
+  EMERGENCY_SHUTDOWN:  {cost: 30.0, effects: [shutdown], reversible: false, description: "Bring the reactor to a safe stop (production lost)."}
+
+# IFTTT rules. A rule fires when ALL conditions under `if` hold.
+#
+# Conditions:
+#   technique_in        : detected technique (K2/K3) is one of the list
+#   technique_contains  : detected technique string contains this ID
+#   weakness_unmitigated: [asset, CWE] is present and not mitigated in the topology
+#   k1_alarm            : true / false
+#   k2_conf_lt/ge       : K2 top-class probability below / at least the value
+#   raw_ge / raw_le     : latest raw telemetry value >= / <= value
+#   risk_ge             : K3 risk (before escalation) >= value
+#
+# Effects:
+#   consequence  : sentence added to the XAI report
+#   mitigations  : longer-term fixes (shown in the report)
+#   allow        : actions this rule allows (PPO shield = union of allowed actions)
+#   deny         : actions this rule forbids (removed after the union)
+#   escalate_risk: raise the final risk to at least this value
+# MONITOR and ALERT_OPERATOR are always allowed.
+rules:
+  - id: R01_UNAUTH_MODBUS_WRITE
+    if:
+      technique_in: [T0813, T0836, T0856, T0813+T0836]
+      weakness_unmitigated: [plc, CWE-306]
+    then:
+      consequence: "Any host on the OT bridge can write PLC memory without authentication (CWE-306), so the attacker can repeat the write every scan."
+      mitigations: ["Allow-list Modbus/TCP writers on OpenPLC", "Move the attacker-reachable segment behind an OT firewall/DMZ"]
+      allow: [BLOCK_SOURCE, ISOLATE_PLC_NETWORK]
+
+  - id: R02_SETPOINT_POISONING
+    if:
+      technique_contains: T0836
+    then:
+      consequence: "Setpoints are out of range; the PID loop drives reactor pressure upward (~3 kPa/s)."
+      mitigations: ["Enforce engineering-range checks on setpoint writes (CWE-1284)"]
+      allow: [BLOCK_SOURCE, RESTORE_PLC_STATE]
+
+  - id: R03_RUN_BIT_STOP
+    if:
+      technique_contains: T0813
+    then:
+      consequence: "The PLC is not in run state; control logic is halted and the plant stops producing."
+      mitigations: ["Make run_bit read-only from the network (CWE-284)"]
+      allow: [BLOCK_SOURCE, RESTORE_PLC_STATE]
+
+  - id: R04_MODBUS_FLOOD
+    if:
+      technique_in: [T0814]
+    then:
+      consequence: "Modbus requests saturate the PLC; the HMI loses view and control commands are delayed."
+      mitigations: ["Rate-limit Modbus/TCP connections per source (CWE-770)"]
+      allow: [BLOCK_SOURCE, ISOLATE_PLC_NETWORK]
+
+  - id: R05_HMI_SPOOFING
+    if:
+      technique_in: [T0856]
+    then:
+      consequence: "HMI display registers are spoofed; operator decisions based on the HMI are unsafe (CWE-345)."
+      mitigations: ["Compare HMI values with field input registers", "Log HMI registers alongside field telemetry"]
+      allow: [BLOCK_SOURCE, VERIFY_HMI]
+
+  - id: R06_PRESSURE_NEAR_LIMIT
+    if:
+      hazard_ge: 0.67           # pressure ~2900 kPa (normal 2698, limit 3000)
+    then:
+      consequence: "Reactor pressure is within 100 kPa of the 3000 kPa safety limit and no independent SIS trip exists."
+      mitigations: ["Install an independent high-pressure trip (IEC 61511 SIF)"]
+      allow: [RESTORE_PLC_STATE, EMERGENCY_SHUTDOWN]
+      escalate_risk: 9.5
+
+  - id: R07_UNKNOWN_ANOMALY
+    if:
+      technique_in: [UNKNOWN]
+      k1_alarm: true
+    then:
+      consequence: "Anomaly does not match a known technique; treated as a possible new variant with conservative risk."
+      mitigations: ["Analyst triage of the culprit asset"]
+      allow: [BLOCK_SOURCE]
+
+  - id: R08_LOW_CONFIDENCE
+    if:
+      k2_conf_lt: 0.6
+    then:
+      consequence: "Classification confidence is low; network isolation is not justified on this evidence."
+      deny: [ISOLATE_PLC_NETWORK]
+
+  - id: R09_NO_ALARM
+    if:
+      k1_alarm: false
+      technique_in: [Normal]
+    then:
+      consequence: "No anomaly; normal operation."
+      allow: []

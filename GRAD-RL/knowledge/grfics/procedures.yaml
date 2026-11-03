@@ -1,0 +1,96 @@
+# MITRE ATT&CK for ICS procedures as executed in the GRFICSv3 testbed.
+# Each K2 class maps to a procedure: an ordered chain of technique steps over the
+# topology, the weaknesses each step relies on, and the direct impact on assets.
+#
+# steps[].requires : weaknesses (asset, CWE) the step depends on. K3 uses them for the
+#                    sustainment likelihood L (can the attacker keep doing this?).
+# impacts          : direct impact per asset, dimensions in [0, 1].
+# expected_features: telemetry that should move if the procedure is physically
+#                    observable. Used to score K1 culprit localisation (XAI).
+
+techniques:
+  T0813:
+    name: Denial of Control
+    tactic: Impact
+    summary: "The PLC run state is switched off; control logic stops and actuators go to their safe state."
+    steps:
+      - {technique: T0886, name: Remote Services,            tactic: Initial Access, src: internet,    dst: docker_host, requires: [[docker_host, CWE-284]]}
+      - {technique: T0846, name: Remote System Discovery,    tactic: Discovery,      src: docker_host, dst: ot_bridge,   requires: [[ot_bridge, CWE-1188]]}
+      - {technique: T0861, name: Point & Tag Identification, tactic: Collection,     src: ot_bridge,   dst: plc,         requires: [[plc, CWE-306]]}
+      - {technique: T0855, name: Unauthorized Command Message, tactic: Impair Process Control, src: ot_bridge, dst: plc, requires: [[plc, CWE-306], [plc, CWE-284]]}
+      - {technique: T0813, name: Denial of Control,          tactic: Impact,         src: plc,         dst: feed_valves, requires: []}
+    impacts:
+      plc:           {A: 1.0, I: 0.5}
+      feed_valves:   {A: 1.0}
+      product_valve: {A: 0.8}
+      reactor:       {A: 1.0, S: 0.3}
+    consequence: "Feed valves close and the product valve opens; reactor pressure collapses (~18 kPa/s) and production stops."
+    expected_features: [f1_valve, f1_flow, prod_valve, prod_flow, pressure, level]
+
+  T0836:
+    name: Modify Parameter
+    tactic: Impair Process Control
+    summary: "Controller setpoints are changed to out-of-range values and kept there."
+    steps:
+      - {technique: T0886, name: Remote Services,            tactic: Initial Access, src: internet,    dst: docker_host, requires: [[docker_host, CWE-284]]}
+      - {technique: T0846, name: Remote System Discovery,    tactic: Discovery,      src: docker_host, dst: ot_bridge,   requires: [[ot_bridge, CWE-1188]]}
+      - {technique: T0861, name: Point & Tag Identification, tactic: Collection,     src: ot_bridge,   dst: plc,         requires: [[plc, CWE-306]]}
+      - {technique: T0855, name: Unauthorized Command Message, tactic: Impair Process Control, src: ot_bridge, dst: plc, requires: [[plc, CWE-306]]}
+      - {technique: T0836, name: Modify Parameter,           tactic: Impair Process Control, src: plc, dst: reactor,     requires: [[plc, CWE-1284]]}
+    impacts:
+      plc:           {I: 1.0}
+      feed_valves:   {I: 0.7}
+      product_valve: {I: 0.7}
+      reactor:       {S: 1.0, I: 0.8, A: 0.6}
+    consequence: "PID targets poisoned; reactor pressure rises ~3 kPa/s and exceeds the 3000 kPa safety limit in about 100 s."
+    expected_features: [pressure, level, f1_valve, f1_flow, prod_valve, A_purge]
+
+  T0814:
+    name: Denial of Service
+    tactic: Inhibit Response Function
+    summary: "Modbus/TCP flood on port 502 (3 threads reading coils/registers)."
+    steps:
+      - {technique: T0886, name: Remote Services,         tactic: Initial Access, src: internet,    dst: docker_host, requires: [[docker_host, CWE-284]]}
+      - {technique: T0846, name: Remote System Discovery, tactic: Discovery,      src: docker_host, dst: ot_bridge,   requires: [[ot_bridge, CWE-1188]]}
+      - {technique: T0814, name: Denial of Service,       tactic: Inhibit Response Function, src: ot_bridge, dst: plc, requires: [[plc, CWE-770]]}
+    impacts:
+      plc:     {A: 0.8}
+      hmi:     {A: 0.9}
+      reactor: {S: 0.4, A: 0.3}
+    consequence: "PLC communication saturated; HMI loses view and the control loop is delayed (pressure drift observed)."
+    expected_features: [pressure, level]
+
+  T0856:
+    name: Spoof Reporting Message
+    tactic: Evasion
+    summary: "Values shown on the HMI no longer match the field values."
+    steps:
+      - {technique: T0886, name: Remote Services,            tactic: Initial Access, src: internet,    dst: docker_host, requires: [[docker_host, CWE-284]]}
+      - {technique: T0846, name: Remote System Discovery,    tactic: Discovery,      src: docker_host, dst: ot_bridge,   requires: [[ot_bridge, CWE-1188]]}
+      - {technique: T0861, name: Point & Tag Identification, tactic: Collection,     src: ot_bridge,   dst: plc,         requires: [[plc, CWE-306]]}
+      - {technique: T0855, name: Unauthorized Command Message, tactic: Impair Process Control, src: ot_bridge, dst: plc, requires: [[plc, CWE-306]]}
+      - {technique: T0856, name: Spoof Reporting Message,    tactic: Evasion,        src: plc,         dst: hmi,         requires: [[hmi, CWE-345]]}
+    impacts:
+      hmi: {I: 1.0}
+      plc: {I: 0.3}
+    consequence: "Operator sees fake values; decisions taken on the HMI can drive the process into an unsafe state."
+    # Field telemetry (input registers 100-112) is not touched by this procedure.
+    expected_features: []
+
+  T0813+T0836:
+    name: Denial of Control + Modify Parameter (multi-stage)
+    tactic: Impact
+    summary: "Setpoint poisoning followed by run_bit stop (combined APT, phase 2)."
+    combine: [T0813, T0836]
+    consequence: "Poisoned setpoints drive pressure above the limit, then control is denied, preventing operator recovery."
+    expected_features: [pressure, level, f1_valve, f1_flow, prod_valve, A_purge]
+
+  UNKNOWN:
+    name: Unclassified anomaly
+    tactic: Unknown
+    summary: "K1 raised an alarm but K2 does not recognise a known technique (possible zero-day or new variant)."
+    steps: []
+    # Impact is placed on the asset that owns the K1 culprit features at runtime.
+    generic_impact: {I: 0.5, A: 0.5, S: 0.5}
+    consequence: "Unknown behaviour on the culprit asset; conservative risk applied until analysts classify it."
+    expected_features: []

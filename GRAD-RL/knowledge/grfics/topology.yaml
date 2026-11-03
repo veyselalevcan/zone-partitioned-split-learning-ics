@@ -1,0 +1,108 @@
+# GRFICSv3 testbed topology as deployed (cloud droplet, Docker bridge network).
+# Source: grficsdiagram.png and the attack/logger scripts in "grfics attack and normal data/".
+#
+# criticality  : business/safety importance of the asset in [0, 1]
+# features     : telemetry columns that belong to the asset (used to localise K1 culprits)
+# weaknesses   : CWE weaknesses present on the asset. `exploitability` is the probability
+#                that an attacker who reached the asset can (re)use the weakness. Set
+#                `mitigated: true` once a compensating control is in place; K3 then uses
+#                the residual exploitability from the config.
+# safeguards   : protective controls that damp impact arriving at the asset.
+#                `present: false` means the safeguard does not exist in the testbed.
+
+assets:
+  internet:
+    name: Internet / remote operator
+    level: external
+    criticality: 0.0
+    features: []
+
+  docker_host:
+    name: Ubuntu droplet (Docker host)
+    level: L3
+    criticality: 0.6
+    features: []
+    weaknesses:
+      - {cwe: CWE-284, name: "Management ports (SSH 22, Modbus 502, HTTP 8080, VNC 6081) exposed through tunnels", exploitability: 0.6, mitigated: false}
+
+  ot_bridge:
+    name: Docker bridge network (flat OT segment)
+    level: L2
+    criticality: 0.5
+    features: []
+    weaknesses:
+      - {cwe: CWE-1188, name: "Flat network with insecure default: attacker container shares the PLC/HMI segment", exploitability: 0.9, mitigated: false}
+
+  hmi:
+    name: ScadaBR HMI (VNC/HTTP)
+    level: L2
+    criticality: 0.8
+    features: []
+    weaknesses:
+      - {cwe: CWE-345, name: "HMI displays PLC memory values without data-authenticity verification", exploitability: 0.9, mitigated: false}
+      - {cwe: CWE-319, name: "Modbus/TCP polling in cleartext", exploitability: 0.8, mitigated: false}
+    safeguards:
+      - {id: field_crosscheck, name: "Operator cross-check of HMI against field values", protects: [I], effectiveness: 0.7, present: false}
+
+  plc:
+    name: OpenPLC runtime (Modbus/TCP server)
+    level: L1
+    criticality: 1.0
+    features: []
+    weaknesses:
+      - {cwe: CWE-306, name: "No authentication for Modbus write functions (FC5/FC6/FC16)", exploitability: 0.95, mitigated: false}
+      - {cwe: CWE-284, name: "PLC run state writable from the network", exploitability: 0.9, mitigated: false}
+      - {cwe: CWE-1284, name: "Setpoints accept out-of-range values (no engineering-range check)", exploitability: 0.9, mitigated: false}
+      - {cwe: CWE-770, name: "No rate limiting of Modbus requests", exploitability: 0.9, mitigated: false}
+
+  feed_valves:
+    name: Feed 1 / Feed 2 valves and flow transmitters
+    level: L0
+    criticality: 0.8
+    features: [f1_valve, f1_flow, f2_valve, f2_flow]
+
+  purge_valve:
+    name: Purge valve and flow transmitter
+    level: L0
+    criticality: 0.7
+    features: [purge_valve, purge_flow]
+
+  product_valve:
+    name: Product valve and flow transmitter
+    level: L0
+    criticality: 0.7
+    features: [prod_valve, prod_flow]
+
+  reactor:
+    name: Reactor vessel (pressure, level)
+    level: L0
+    criticality: 1.0
+    features: [pressure, level]
+    safeguards:
+      - {id: sis_high_pressure_trip, name: "Independent SIS high-pressure trip / relief", protects: [S], effectiveness: 0.9, present: false}
+
+  analyzer:
+    name: Purge gas analyzer (A/B/C composition)
+    level: L0
+    criticality: 0.5
+    features: [A_purge, B_purge, C_purge]
+
+# Directed edges: impact on `src` propagates to `dst` with probability `p`.
+# `carries` lists the impact dimensions that travel along the edge
+# (C confidentiality, I integrity, A availability, S safety).
+edges:
+  - {src: internet,      dst: docker_host,   type: network,  protocol: "SSH tunnel",       p: 0.6,  carries: [C, I, A]}
+  - {src: docker_host,   dst: ot_bridge,     type: network,  protocol: "Docker port map",  p: 0.9,  carries: [C, I, A]}
+  - {src: ot_bridge,     dst: plc,           type: network,  protocol: "Modbus/TCP 502",   p: 0.9,  carries: [C, I, A]}
+  - {src: ot_bridge,     dst: hmi,           type: network,  protocol: "HTTP 8080 / VNC",  p: 0.7,  carries: [C, I, A]}
+  - {src: hmi,           dst: plc,           type: control,  protocol: "Operator commands",p: 0.5,  carries: [I, S]}
+  - {src: plc,           dst: hmi,           type: data,     protocol: "Modbus polling",   p: 0.9,  carries: [I, A]}
+  - {src: plc,           dst: feed_valves,   type: control,  protocol: "Actuation",        p: 0.95, carries: [I, A, S]}
+  - {src: plc,           dst: purge_valve,   type: control,  protocol: "Actuation",        p: 0.95, carries: [I, A, S]}
+  - {src: plc,           dst: product_valve, type: control,  protocol: "Actuation",        p: 0.95, carries: [I, A, S]}
+  - {src: feed_valves,   dst: reactor,       type: physical, protocol: "Feed flow",        p: 0.9,  carries: [A, S]}
+  - {src: purge_valve,   dst: reactor,       type: physical, protocol: "Purge flow",       p: 0.8,  carries: [A, S]}
+  - {src: product_valve, dst: reactor,       type: physical, protocol: "Product flow",     p: 0.8,  carries: [A, S]}
+  - {src: reactor,       dst: analyzer,      type: physical, protocol: "Composition",      p: 0.7,  carries: [I]}
+  - {src: reactor,       dst: plc,           type: sensing,  protocol: "Field I/O",        p: 0.9,  carries: [I]}
+  - {src: analyzer,      dst: plc,           type: sensing,  protocol: "Field I/O",        p: 0.9,  carries: [I]}

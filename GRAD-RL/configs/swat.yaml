@@ -1,0 +1,123 @@
+# GRAD-RL configuration for SWaT (iTrust, Dec 2015 - Jan 2016, A1 dataset).
+# Paths are relative to the GRAD-RL project root.
+
+dataset:
+  name: swat
+  type: swat
+  normal_csv: ../../data/SWaT_Dataset_Normal_v1.csv
+  attack_csv: ../../data/swat2015/SWaT_Dataset_Attack_v0.csv     # converted from the official xlsx
+  attacks: knowledge/swat/attacks.yaml                          # from List_of_attacks_Final.xlsx
+  timestamp_format: "%d/%m/%Y %I:%M:%S %p"
+  sample_period_s: 1.0
+  # The plant needs ~6 h to reach steady state after start-up; widely skipped in the
+  # SWaT literature. Version 1 already removes the first 30 min of tank draining.
+  skip_initial_rows: 21600
+  max_gap_s: 5
+
+split:
+  normal_train: 0.85        # chronological share of Normal_v1 used for training (rest = validation)
+  post_attack_grace_s: 900  # rows labelled Normal right after an attack are recovery, not normal
+  # Attack-wise split, applied per technique in chronological order (cycled).
+  attack_pattern: [train, train, val, train, test]
+  k2_normal_train_max: 20000
+  k2_attack_stride: 2       # keep every 2nd window of an attack for K2 training
+  k2_max_windows_per_attack: 600   # attack #28 lasts 9.5 h; cap so no single attack dominates
+  # Model maintenance after a confirmed regime change: NaCl dosing (P201) starts around
+  # 30 Dec, a regime never seen in the normal week. Six hours of operator-confirmed normal
+  # operation in the new regime (between attacks #23 and #24, outside grace periods) are
+  # used to fine-tune K1 and as extra Normal samples for K2. These rows are excluded from
+  # every evaluation. Remove this block to evaluate without maintenance.
+  recalibration: {start: "2015-12-30 02:10:00", end: "2015-12-30 08:10:00"}
+
+window:
+  length: 20                # 20 s at 1 Hz
+  train_stride: 5           # K1 trains on every 5th normal window
+
+scaler:
+  floor_fraction_of_span: 0.05
+  clip: 25.0
+
+k1:
+  hidden: 64
+  latent: 16
+  epochs: 20
+  batch_size: 512
+  lr: 0.001
+  patience: 4
+  threshold_quantile: 0.999
+  threshold_margin: 1.10
+  persistence: {k: 6, n: 10}  # fewer short false-alarm bursts on SWaT
+  seed: 42
+  # Features constant in the normal training data are excluded automatically.
+  # AIT201 measures the effect of NaCl dosing (P201); P201 never ran in the normal week
+  # but ran from 30 Dec onwards, so AIT201's operating point is outside the training
+  # regime (median shift -12 scaled units). Excluded from K1; K2 still uses it.
+  exclude_features: [AIT201]
+  recal_epochs: 5
+
+k2:
+  # local: stage-agnostic K2-local (gradrl/k2_local.py) drives the technique decision;
+  # the global XGBoost is still trained for comparison.
+  mode: local
+  actuator_regex: '^(P|MV|UV)\d'
+  n_estimators: 600
+  max_depth: 5
+  learning_rate: 0.05
+  subsample: 0.9
+  colsample_bytree: 0.9
+  early_stopping_rounds: 40
+  seed: 42
+  # K2-only alerts disabled: on unseen SWaT attacks K2's Normal precision is low
+  # (see results), so K2 alone would raise false alarms.
+  k2_only_min_prob: 1.01
+  k2_only_consecutive: 3
+  # Regime-dependent features (see k1.exclude_features): P201 only ran after 30 Dec.
+  exclude_features: [AIT201, P201]
+
+k3:
+  knowledge_dir: knowledge/swat
+  safety_weight: 1.5        # w_s: CVSS 4.0 Safety (human impact) overweighting
+  alpha_saturation: 99.0    # K1 score at 100x threshold gives full anomaly evidence
+  cascade_gamma: 0.3
+  residual_exploitability: 0.05
+  sustain_exclude_tactics: [Initial Access, Discovery, Collection, Lateral Movement]
+  unknown_sustainment: 0.5
+
+invariants: knowledge/swat/invariants.yaml   # physics / control-logic layer
+
+gate:
+  human_approval_risk: 9.0
+  always_human_actions: [EMERGENCY_SHUTDOWN, ISOLATE_PLC_NETWORK]
+
+k4:
+  step_seconds: 5
+  max_steps: 60
+  # One response per incident (gradrl/incident.py). Thresholds fixed on train/val attacks.
+  incident:
+    enabled: true
+    strong_ratio: 2.0         # K1 score / threshold counted as strong evidence
+    sustained_rows: 30        # or an alarm active for 30 s within the incident
+    rearm_risk_delta: 1.0     # re-act if risk rises by this much after the last response
+    hazard_high: 0.85
+    retry_rows: 120           # re-act if strong evidence persists 120 s after the last response
+  total_timesteps: 400000
+  n_envs: 8
+  seed: 42
+  train_splits: [train]
+  eval_splits: [val, test]   # attacks never replayed during K4 training (test: also unseen by K2)
+  false_alarm_prob: 0.25
+  false_alarm_block_cost: 3.0   # blocking a legitimate host during a false alarm
+  # Hazard variables: h = max over variables of the normalised distance to a limit
+  # (0 at the normal median, 1 at LL/HH). Set points (mm):
+  #   L/H  : inferred from PLC switching in Normal_v1 (P101 on at LIT301 ~796 / off ~1000,
+  #          on at LIT101 ~812 / off ~532) and confirmed by attacks #31 ("< L": 600) and
+  #          #33 ("above H": 801).
+  #   LL   : 250 for LIT101 (attack #36 "< LL" injects 244); 250 for LIT301 (Sensors 2023,
+  #          23(1):257); LIT401 by analogy.
+  #   HH   : 1200 for LIT301 (attacks #7/#32 "above HH" inject 1200/1201; Sensors 2023);
+  #          LIT101/LIT401 by analogy (not verified).
+  hazard:
+    LIT101: {low: 250.0, high: 1200.0, L: 500.0, H: 800.0}
+    LIT301: {low: 250.0, high: 1200.0, L: 800.0, H: 1000.0}
+    LIT401: {low: 250.0, high: 1200.0, L: 800.0, H: 1000.0}
+  recovery_rate: 0.15       # fraction of the hazard removed per step once the cause is cleared

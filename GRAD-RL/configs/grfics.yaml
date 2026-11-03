@@ -1,0 +1,121 @@
+# GRAD-RL configuration for the GRFICSv3 digital twin.
+# Paths are relative to the GRAD-RL project root.
+
+dataset:
+  name: grfics
+  type: grfics
+  csv: ../../data/grad_rl_final_dataset.csv
+  timestamp_col: timestamp
+  label_col: label
+  technique_col: mitre_technique
+  normal_label: Normal
+  sample_period_s: 1.0
+  # Gaps longer than this start a new block. The Modbus flood slowed the logger to
+  # ~20 s per sample, so the threshold must be larger than that.
+  max_gap_s: 60
+  # Physical span of each feature (engineering units). Used as the floor for the
+  # robust scaler so that features that are constant in normal operation
+  # (f1/f2 valves and flows) cannot explode the reconstruction error.
+  features:
+    f1_valve:    {span: 100.0,  unit: "%"}
+    f1_flow:     {span: 500.0,  unit: "kmol/h"}
+    f2_valve:    {span: 100.0,  unit: "%"}
+    f2_flow:     {span: 500.0,  unit: "kmol/h"}
+    purge_valve: {span: 100.0,  unit: "%"}
+    purge_flow:  {span: 500.0,  unit: "kmol/h"}
+    prod_valve:  {span: 100.0,  unit: "%"}
+    prod_flow:   {span: 500.0,  unit: "kmol/h"}
+    pressure:    {span: 3200.0, unit: "kPa"}
+    level:       {span: 100.0,  unit: "%"}
+    A_purge:     {span: 100.0,  unit: "mol%"}
+    B_purge:     {span: 100.0,  unit: "mol%"}
+    C_purge:     {span: 100.0,  unit: "mol%"}
+  # Attack label -> MITRE ATT&CK for ICS technique (class used by K2).
+  label_to_technique:
+    Attack_DenialOfControl: T0813
+    Attack_SensorSpoofing: T0856
+    Attack_ModbusFlood: T0814
+    Attack_SetpointPoisoning: T0836
+    Attack_Combined_Phase1_Setpoint: T0836
+    Attack_Combined_Phase2_DoC_Setpoint: T0813+T0836
+
+split:
+  # Normal data is split chronologically.
+  normal_train: 0.70
+  normal_val: 0.15          # threshold calibration + early stopping
+  # Each attack episode is split chronologically for K2 (one episode per
+  # class in this dataset, see README "Limitations").
+  episode_train: 0.60
+  episode_val: 0.20
+  purge_windows: true       # drop windows that straddle a split boundary
+  # Episodes with fewer windows than this are not used to train K2; all their rows
+  # go to the test split (T0814 has 24 samples). K2 then sees them as unknown.
+  min_class_windows: 60
+  k2_normal_train_max: 6000 # subsample normal windows for K2 training
+  k2_attack_stride: 1
+  k2_max_windows_per_attack: 100000
+
+window:
+  length: 10                # 10 s at 1 Hz
+  train_stride: 1
+
+scaler:
+  floor_fraction_of_span: 0.01
+  clip: 25.0
+
+k1:
+  hidden: 64
+  latent: 16
+  epochs: 25
+  batch_size: 256
+  lr: 0.001
+  patience: 4
+  threshold_quantile: 0.999 # on validation-normal scores
+  threshold_margin: 1.10
+  persistence: {k: 3, n: 5} # alarm if k of the last n windows exceed threshold
+  seed: 42
+
+k2:
+  n_estimators: 600
+  max_depth: 5
+  learning_rate: 0.05
+  subsample: 0.9
+  colsample_bytree: 0.9
+  early_stopping_rounds: 40
+  seed: 42
+  # Decision fusion: K2-only alerts when K1 is silent.
+  k2_only_min_prob: 0.95
+  k2_only_consecutive: 3
+
+k3:
+  knowledge_dir: knowledge/grfics
+  safety_weight: 1.5        # w_s: CVSS 4.0 Safety (human impact) overweighting
+  alpha_saturation: 99.0    # K1 score at 100x threshold gives full anomaly evidence
+  cascade_gamma: 0.3        # weight of secondary (cascade) assets in the exposure
+  residual_exploitability: 0.05  # step success prob. when the required weakness is mitigated
+  # Sustainment L only counts the steps the attacker must keep repeating to maintain
+  # the impact; reconnaissance/initial-access steps have already succeeded once the
+  # attack is observed.
+  sustain_exclude_tactics: [Initial Access, Discovery, Collection, Lateral Movement]
+  unknown_sustainment: 0.5  # neutral L for an unclassified anomaly
+
+gate:
+  human_approval_risk: 9.0
+  always_human_actions: [EMERGENCY_SHUTDOWN, ISOLATE_PLC_NETWORK]
+
+k4:
+  step_seconds: 5
+  max_steps: 60
+  total_timesteps: 300000
+  n_envs: 8
+  seed: 42
+  # One episode per technique: K4 is trained and evaluated on full episodes
+  # (no unseen-attack evaluation possible on this dataset).
+  train_splits: [train, val, test]
+  eval_splits: [train, val, test]
+  whole_episodes: true
+  false_alarm_prob: 0.25
+  false_alarm_block_cost: 3.0   # blocking a legitimate host during a false alarm    # share of training episodes that are K1 false alarms
+  hazard:
+    pressure: {high: 3000.0}   # process safety limit (kPa)
+  recovery_rate: 0.15

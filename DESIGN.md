@@ -1,0 +1,399 @@
+# DESIGN — FL-WGAN-GP-GRAD-RLv2 (Phase 1)
+
+Status: G1 APPROVED by the user on 2026-10-30 (all four open questions in §8 accepted). Phase 2 started.
+G2 decided by the user on 2026-10-30: option A (H1 reframed, §5.5); evidence in `ZFL/results/G2_assessment.md`.
+G3 decided by the user on 2026-10-30: option A, **M+inv (max aggregation) is the vertical design for Phase 4**; H1 for pure M partly met (vs B1 yes, M ≥ B0 − 1 no); evidence in `ZFL/results/G3_assessment.md`.
+Inputs: PLAN.md (§3–§7), DATA_INVENTORY.md (G0 approved, section F), GRAD-RL v2.1 and FL-WGANGP in
+`../FL-WGAN-GP-GRAD-RL` (read only).
+
+Every decision below gives the choice, the main alternative and the reason. Items marked **(G1)** are
+the ones the user should check explicitly.
+
+## 0. What is reused unchanged from v2.1
+
+| Part | Reused as is | Why it matters here |
+|---|---|---|
+| Data split | `configs/swat.yaml`: skip first 21 600 rows, 85/15 normal train/val, attack pattern [train, train, val, train, test] per technique, 900 s post-attack grace, recalibration window 30 Dec 02:10–08:10 | B0 numbers stay comparable |
+| Window | 20 s at 1 Hz, train stride 5 | same detection granularity |
+| Scaler | median/span with floor 0.05 of span, clip 25 | constant tags cannot dominate |
+| Excluded tags | AIT201 (K1), AIT201 + P201 (K2) | regime change on 30 Dec |
+| Threshold | q 0.999 × 1.10 on validation normal, persistence k = 6 of n = 10 | same FA behaviour |
+| Maintenance | fine-tune on the 6 h recalibration window, excluded from evaluation | v1 showed it is required |
+| K3, rules, gate, incident manager | unchanged, fed with L3 outputs | RQ7 compares like with like |
+| Invariants | the 9 in `knowledge/swat/invariants.yaml` | split by zone in D4 |
+
+The B0 reference numbers are the v1 maintained results (central: 31.3 ± 0.5 detected at default
+threshold, 29.0 / 30.0 / 31.0 at 0.5 / 1 / 2 FA/h, K1 location 0.73; GRAD-RL v2 maintained 31 detected,
+2.14 FA/h). B0 is re-run with the v2 code base so all variants share one evaluation script.
+
+## D1. Zone partition **(G1)**
+
+Choice: **5 zones**: Z1 = P1 (5 tags), Z2 = P2 (11), Z3 = P3 (9), Z4 = P4 (9), Z56 = P5 + P6 (13 + 4).
+
+- Alternative A: 6 zones (one per PLC). P6 has 4 tags (FIT601, P601–P603), mostly constant in the
+  normal week; after constant-tag removal it would be an almost empty client (R2).
+- Alternative B: 3 zones (pre-treatment P1–P2, UF P3–P4, RO P5–P6). Too coarse: 5 of 9 invariants
+  would become intra-zone and the vertical question (RQ1/RQ2) would mostly disappear.
+- Reason for P5 + P6: P6 is the backwash/permeate stage fed by P5; 2015 attacks on P6 (#23 P602)
+  are cross-stage anyway. In IEC 62443 terms both sit in the RO/permeate zone.
+- Sensitivity run (one seed): 6 zones, to show the choice does not drive the result.
+
+After exclusions (AIT201 and constant tags per zone, decided on train data only) the zone sizes are
+recorded in the Phase-2 log.
+
+## D2. Zone encoder, embedding, what crosses the conduit
+
+Choice:
+- Encoder per zone: LSTM, hidden 32, input = own zone tags (scaled), window 20 s. Embedding
+  `h_z` = last hidden state projected to **d = 8**.
+- Local detector per zone: the zone's own LSTM-AE (same architecture as K1, hidden 32, latent 8)
+  → local score `s_z` (normalised error / zone threshold) and local culprit tags.
+- Conduit message every second, per zone: `h_z` (8 floats), `s_z` (1), local alarm bit, intra-zone
+  invariant flags, and the minimal derived quantities of D4. ≈ 12–15 floats/s/zone ≈ 60 B/s/zone.
+- XAI tag ranking is sent only on demand (when L3 raises an incident), not continuously.
+
+Alternatives: (a) send raw tags (= central, B0); (b) larger d (16/32). Reason for d = 8: small
+enough to limit leakage (H5) and bandwidth, large enough for a 5–13-tag zone; d = 16 is run as
+sensitivity. Encoder type alternatives (TCN, 1-D CNN) are not explored: v1 K1 is an LSTM-AE and
+keeping the cell type isolates the effect of partitioning.
+
+## D3. Training objective without labels **(G1)**
+
+Choice: **(a) masked-zone prediction, split learning with gradients back to the zones.**
+
+L3 fusion model `F`: for each zone z, predict `h_z(t)` and the zone's scaled tag vector at the last
+step from the other zones' embeddings `{h_k : k ≠ z}`. Loss = Σ_z reconstruction error of zone z's
+tags from the others (+ each zone's own AE loss). Random zone masking during training (D8).
+Per-zone **inconsistency score** `c_z` = normalised error of predicting zone z from the others; it is
+the vertical model's cross-zone evidence.
+
+- Alternative (b) joint reconstruction of all zones from all embeddings: simpler, but each zone can
+  reconstruct itself from its own embedding, so cross-zone dependence is not forced.
+- Alternative (c) contrastive alignment (zones of the same time window as positives): attractive but
+  less stable, needs negatives and more tuning; kept as future work.
+- Alternative: frozen local encoders (no gradients to zones). Run as an ablation (M-frozen): it is
+  operationally simpler (zones never receive anything) and tells whether split learning is needed.
+
+Training is simulated in one process (no networking); communication is counted (bytes/round).
+Literature to check in the first week of Phase 2 (R4): unsupervised/self-supervised VFL
+(e.g. VFL with split autoencoders, FedOnce/"one-shot" VFL, masked-modality prediction in
+multimodal anomaly detection). The check can change D3 only before any test-set evaluation.
+
+## D4. Cross-stage invariants **(G1)**
+
+Choice: **both** learned (D3) **and** explicit invariants, assigned by zone:
+
+| Invariant | Zones | Placement | Quantity sent across the conduit |
+|---|---|---|---|
+| ACT_MV101_FIT101, LOGIC_MV101 | Z1 | local | – |
+| ACT_MV201_FIT201 | Z2 | local | – |
+| ACT_P3_FIT301 | Z3 | local | – |
+| ACT_P1_FIT201 | Z1 actuators, Z2 flow | L3 | P101/P102 state (Z1), FIT201 (Z2) |
+| BAL_T101 | Z1 level, Z1 in, Z2 out | L3 | FIT201 (Z2) |
+| BAL_T301 | Z3 level/out, Z2 in | L3 | FIT201 (Z2) |
+| BAL_T401 | Z4 level/out, Z3 in | L3 | FIT301 (Z3) |
+| LOGIC_P101 | Z1 actuator, Z3 level | L3 | LIT301 (Z3) |
+
+BAL_T101 uses FIT201 (Z2) as outflow, so it is cross-zone.
+
+Result: 4 local invariants, 5 at L3. The explicit messages are 4 signals (P101/P102 state, FIT201,
+FIT301, LIT301), i.e. a minimal, documented data flow that a plant engineer can audit (IEC 62443
+conduit). This is baseline B2; M± invariants tests whether the learned path makes them redundant (R3).
+
+## D5. Threshold calibration
+
+- Zone thresholds: each zone calibrates `s_z` on its own validation normal (v2 rule).
+- L3 thresholds: plant score `S = max(max_z s_z, max_z c_z)` with each term divided by its own
+  validation quantile; calibrated at L3 from **sufficient statistics** sent by the zones
+  (score histograms on validation normal, as in v1 FL-WGANGP), never from raw data.
+- Operating curve: thresholds moved to 0.5 / 1 / 2 FA/h, measured on attack-period normal operation
+  (96.9 h, as in v2). Default threshold = validation rule, reported separately.
+- Alternative: learned fusion (logistic regression on validation) → rejected, it needs attack labels
+  or tuning on test.
+
+## D6. Maintenance / drift
+
+Same procedure as v2/v1: after the confirmed regime change, fine-tune every zone model and F for
+5 epochs on the 6 h recalibration window; recalibrate thresholds from the same window's statistics.
+Zones that are not affected by the regime (all but Z2, where P201/AIT201 change) may skip the update;
+reported as an option, default = all zones updated (simpler, same as B0).
+
+## D7. GRAD-RL chain at L3 **(G1)**
+
+Choice: **keep the K4 observation layout; no PPO retraining unless the input distribution shifts.**
+
+The PPO observation is `[a_bar, alarm, K2 probs, risk/10, hazard, hazard≥0.85, tracked flags,
+alerted, t/max]` — it never sees tags. M provides the same quantities:
+- K1 ratio/alarm → plant score S and its alarm (D5).
+- Localisation → zone with the highest `s_z` or `c_z`, then the culprit tag inside that zone from the
+  zone's own XAI (sent on demand).
+- K2-local features: invariant counts (local + L3), actuator share and top culprits from zone XAI,
+  off-mode actuators (zone bit-vectors), sensor deviation at the asset → all computable at L3 from
+  conduit messages + on-demand XAI. K2-local is retrained on M-based features (LOAO, as in v2).
+- K3/rules/gate/incident manager: unchanged.
+- Hazard index uses LIT101/301/401, which are sent in clear (LIT301 already crosses for D4; LIT101 and
+  LIT401 are added to the hazard message: 2 more floats). **(G1: acceptable as safety telemetry?)**
+
+Check before RQ7: compare the distribution of the PPO inputs (a_bar, K2 probs, risk) under B0 and M
+on train episodes (KS test). If they differ materially, retrain PPO with 3 seeds and report both.
+
+## D8. Resilience: zone dropout
+
+- Training: each zone is masked with p = 0.15 per batch (embedding replaced by a learned "missing"
+  token); F learns to predict from the remaining zones.
+- Test (RQ4a): for each zone, re-run the test with that zone offline (no embedding, no invariants that
+  need it). Report detection at 1 FA/h, per attack, versus full M. H3: graceful = loss ≤ number of
+  attacks whose only evidence is in the missing zone.
+
+## D9. Falsified zone (H4)
+
+Threat model: one zone is compromised; the attacker controls that zone's outgoing message (embedding,
+score, flags) but not the physics in the other zones. First case uses dataset attacks only: sensor
+spoofing attacks in 2015 already make one zone report falsified values. Second case: replay attack on
+the conduit (the zone replays its own normal-period embeddings during an attack in that zone).
+Measure: does `c_z` of the falsified zone rise (other zones disagree)? Metric: detection of the
+replayed-zone attacks at 1 FA/h, and the zone ranked first by `c_z`. No new attack recipes are
+written into the knowledge base (PLAN rule 5).
+
+## D10. Leakage of the embeddings (H5)
+
+Attacker at L3 trains an inversion model (MLP, 2 hidden layers) from `h_z` to zone z's raw tags,
+with access to a fraction of normal data (worst case 100 %, realistic 10 %). Metric: R² per tag and
+mean over the zone on test normal + attack windows. Option: Gaussian noise on `h_z` (σ chosen so mean
+R² ≤ 0.5) and the detection cost at 1 FA/h. Report honestly if R² is high: then the claim inside a
+plant is segmentation/resilience, not privacy (R8).
+
+## D11. Horizontal level (Phase 6)
+
+Sites: SWaT 2015 (A1), A10 (105 h normal), A11 (16 h normal); July 2019 optional.
+Per-zone FedAvg across sites: Z1 with Z1, … (tag map E3, 51 tags present everywhere; extra 2019+
+tags ignored). Personalised parts: zone scaler and threshold per site; optional site-specific
+output layer (FedPer) if FedAvg underperforms local.
+Evaluation: attacks of 2015 test (36), plus A12 (attacks visible in the data, see below) and
+CISS 2019 physical attacks, each scored at the site's own calibrated threshold.
+WADI: separate vertical case study only (3 zones), no cross-plant FedAvg (R11).
+
+**WADI case study protocol (fixed 2026-11-03, before any WADI detector exists).**
+- Data (`zfl/wadi.py`): local WADI A1 files (= iTrust 2019 release, inventory A3). Time = first date
+  + (Row − 1) s (Excel lost the hours); first 6 h of normal skipped; normal 85 % train / 15 % val,
+  chronological; attack file = test; attacks = the 14 contiguous label segments (ids in time order);
+  normal rows ≤ 900 s after an attack = grace, not scored; no recalibration window (no D6).
+- Tags: stage tags 1_ / 2_ (+2A_, 2B_) / 3_ that vary in normal, without the FQ totalisers
+  (cumulative counters): 85 tags. Zones W1 = stage 1 (12), W2 = stage 2 (66), W3 = stage 3 (7).
+- Labels (`scripts/15_wadi_labels.py`, before any detector): §5.2 measured-impact rule with ranges from
+  train normal, AIT* excluded as on SWaT; impact zones per attack; cross-zone = impact in ≥ 2 zones.
+  No target list is on disk (attack_description.xlsx is only on the iTrust drive), so localisation
+  is scored against the measured impact zones (correct if the alarm zone is one of them).
+- Variants (`scripts/16_wadi_vertical.py`, seeds 42–44): **B0** central K1 (GRAD-RL v2 settings),
+  **B1** zone LSTM-AEs (32/8), **M** vertical model (zone AEs + fusion F, as Phase 3), each with the
+  max aggregation and M/B1 also with tag-mean (§5.5). Training stride 10 instead of 5 (85 tags vs 51:
+  memory on the 8 GB CPU machine, R13); all other K1 / zone_k1 / vertical settings as SWaT. No invariants (no WADI knowledge base; writing
+  one is out of scope), so B2 / M+inv and the GRAD-RL chain are not run.
+- Metrics and tests as Phase 3 (05_vertical_stats rules): detection of 14 attacks at 0.5 / 1 / 2 FA/h
+  and default threshold, FA/h, window FPR, zone localisation; M vs B1 and M vs B0 with pooled McNemar
+  and bootstrap CI; the H1 (reframed) criteria are reported descriptively (14 attacks, low power);
+  per-attack table for cross-zone attacks (H1-cross).
+Gate G4: before Phase 6, check that a model calibrated on A10/A11 normal does not flag > 5 % of the
+other site's normal windows (fixes R10, which came from the 2 h July-2019 normal period).
+
+**G4 outcome (2026-11-02, user decision: option A).** `ZFL/results/R10_G4_check.md`: R10 came from
+the short normal period (a 1.8 h A10 model flags 100 % of later A10 normal); the tag map is correct.
+With per-site scaler and threshold, A11 → A10 flags 0.0 %, A10 → A11 15.1 %, while the same-site rate
+16 h / one day later is 16–57 % (analyser and RO drift, Z4/Z56). The 5 % rule is replaced by
+"cross-site ≤ same-site" (met); Phase 6 proceeds with D11 as designed (per-site scaler, threshold and
+D6 maintenance) and compares variants at equal FA/h only.
+
+**Phase 6 protocol (fixed 2026-11-02, before any horizontal run).**
+- Model: zone LSTM-AEs (B1 architecture), plant ratio = max over zones (D5), detection with all 9
+  invariants (B2 rule); invariants fitted on the 2015 site's own training data of each level.
+- RQ6 "plant with little data": the 2015 site keeps only the first L hours of its normal week,
+  L ∈ {full (= B1/B2 split), 16 h (A11 size), 4 h}; for 16 h / 4 h the last 15 % of the L hours is
+  its validation data (v1 client rule). Recalibration window (30 Dec, D6) and test period unchanged.
+- Variants per level: **local** (2015 site alone) and **FedAvg** (2015 site + A10 + A11, per zone,
+  weights = training windows, 1 local epoch per round, ≤ 25 rounds, early stop on the federated
+  validation loss with patience 4, gradient clipping 1.5, as v1). Each site uses its own scaler;
+  after federation the 2015 site runs the same local maintenance and calibration as B1 (D6, D5).
+- Metrics: detection of the 36 2015 attacks at 0.5 / 1 / 2 FA/h and at the default threshold,
+  default FA/h, zone localisation; seeds 42–44; FedAvg vs local per level with pooled McNemar and
+  bootstrap CI (05_vertical_stats rules). No success threshold is set for RQ6; effect sizes reported.
+- A12 and CISS 2019 attack sets: Phase 6b, after their visible-attack labels (§6) are built.
+
+**FedPer protocol (fixed 2026-11-03, before any FedPer run).** Trigger met: FedAvg underperforms
+local (RQ6: full week −3.3 attacks at 2 FA/h, p = 0.006; zone localisation 0.81–0.82 → 0.67–0.69).
+Variant **fedper** per level, otherwise exactly the Phase 6 FedAvg run (same sites, weights, rounds,
+patience, clipping, seeds 42–44, then the same local maintenance D6 and calibration D5). Personal
+part = the output layer of each zone LSTM-AE (`out`, hidden → zone tags; FedPer, Arivazhagan et al.
+2019); encoder LSTM, latent layer and decoder LSTM are averaged. Every site's head starts from the
+same initial weights, is trained only locally and never leaves the site; validation loss per site
+uses its own head; the 2015 model after federation = shared layers + 2015 head. Metrics and tests as
+Phase 6: fedper vs local per level (primary), fedper vs FedAvg (secondary), pooled McNemar and
+bootstrap CI, no success threshold. Not rerun on A12/CISS (Phase 6b not discriminative).
+
+**Phase 6b protocol (fixed 2026-11-03, before any 6b result).** Labels: `scripts/13_extra_labels.py`
+→ `labels/extra_attacks.csv` (A12: 11 listed windows; CISS 2019: no per-row labels exist, the
+"no attack" xlsx equals the day files, so windows = successful AL entries naming a process tag, end
+= matching AR or +5 min, merged per day; IT-only entries left out). Normal rows: ≥ 30 min from every
+listed entry/window, start-up hour skipped (A12 2.5 h, CISS 7.4 h). Visible = §5.2 rule with ranges
+from the campaign's own normal rows. Evaluation `scripts/14_extra_eval.py`: per site local vs FedAvg
+(site + A10 + A11), site scaler, invariants and threshold from the site's own normal (85/15), default
+threshold only (D11); A12 holds out the last 15 % of its normal as test normal; CISS uses 2 folds by
+days (27+28 ↔ 29+30 Aug). Seeds 42–44. Detection of visible attacks and FA/h; descriptive (small n).
+
+## 5. Experimental protocol (frozen at G1)
+
+### 5.1 Variants
+
+| Id | Description |
+|---|---|
+| B0 | central K1 + 9 invariants (v2 maintained, re-run) |
+| B1 | local-only: 5 zone AEs, plant score = max_z s_z, only the 4 local invariants |
+| B2 | B1 + the 5 cross-zone invariants with the 4 explicit signals (D4) |
+| M | vertical FL: zone encoders + F (masked-zone prediction), S = max(s_z, c_z), no explicit cross-zone invariants |
+| M+inv | M + the 5 cross-zone invariants |
+| M-frozen | M with frozen zone encoders (D3 ablation) |
+
+### 5.2 Cross-stage labels (fixed before any detector result)
+
+Two labels per 2015 attack, both written to `labels/cross_stage_2015.csv` in Phase 2 week 1, before
+B1 is run:
+
+1. **Documented**: cross-stage = targets in > 1 stage **or** the stated intent names an asset of another
+   stage (tags such as P-501/T-401 or "Tank 301").
+2. **Measured impact**: a zone has impact if at least one of its tags leaves the train-normal
+   [q0.1, q99.9] range (continuous tags) or takes a state never seen in train normal (actuators) for
+   ≥ 30 s during the attack or 300 s after it; tags already outside in the 300 s before are ignored;
+   AIT201/P201 (regime) and all analysers AIT* (slow drift) excluded. Cross-zone if impact is seen
+   outside the target zones or in ≥ 2 zones. Uses no detector output.
+
+**Frozen result (2026-10-30, `labels/cross_stage_2015.csv/.json`, script `ZFL/scripts/00_cross_stage_labels.py`):**
+
+| Label | Cross-zone attacks among the 36 scored | Ids |
+|---|---|---|
+| documented | 11 (train 6, val 2, test 3) | 8, 10, 11, 22, 23, 26, 27, 28, 30, 38, 39 |
+| measured | 11 (train 5, val 4, test 2) | 6, 8, 10, 17, 23, 28, 35, 36, 37, 39, 40 |
+| either | 17 | union of both |
+
+Agreement documented vs measured: 24/36 (both 5, only documented 6, only measured 6).
+K1 never sees attacks, so all 36 are detection test cases; the train/val/test split matters only for
+K2/K4. Rule history (no detector existed at any point): rule 0 included the analysers; AIT502 alone
+marked 6 attacks (incl. P1 level attacks) as Z56-affected → drift, not impact → excluded (rule 0 kept as
+`cross_stage_2015_rule0.*`). The first version also required ≥ 2 affected zones, which contradicted
+PLAN §5 ("impact on other stages"); corrected to "outside the target zones or ≥ 2 zones". #8 (DPIT301,
+intent names a stage-4 asset) is documented cross-stage, so the documented count is 11, not the 10
+written in the G1 draft.
+
+Primary analysis uses label 1 (documented); label 2 is secondary. Both are reported.
+
+### 5.3 Metrics
+
+- Detection at default threshold and at 0.5 / 1 / 2 FA/h (operating curve), split intra- vs cross-zone.
+- MTTD (median delay from labelled start).
+- Localisation: correct zone (zone of the first-listed target) for detected attacks; K1 central
+  location accuracy is the reference (0.68–0.80 in v1).
+- Conduit bytes/s per zone; per-row latency at L3 (p50/p99).
+- End-to-end (RQ7): the v2.1 live-test metrics (appropriate response, disruptive actions/day,
+  approvals/day, response delay, latency).
+
+### 5.4 Statistics
+
+- 3 seeds (42–44) for every learned variant; 5 if the difference to B0 is within 1 attack.
+- Paired per-attack comparisons: McNemar exact per seed and pooled over seeds (stratified by seed).
+- Bootstrap 95 % CI over attacks (10 000 resamples) for detection and localisation.
+- Effect sizes: difference in detected attacks and in proportion, with CI.
+- **Power statement (R1)**: with 11 (documented) / 17 (either) cross-zone attacks, McNemar cannot reach p < 0.05 unless at
+  least 6 discordant attacks all favour one side. The cross-stage part is therefore reported as
+  effect size + per-attack case analysis; a pooled test over 2015 + A12 + CISS 2019 (cross-stage
+  cases: +1 and +3) is secondary. This is stated in the thesis before results.
+- Nothing is tuned on test attacks; thresholds from validation normal only; all hyper-parameters
+  fixed on train/val attacks (as in v2).
+
+### 5.5 Hypotheses and success criteria
+
+| H | Test | Success |
+|---|---|---|
+| H1 | B1 vs B0 on cross-zone attacks; M vs B0 overall | B1 misses ≥ 2 cross-zone attacks that B0 detects; M ≥ B0 − 1 attack at 1 FA/h (all 36) |
+| H2 | zone localisation of M vs B0 location accuracy | M > B0, bootstrap CI of the difference above 0 |
+| H3 | D8 single-zone dropout | loss ≤ attacks with evidence only in the dropped zone |
+| H4 | D9 replayed/falsified zone | c_z ranks the falsified zone first in ≥ 70 % of cases |
+| H5 | D10 inversion | mean R² ≤ 0.5 with ≤ 1 attack lost at 1 FA/h (with noise if needed) |
+
+G2 (after B1/B2): if B1 ≈ B0 (difference ≤ 1 attack on cross-zone attacks at every FA/h point),
+the vertical hypothesis is weak → discuss pivot before building M.
+
+**G2 outcome (2026-10-30, user decision: option A).** B1 detected the cross-zone attacks as well as B0
+wherever it was not false-alarm limited (default threshold 17/17, 2 FA/h 16.3/17); its losses at
+0.5 / 1 FA/h came from analyser drift in the small zone models (Z4: AIT401/AIT402, Z2: AIT202/203)
+that the central model dilutes, and they hit intra- and cross-zone attacks alike (with the extended
+curve of change 1: at 1 FA/h B1 loses ≈ 3 of 17 cross-zone and ≈ 7 of 19 intra-zone attacks; addendum §5 of
+`ZFL/results/G2_assessment.md`). A specific cross-zone blindness is therefore not supported on SWaT 2015. H1 is reframed before any M result exists:
+
+| H | Test | Success |
+|---|---|---|
+| H1 (reframed) | M vs B1 and M vs B0, all 36, at 0.5 / 1 FA/h; zone localisation M vs B1 | M − B1 ≥ +3 attacks at 1 FA/h (mean over seeds) with pooled McNemar p < 0.05; M ≥ B0 − 1 at 1 FA/h; localisation M − B1 > 0 (bootstrap CI above 0) |
+| H1-cross (case analysis) | per-attack table of the 17 cross-zone attacks, plus A12 #7 and the CISS 2019 multi-stage cases | descriptive only (power statement §5.4) |
+
+Changes made at G2 (rule history; all informed by attack-period normal data of the B1 runs, so they
+are applied identically to every variant and reported as such):
+1. Operating curve extended from multipliers 0.5–8 (17 points) to 0.5–32 (25 points, same ratio
+   2^(1/4)); the old points are a subset. B1 never reached 1 FA/h within 0.5–8 in two seeds, so those
+   points were empty rather than measured. Evaluation only, no model changes.
+2. A second plant-score aggregation is reported next to the frozen D5 rule (max over zone ratios):
+   **tag-mean**, i.e. the mean of the per-tag normalised errors over all 36 K1 tags (the central K1
+   formula), divided by its own validation threshold; for M, S = max(local tag-mean ratio, cross tag-mean
+   ratio). It is applied to B1, B2, M, M+inv and M-frozen alike. Both aggregations are reported; a claim
+   for H1 must hold under the tag-mean aggregation, because under the max rule every variant that keeps
+   the zone-local scores inherits B1's drift false alarms by construction.
+3. Maintenance (D6) is not changed: moving the recalibration window would be tuning on the test period.
+
+## 6. Data handling for the new SWaT campaigns
+
+- A10: 1 s stamps rebuilt as minute + row index (inventory E); 5 h stand-alone + 100 h CrossOver
+  with WADI → both periods kept, flagged; first 6 h skipped as start-up (same rule as 2015).
+- A11: two 8 h days, first 1 h of each day checked for start-up transient.
+- A12: attacks from `A12_list_of_attacks.csv`; each attack flagged `visible` by the measured-impact
+  rule of §5.2 (no detector output). Attacks without visible effect are reported but not scored as
+  misses. #1, #2, #11 showed no trace in a first look.
+- CISS 2019: attack windows from AL/AR pairs with process-tag targets; same visibility rule; IT-only
+  steps excluded.
+- Value coding (MV 0/1/2, P 1/2) checked statistically per campaign before use.
+
+## 7. Phase-2 work plan (after G1)
+
+| Week | Output |
+|---|---|
+| 1 | Package skeleton `ZFL/`, copy of GRAD-RL v2.1, labels (§5.2) committed, literature check (D3) |
+| 2 | B0 re-run, B1, B2 (3 seeds) → G2 |
+| 3–4 | M, M+inv, M-frozen (3 seeds) → G3 |
+| 5 | GRAD-RL chain on M, live test (RQ7) |
+| 6 | Resilience, falsified zone, leakage (RQ4, RQ5) |
+| 7+ | Horizontal (G4, RQ6), WADI case study |
+
+## 8. Open questions for G1
+
+1. D1: 5 zones with P5+P6 merged — OK?
+2. D3: masked-zone prediction with gradients to zones as the main method, frozen encoders as ablation — OK?
+3. D4/D7: 4 explicit cross-zone signals (P101/P102 state, FIT201, FIT301, LIT301) + 2 hazard levels
+   (LIT101, LIT401) sent in clear — acceptable for the thesis framing?
+4. §5.4: cross-stage result framed as effect size + case analysis (not as a significance claim) — OK?
+
+## 9. Literature check for D3 (Phase 2, week 1)
+
+Search-level check (abstracts only, full papers still to read):
+- Unsupervised **vertical** FL for ICS time-series anomaly detection: no prior work found; ICS FL work is
+  horizontal (e.g. Cong et al. 2021, Zhang et al. IEEE IoT-J 2021, PeFAD, arXiv 2605.27486 on hierarchical
+  FL for industrial MTSAD, which names the lack of comparative federated/hierarchical studies as a gap).
+  → The vertical setting is a genuine gap; claim it carefully after reading the full papers.
+- Self-supervised VFL: SS-VFL (Castiglia et al., NeurIPS-W 2022), **Decoupled VFL** (Amalanshu et al.,
+  arXiv 2403.03871: per-party autoencoders trained alone, then a transfer model; more robust when parties
+  fail), split overcomplete autoencoders (Cha et al., JMIR Med Inform 2021), LASER-VFL (missing partitions).
+  → DVFL is our **M-frozen** ablation; cite it as the reference design. LASER-VFL supports D8 (random
+  zone masking). No change to D3.
+- SWaT local vs central: distributed invariant detectors in PLCs (iTrust DaD) catch cross-stage effects
+  through neighbour stages but miss attacks at the chain ends (stage 1 replay); a Boise State MSc thesis
+  (2019) finds monolithic models better than per-process models on SWaT. A published SWaT attack taxonomy
+  counts 6 multi-stage scenarios of 36 (our documented label: 11, because it also counts intent).
+  → Supports H1's direction; B2 is close to the DaD idea and is the fair "engineered" baseline.
+
+Sources: arxiv.org/pdf/2605.27486 · neurips.cc/virtual/2022/58107 · arxiv.org/pdf/2403.03871 ·
+medinform.jmir.org/2021/6/e26598 · par.nsf.gov/biblio/10592991 · patent US 10911482 (DaD) ·
+core.ac.uk/download/286534281.pdf

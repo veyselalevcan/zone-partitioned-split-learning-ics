@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# live chain outputs (regenerable, ~50 MB each)
+**/live/decisions.csv
+**/live/incidents.jsonl
+.claude-flow/
+.claude/

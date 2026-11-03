@@ -1,0 +1,11 @@
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+xgboost>=2.1
+torch>=2.3
+stable-baselines3>=2.3
+gymnasium>=0.29
+networkx>=3.2
+pyyaml>=6.0
+joblib>=1.4
+openpyxl>=3.1   # only for converting the official SWaT xlsx files

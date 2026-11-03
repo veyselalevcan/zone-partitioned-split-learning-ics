@@ -1,0 +1,27 @@
+# Physical / control-logic invariants of SWaT (cf. Adepu & Mathur, IFIP SEC 2016).
+# Thresholds are calibrated on Normal_v1 training rows by gradrl/invariants.py; any
+# invariant that raises alarms on validation-normal data is disabled automatically.
+#
+# kind: actuation - an open valve / running pump must produce flow, a closed one none
+#       balance   - tank level change over `window_s` follows inflow - outflow (mass balance)
+#       logic     - the actuator must follow the PLC set-point logic for its level sensor
+# evidence: what a violation suggests
+#       physics -> reported values contradict physics (spoofed measurement, T0856)
+#       control -> actuator contradicts the control logic (unauthorised command, T0855)
+# Actuator encoding in SWaT: 2 = open/on, 1 = closed/off.
+
+settle_s: 20        # ignore actuation/logic checks for this long after an actuator changes state
+hold_s: 10          # a violation must persist this long to count
+window_s: 30        # mass-balance window
+
+invariants:
+  - {id: ACT_MV101_FIT101, kind: actuation, evidence: physics, asset: p1_tank,   actuators: [MV101],      flow: FIT101}
+  - {id: ACT_P1_FIT201,    kind: actuation, evidence: physics, asset: p1_pumps,  actuators: [P101, P102], flow: FIT201}
+  - {id: ACT_MV201_FIT201, kind: actuation, evidence: physics, asset: p2_dosing, actuators: [MV201],      flow: FIT201}
+  - {id: ACT_P3_FIT301,    kind: actuation, evidence: physics, asset: p3_uf,     actuators: [P301, P302], flow: FIT301}
+  - {id: BAL_T101, kind: balance, evidence: physics, asset: p1_tank,    level: LIT101, inflow: [FIT101], outflow: [FIT201]}
+  - {id: BAL_T301, kind: balance, evidence: physics, asset: p3_uf,      level: LIT301, inflow: [FIT201], outflow: [FIT301]}
+  - {id: BAL_T401, kind: balance, evidence: physics, asset: p4_dechlor, level: LIT401, inflow: [FIT301], outflow: [FIT401]}
+  # Set points L/H from configs/swat.yaml (k4.hazard); margin avoids switching jitter.
+  - {id: LOGIC_MV101, kind: logic, evidence: control, asset: p1_tank,  actuator: MV101, sensor: LIT101, low: 500.0, high: 800.0, margin: 50.0}
+  - {id: LOGIC_P101,  kind: logic, evidence: control, asset: p1_pumps, actuator: P101,  sensor: LIT301, low: 800.0, high: 1000.0, margin: 50.0}
