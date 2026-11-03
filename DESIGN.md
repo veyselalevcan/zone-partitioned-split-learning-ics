@@ -397,3 +397,68 @@ Search-level check (abstracts only, full papers still to read):
 Sources: arxiv.org/pdf/2605.27486 · neurips.cc/virtual/2022/58107 · arxiv.org/pdf/2403.03871 ·
 medinform.jmir.org/2021/6/e26598 · par.nsf.gov/biblio/10592991 · patent US 10911482 (DaD) ·
 core.ac.uk/download/286534281.pdf
+
+## 10. Phase 8: ablation and sensitivity (protocol fixed 2026-11-03, before any Phase 8 run)
+
+Approved by the user on 2026-11-03 (all items + communication cost + 5 seeds). Everything below is a
+sensitivity / ablation study added after the Phase 2–7 results. The Phase 2–7 results stay the
+primary results; Phase 8 results are reported next to them, all configurations, none dropped.
+Nothing is chosen on test attacks; any "best" configuration is chosen on validation normal only.
+
+**8.1 Five seeds.** Seeds 45 and 46 are added to 42–44 for every main comparison, same code and
+settings: baselines (01: B0, B1, B2, -mean), vertical (04: M, M+inv, M-frozen, -mean), resilience
+(08: D8, D9, D10), horizontal (11: local / fed / fedper at full, 16 h, 4 h), WADI (16) and the RQ7
+chain (06/07: prepare, live at m = 1, matched m*, live at m*, v2.1 PPO). The stats scripts read all
+seeds present; the hypothesis criteria of §5.5 and the protocols above are applied unchanged to the
+5-seed pool. Three-seed and five-seed numbers are both reported.
+
+**8.2 Alarm-on share and a second operating-point rule.** `evaluate` additionally stores, for every
+curve point, the share of test-normal windows in alarm (`on_share`). Two operating-point rules:
+(a) primary, unchanged: most detections with FA/h ≤ target; (b) secondary (pre-registered here
+after the Phase 6b / WADI observation): the same, restricted to multipliers at or above the FA/h
+peak of the curve (monotone branch), i.e. no point where alarms have merged. Seeds 42–44 are
+re-evaluated from the saved models (`--eval-only`, no retraining) to add `on_share`; horizontal
+models were not saved, so seeds 42–44 of 11 are re-run (base configuration C0, see 8.3; the rerun
+must reproduce the Phase 6 detections, otherwise the difference is reported).
+
+**8.3 FL ablation (RQ6).** Per-zone FL of the 2015 site with A10 and A11, levels 4 h and 16 h (the
+little-data premise of RQ6), seeds 42–46. One factor at a time from the Phase 6 setting:
+
+| id | rounds cap / patience | local epochs | client weights | algorithm |
+|---|---|---|---|---|
+| C0 | 25 / 4 (Phase 6) | 1 | training windows | FedAvg |
+| C1 | 100 / 10 | 1 | training windows | FedAvg |
+| C2 | 100 / 10 | 3 | training windows | FedAvg |
+| C3 | 100 / 10 | 5 | training windows | FedAvg |
+| C4 | 100 / 10 | 1 | equal | FedAvg |
+| C5 | 100 / 10 | 1 | training windows | FedProx, μ = 0.01 (fixed, not tuned) |
+
+From the C1 run the models with the best federated validation loss within the first 25 and 50
+rounds are also kept and evaluated (C1@25, C1@50), so the round-count question needs no extra run.
+Every round stores the federated and per-site validation loss (convergence curves). Selection:
+C* = configuration with the lowest mean 2015-site validation loss over seeds, per level; C* vs
+local is the confirmatory FL-ablation test (pooled McNemar at 0.5 / 1 FA/h); all others are
+descriptive. FedPer is run once more under C* (C*-fedper). Local baselines are the local-L runs of
+the same seeds. If the CPU time of C2/C3 per run exceeds 6 h, they move to Colab CPU (user rule).
+
+**8.4 Latent size d = 16 (D2 sensitivity).** B1 and M / M+inv with zone latent 16 (hidden 32
+unchanged), seeds 42–46, compared with d = 8 at 0.5 / 1 FA/h and zone localisation; D10 inversion
+R² is reported for d = 16 as well (a larger embedding may leak more).
+
+**8.5 Communication cost (exact count, float32 = 4 bytes, no compression, no protocol overhead;
+serialized `state_dict` size is reported as a check).**
+- B0 central: training = all raw training samples of all K1 tags sent once to the centre;
+  operation = all tags every second.
+- B1 / B2: operation = one score per zone per second (+ for B2 the 5 conduit tags of D4 per
+  second); training = nothing.
+- M / M+inv (split learning): training = per step h_z up and ∂L/∂h_z down for every zone
+  (batch × d × 2 per zone), times the steps actually run (epochs from the history × batches);
+  operation = h_z (d floats per zone per second) + s_z, + conduit tags for M+inv.
+- Horizontal FL: per round and zone, every client downloads and uploads the zone model
+  (2 × parameters); FedPer counts the shared parameters only; total = rounds actually run.
+Reported per day of operation and per training run, per zone and in total, next to detection at
+1 FA/h (cost / benefit table). Script `19_comm_cost.py`, from the result files and model shapes.
+
+**Order and resources:** one heavy job at a time (8 GB RAM); first 8.2 re-evaluation, then 8.1,
+8.4, 8.3; 8.5 at the end from the files. A smoke run (1 epoch / 2 rounds) of every new code path
+precedes the full runs. Report: `ZFL/results/Phase8_ablation.md`.
