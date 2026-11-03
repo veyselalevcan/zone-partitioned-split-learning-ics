@@ -27,8 +27,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from zfl.zones import ZFL_ROOT, grad_rl_config, load_zone_config  # noqa: E402
 
 from zfl import wadi  # noqa: E402
+from gradrl.k1_detector import K1Detector  # noqa: E402
 from zfl.baselines import evaluate, k1_inputs, tag_mean_ratio, train_k1, zone_ratios  # noqa: E402
-from zfl.vertical import train_vertical, vertical_scores  # noqa: E402
+from zfl.vertical import VerticalDetector, train_vertical, vertical_scores  # noqa: E402
 
 STRIDE = 10
 
@@ -37,7 +38,8 @@ def log(msg: str, t0: float) -> None:
     print(f"[{time.time() - t0:6.0f}s] {msg}", flush=True)
 
 
-def main(seed: int, epochs: int | None, tag: str) -> None:
+def main(seed: int, epochs: int | None, tag: str, eval_only: bool = False) -> None:
+    """eval_only (DESIGN 8.2): load the saved models and re-run the evaluation only."""
     t0 = time.time()
     zcfg = load_zone_config("swat")
     cfg = grad_rl_config(zcfg)
@@ -74,16 +76,22 @@ def main(seed: int, epochs: int | None, tag: str) -> None:
             f"{r['window_fpr']:.4f}, @0.5/1/2 FA/h {r['at_0.5']['detected']}/{r['at_1.0']['detected']}/"
             f"{r['at_2.0']['detected']}, zone acc {r['zone_accuracy']}", t0)
 
-    _, b0 = train_k1(ds, idx_all, k1cfg, STRIDE)
-    b0.save(art / "B0" / f"seed{seed}" / "central")
+    if eval_only:
+        b0 = K1Detector.load(art / "B0" / f"seed{seed}" / "central")
+    else:
+        _, b0 = train_k1(ds, idx_all, k1cfg, STRIDE)
+        b0.save(art / "B0" / f"seed{seed}" / "central")
     R, top = zone_ratios(ds, [("all", b0)])
     put("B0", evaluate(ds, R, top, ["all"], noflags, zone_of_f, {}, attacks, pers))
 
     zk1 = {**k1cfg, **zcfg["zone_k1"]}
     dets = []
     for z, idx in zones.items():
-        _, k1 = train_k1(ds, idx, zk1, STRIDE)
-        k1.save(art / "B1" / f"seed{seed}" / z)
+        if eval_only:
+            k1 = K1Detector.load(art / "B1" / f"seed{seed}" / z)
+        else:
+            _, k1 = train_k1(ds, idx, zk1, STRIDE)
+            k1.save(art / "B1" / f"seed{seed}" / z)
         dets.append((z, k1))
     R, top = zone_ratios(ds, dets)
     put("B1", evaluate(ds, R, top, names, noflags, zone_of_f, {}, attacks, pers))
@@ -91,8 +99,11 @@ def main(seed: int, epochs: int | None, tag: str) -> None:
     put("B1-mean", evaluate(ds, Rm, top, names, noflags, zone_of_f, {}, attacks, pers, zone_R=R))
 
     vcfg = {**zk1}
-    v = train_vertical(ds, zones, vcfg, STRIDE)
-    v.save(art / "M" / f"seed{seed}")
+    if eval_only:
+        v = VerticalDetector.load(art / "M" / f"seed{seed}")
+    else:
+        v = train_vertical(ds, zones, vcfg, STRIDE)
+        v.save(art / "M" / f"seed{seed}")
     res["M_epochs"] = len(v.history["val"])
     R, Mr, top = vertical_scores(ds, v)
     put("M", evaluate(ds, R, top, names + names, noflags, zone_of_f, {}, attacks, pers))
@@ -104,5 +115,6 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--eval-only", action="store_true")
     a = ap.parse_args()
-    main(a.seed, a.epochs, a.tag)
+    main(a.seed, a.epochs, a.tag, a.eval_only)

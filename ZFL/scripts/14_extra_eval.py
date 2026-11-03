@@ -126,7 +126,7 @@ def main(seed: int) -> None:
                         info[z] = {"epochs": len(k1.history["val"])}
                     else:
                         cl = [(camp, trw[..., idx], vaw[..., idx])] + [(n, a[..., idx], b[..., idx]) for n, a, b in others]
-                        info[z] = {"rounds": len(train_federated(k1, cl, FL, seed))}
+                        info[z] = {"rounds": len(train_federated(k1, cl, FL, seed)[0])}
                     k1.calibrate(calw)
                     ratio = np.maximum(ratio, k1.score(evw)[0] / k1.threshold)
                 k1_al = persistent_alarms(ratio > 1.0, block[ev], pers["k"], pers["n"])

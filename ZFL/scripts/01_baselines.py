@@ -8,6 +8,7 @@
 Models: ZFL/artifacts/<B0|B1>/seed<s>/<zone>/ (maintained); results: ZFL/results/baselines_seed<s>.json
 
 Usage:  python scripts/01_baselines.py --seed 42 [--epochs N] [--tag smoke] [--eval-only]
+        [--latent 16 --tag _d16]   (DESIGN 8.4: zone latent override; B0 is reused from the untagged run)
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ def log(msg: str, t0: float) -> None:
     print(f"[{time.time() - t0:6.0f}s] {msg}", flush=True)
 
 
-def main(seed: int, epochs: int | None, tag: str, eval_only: bool = False) -> None:
+def main(seed: int, epochs: int | None, tag: str, eval_only: bool = False, latent: int | None = None) -> None:
     t0 = time.time()
     zcfg = load_zone_config("swat")
     cfg = grad_rl_config(zcfg)
@@ -75,18 +76,19 @@ def main(seed: int, epochs: int | None, tag: str, eval_only: bool = False) -> No
                "zones": zones, "variants": {}}
 
     # B0: central
-    if eval_only:
-        b0 = K1Detector.load(art / f"B0{tag}" / f"seed{seed}" / "central")
+    b0_dir = art / f"B0{'' if latent else tag}" / f"seed{seed}" / "central"   # B0 does not depend on the zone latent
+    if eval_only or (latent and (b0_dir / "k1_lstm_ae.pt").exists()):
+        b0 = K1Detector.load(b0_dir)
     else:
         _, b0 = train_k1(ds, idx_all, k1cfg, stride)
-        b0.save(art / f"B0{tag}" / f"seed{seed}" / "central")
+        b0.save(b0_dir)
     log(f"B0 ready, threshold {b0.threshold:.4f}, epochs {len(b0.history['val'])}", t0)
     R, top = zone_ratios(ds, [("all", b0)])
     results["variants"]["B0"] = evaluate(ds, R, top, ["all"], flags, zone_of_f, asset_of_f, attacks, pers)
     log("B0 evaluated", t0)
 
     # B1/B2: zone-local
-    zk1 = {**k1cfg, **zcfg["zone_k1"]}
+    zk1 = {**k1cfg, **zcfg["zone_k1"], **({"latent": latent} if latent else {})}
     dets = []
     for z, tags in zones.items():
         idx = [ds.features.index(f) for f in tags]
@@ -123,5 +125,6 @@ if __name__ == "__main__":
     ap.add_argument("--epochs", type=int, default=None, help="override (smoke test)")
     ap.add_argument("--tag", default="", help="suffix for artifacts/results, e.g. _smoke")
     ap.add_argument("--eval-only", action="store_true", help="load saved models, re-run the evaluation")
+    ap.add_argument("--latent", type=int, default=None, help="zone AE latent override (DESIGN 8.4)")
     a = ap.parse_args()
-    main(a.seed, a.epochs, a.tag, a.eval_only)
+    main(a.seed, a.epochs, a.tag, a.eval_only, a.latent)

@@ -132,7 +132,8 @@ def evaluate(ds: Dataset, R: np.ndarray, top: np.ndarray, det_zone: list[str], i
         curve.append({"m": float(m),
                       "k1_detected_ids": [a for a in att_ids if ka[ds.attack == a].any()],
                       "detected_ids": [a for a in att_ids if fa[ds.attack == a].any()],
-                      "k1_fa_per_hour": _onsets(ka[nt]) / hours, "fa_per_hour": _onsets(fa[nt]) / hours})
+                      "k1_fa_per_hour": _onsets(ka[nt]) / hours, "fa_per_hour": _onsets(fa[nt]) / hours,
+                      "on_share": float(fa[nt].mean())})                 # Phase 8.2
     det = [p for p in per if p["detected"]]
     out = {
         "attacks": len(per),
@@ -150,17 +151,26 @@ def evaluate(ds: Dataset, R: np.ndarray, top: np.ndarray, det_zone: list[str], i
     }
     for t in TARGETS:
         out[f"at_{t}"] = at_fa(curve, t)
+        out[f"mono_{t}"] = at_fa(curve, t, mono=True)                    # Phase 8.2 secondary rule
     return out
 
 
-def at_fa(curve: list[dict], target: float) -> dict:
-    """Most sensitive curve point with fa_per_hour <= target (K1 + invariants), and the K1-only one."""
-    ok = [c for c in curve if c["fa_per_hour"] <= target]
-    ok_k1 = [c for c in curve if c["k1_fa_per_hour"] <= target]
+def at_fa(curve: list[dict], target: float, mono: bool = False) -> dict:
+    """Most sensitive curve point with fa_per_hour <= target (K1 + invariants), and the K1-only one.
+
+    mono (DESIGN 8.2): only multipliers at or above the FA/h peak, where alarms have not merged."""
+    def branch(key):
+        if not mono:
+            return curve
+        peak = max(range(len(curve)), key=lambda i: curve[i][key])
+        return curve[peak:]
+    ok = [c for c in branch("fa_per_hour") if c["fa_per_hour"] <= target]
+    ok_k1 = [c for c in branch("k1_fa_per_hour") if c["k1_fa_per_hour"] <= target]
     c = min(ok, key=lambda c: c["m"]) if ok else None
     c1 = min(ok_k1, key=lambda c: c["m"]) if ok_k1 else None
     return {"m": c["m"] if c else None, "detected_ids": c["detected_ids"] if c else [],
             "detected": len(c["detected_ids"]) if c else 0, "fa_per_hour": c["fa_per_hour"] if c else None,
+            "on_share": c.get("on_share") if c else None,
             "k1_m": c1["m"] if c1 else None, "k1_detected": len(c1["k1_detected_ids"]) if c1 else 0,
             "k1_detected_ids": c1["k1_detected_ids"] if c1 else []}
 

@@ -8,6 +8,7 @@ Each is evaluated with the D5 max aggregation and with the tag-mean aggregation 
 Models: ZFL/artifacts/<M|M-frozen>/seed<s>/; results: ZFL/results/vertical_seed<s>.json
 
 Usage:  python scripts/04_vertical.py --seed 42 [--epochs N] [--tag _smoke] [--eval-only]
+        [--latent 16 --tag _d16]   (DESIGN 8.4; M-frozen then uses the B1_d16 zone AEs)
 """
 
 from __future__ import annotations
@@ -36,12 +37,12 @@ def log(msg: str, t0: float) -> None:
     print(f"[{time.time() - t0:6.0f}s] {msg}", flush=True)
 
 
-def main(seed: int, epochs: int | None, tag: str, eval_only: bool) -> None:
+def main(seed: int, epochs: int | None, tag: str, eval_only: bool, latent: int | None = None) -> None:
     t0 = time.time()
     zcfg = load_zone_config("swat")
     cfg = grad_rl_config(zcfg)
     ds = build_dataset(cfg)
-    vcfg = {**cfg["k1"], **zcfg["zone_k1"], "seed": seed}
+    vcfg = {**cfg["k1"], **zcfg["zone_k1"], "seed": seed, **({"latent": latent} if latent else {})}
     if epochs:
         vcfg["epochs"], vcfg["recal_epochs"] = epochs, max(1, epochs // 4)
     stride = int(cfg["window"]["train_stride"])
@@ -103,5 +104,6 @@ if __name__ == "__main__":
     ap.add_argument("--epochs", type=int, default=None, help="override (smoke test)")
     ap.add_argument("--tag", default="", help="suffix for artifacts/results, e.g. _smoke")
     ap.add_argument("--eval-only", action="store_true")
+    ap.add_argument("--latent", type=int, default=None, help="zone AE latent override (DESIGN 8.4)")
     a = ap.parse_args()
-    main(a.seed, a.epochs, a.tag, a.eval_only)
+    main(a.seed, a.epochs, a.tag, a.eval_only, a.latent)

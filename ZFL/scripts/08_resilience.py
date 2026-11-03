@@ -61,7 +61,7 @@ def log(msg: str, t0: float) -> None:
     print(f"[{time.time() - t0:6.0f}s] {msg}", flush=True)
 
 
-def main(seed: int, parts: list[str]) -> None:
+def main(seed: int, parts: list[str], tag: str = "") -> None:
     t0 = time.time()
     zcfg = load_zone_config("swat")
     cfg = grad_rl_config(zcfg)
@@ -85,7 +85,7 @@ def main(seed: int, parts: list[str]) -> None:
     attacks = load_swat_attacks(cfg)
     pers = cfg["k1"]["persistence"]
     lab = pd.read_csv(ZFL_ROOT.parent / "labels" / "cross_stage_2015.csv").set_index("id")
-    mdir = ZFL_ROOT / "artifacts" / "M" / f"seed{seed}"
+    mdir = ZFL_ROOT / "artifacts" / f"M{tag}" / f"seed{seed}"          # tag _d16: DESIGN 8.4
     dz = names + names
     cal = np.flatnonzero(ds.mask("val", normal=True) | ds.mask("recal", normal=True))
     # only these windows enter the metrics (attacks of every split, test normal, calibration)
@@ -104,7 +104,7 @@ def main(seed: int, parts: list[str]) -> None:
     def at_m(res, m):
         return set(next(c for c in res["curve"] if abs(c["m"] - m) < 1e-9)["detected_ids"])
 
-    out_path = ZFL_ROOT / "results" / f"resilience_seed{seed}.json"
+    out_path = ZFL_ROOT / "results" / f"resilience{tag}_seed{seed}.json"
     out = json.loads(out_path.read_text()) if out_path.exists() else {}
     out["seed"] = seed
 
@@ -255,5 +255,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--parts", default="d8,d9,d10")
+    ap.add_argument("--tag", default="", help="model / results suffix, e.g. _d16")
     a = ap.parse_args()
-    main(a.seed, a.parts.split(","))
+    main(a.seed, a.parts.split(","), a.tag)
