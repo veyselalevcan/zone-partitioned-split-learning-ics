@@ -462,3 +462,10 @@ Reported per day of operation and per training run, per zone and in total, next 
 **Order and resources:** one heavy job at a time (8 GB RAM); first 8.2 re-evaluation, then 8.1,
 8.4, 8.3; 8.5 at the end from the files. A smoke run (1 epoch / 2 rounds) of every new code path
 precedes the full runs. Report: `ZFL/results/Phase8_ablation.md`.
+
+**8.3 runtime (user decision 2026-11-03, option 1).** The FL ablation C0–C5 (and C*-fedper) runs on
+Google Colab with a GPU, in the user's Drive folder `FL-WGAN-GP-GRAD-RLv2_colab`, in parallel with the
+local CPU queue (8.1, 8.2, 8.4). To keep the comparison inside one runtime, the local baselines of
+8.3 (local-4, local-16) and C0 are re-run there for seeds 42–46; 8.3 compares Colab runs with Colab
+runs only. Code: `ZFL_DEVICE=cuda` (default cpu leaves every earlier result unchanged), driver
+`scripts/run_phase8_fl.py`; results `results/horizontal_p8<config>_seed<s>.json`.

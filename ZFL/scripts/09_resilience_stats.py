@@ -24,15 +24,25 @@ def r2(entry: dict) -> tuple[float, float]:
     return float(np.clip(v, 0, None).mean()), float(np.median(v))
 
 
-def main() -> None:
+def main(tag: str = "") -> None:
     runs = {int(f.stem.split("seed")[1]): json.loads(f.read_text())
-            for f in sorted((ZFL_ROOT / "results").glob("resilience_seed*.json"))}
+            for f in sorted((ZFL_ROOT / "results").glob(f"resilience{tag}_seed*.json"))}
     seeds = sorted(runs)
-    zones = list(runs[seeds[0]]["d8"])
-    L = [f"# Phase 5: resilience and leakage of M+inv (seeds {seeds})", "",
+    L = [f"# Phase 5: resilience and leakage of M+inv{tag} (seeds {seeds})", "",
          "Script `scripts/08_resilience.py`, summary `scripts/09_resilience_stats.py`. Detection = K1 + "
-         "invariants at the 1 FA/h point of the operating curve (attack-period normal, DESIGN 5.5).", "",
-         "## D8 single-zone dropout (RQ4a, H3)", "",
+         "invariants at the 1 FA/h point of the operating curve (attack-period normal, DESIGN 5.5).", ""]
+    if "d8" in runs[seeds[0]]:
+        zones = list(runs[seeds[0]]["d8"])
+        L = d8_d9(runs, seeds, zones, L)
+    else:                                           # Phase 8.4 (d = 16): only D10 was run
+        zones = list(runs[seeds[0]]["d10"]["r2"]["0"])
+    L = d10(runs, seeds, zones, L)
+    (ZFL_ROOT / "results" / f"resilience{tag}_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("\n".join(L))
+
+
+def d8_d9(runs: dict, seeds: list[int], zones: list[str], L: list[str]) -> list[str]:
+    L += ["## D8 single-zone dropout (RQ4a, H3)", "",
          "| zone offline | " + " | ".join(f"s{s}: detected / lost / only-in-zone" for s in seeds) + " | H3 |",
          "|---" * (len(seeds) + 2) + "|"]
     L.append("| none (full) | " + " | ".join(f"{len(runs[s]['full']['detected_1fa'])} / – / –" for s in seeds) + " | |")
@@ -60,7 +70,10 @@ def main() -> None:
     c2 = np.mean([runs[s]["d9"]["case2_c_first_share"] for s in seeds])
     L += ["", f"Mean share ranked first: case 1 {c1:.2f}, case 2 {c2:.2f} (H4 needs >= 0.70: "
           f"**{'met' if min(c1, c2) >= 0.7 else 'not met'}**).", ""]
+    return L
 
+
+def d10(runs: dict, seeds: list[int], zones: list[str], L: list[str]) -> list[str]:
     L += ["## D10 embedding inversion (RQ5, H5)", "",
           "Zone mean R^2 (per tag clipped at 0) / median raw R^2, attacker with 100 % of train normal; "
           "mean ± sd over seeds. Detection at 1 FA/h with noise.", "",
@@ -82,10 +95,9 @@ def main() -> None:
         d_ok = k == "0" or all(len(runs[s]["d10"]["noise"][k]["lost"]) <= 1 for s in seeds)
         if r_ok and d_ok:
             ok.append(k)
-    L += ["", f"H5 (every zone mean R^2 <= 0.5, <= 1 attack lost): **{'met at k = ' + ok[0] if ok else 'not met'}**.", ""]
-    (ZFL_ROOT / "results" / "resilience_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
-    print("\n".join(L))
+    return L + ["", f"H5 (every zone mean R^2 <= 0.5, <= 1 attack lost): "
+                    f"**{'met at k = ' + ok[0] if ok else 'not met'}**.", ""]
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "")

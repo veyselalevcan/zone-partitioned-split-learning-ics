@@ -9,13 +9,14 @@ boundaries, gaps > 5 s and split boundaries, so windows never straddle them.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ITRUST = Path("D:/PhD_Project/data/itrust")
+ITRUST = Path(os.environ.get("ZFL_ITRUST", "D:/PhD_Project/data/itrust"))   # env: Colab copy (Phase 8.3)
 SKIP_S = {"A10": 6 * 3600, "A11": 3600}
 
 

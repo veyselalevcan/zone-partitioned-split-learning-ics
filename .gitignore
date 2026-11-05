@@ -5,3 +5,5 @@ __pycache__/
 **/live/incidents.jsonl
 .claude-flow/
 .claude/
+colab/*.zip
+colab/*.part*

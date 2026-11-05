@@ -15,7 +15,7 @@ import torch
 from torch import nn
 
 from gradrl.data import RobustScaler
-from gradrl.k1_detector import K1Detector
+from gradrl.k1_detector import DEVICE, K1Detector
 
 
 def local_update(model: nn.Module, w: np.ndarray, cfg: dict, epochs: int, clip: float, rng,
@@ -23,11 +23,11 @@ def local_update(model: nn.Module, w: np.ndarray, cfg: dict, epochs: int, clip: 
     """`prox_mu` > 0: FedProx proximal term mu/2 ||w - w_global||^2 (DESIGN 8.3, C5)."""
     opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"])
     loss_fn = nn.MSELoss()
-    x = torch.from_numpy(w)
+    x = torch.from_numpy(w).to(DEVICE)
     w0 = [p.detach().clone() for p in model.parameters()] if prox_mu else None
     model.train()
     for _ in range(epochs):
-        perm = rng.permutation(len(x))
+        perm = torch.as_tensor(rng.permutation(len(x)), device=DEVICE)
         for i in range(0, len(x), cfg["batch_size"]):
             xb = x[perm[i:i + cfg["batch_size"]]]
             opt.zero_grad()
@@ -46,7 +46,7 @@ def val_loss(model: nn.Module, w: np.ndarray, bs: int = 4096) -> float:
     model.eval()
     tot = 0.0
     for i in range(0, len(w), bs):
-        x = torch.from_numpy(w[i:i + bs])
+        x = torch.from_numpy(w[i:i + bs]).to(DEVICE)
         tot += float(((model(x) - x) ** 2).mean(dim=(1, 2)).sum())
     return tot / max(len(w), 1)
 

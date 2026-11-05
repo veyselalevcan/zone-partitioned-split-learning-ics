@@ -12,12 +12,16 @@ severity         = 1 - exp(-max(0, score/threshold - 1))  in [0, 1)
 from __future__ import annotations
 
 import json
+import os
 from collections import deque
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
+
+
+DEVICE = torch.device(os.environ.get("ZFL_DEVICE", "cpu"))   # FL-WGAN-GP-GRAD-RLv2 Phase 8.3 (Colab GPU); cpu = v2.1
 
 
 class LSTMAutoencoder(nn.Module):
@@ -44,7 +48,7 @@ class K1Detector:
         self.n_features = n_features
         self.idx = np.asarray(feature_idx if feature_idx is not None else range(n_features))
         torch.manual_seed(cfg["seed"])
-        self.model = LSTMAutoencoder(len(self.idx), cfg["hidden"], cfg["latent"])
+        self.model = LSTMAutoencoder(len(self.idx), cfg["hidden"], cfg["latent"]).to(DEVICE)
         self.mu: np.ndarray | None = None
         self.threshold: float | None = None
         self.history: dict[str, list[float]] = {"train": [], "val": []}
@@ -56,11 +60,11 @@ class K1Detector:
         opt = torch.optim.Adam(self.model.parameters(), lr=cfg["lr"])
         loss_fn = nn.MSELoss()
         train_w, val_w = train_w[..., self.idx], val_w[..., self.idx]
-        xt = torch.from_numpy(train_w)
+        xt = torch.from_numpy(train_w).to(DEVICE)
         best, best_state, wait = np.inf, None, 0
         for epoch in range(cfg["epochs"]):
             self.model.train()
-            perm = rng.permutation(len(xt))
+            perm = torch.as_tensor(rng.permutation(len(xt)), device=DEVICE)
             tot = 0.0
             for i in range(0, len(perm), cfg["batch_size"]):
                 b = xt[perm[i:i + cfg["batch_size"]]]
@@ -101,8 +105,8 @@ class K1Detector:
         self.model.eval()
         out = []
         for i in range(0, len(w), batch):
-            x = torch.from_numpy(w[i:i + batch])
-            out.append(((self.model(x) - x) ** 2).mean(1).numpy())
+            x = torch.from_numpy(np.ascontiguousarray(w[i:i + batch])).to(DEVICE)
+            out.append(((self.model(x) - x) ** 2).mean(1).cpu().numpy())
         return np.concatenate(out) if out else np.zeros((0, len(self.idx)))
 
     def score(self, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -128,7 +132,7 @@ class K1Detector:
     def load(cls, d: Path) -> "K1Detector":
         meta = json.loads((d / "k1_meta.json").read_text())
         k1 = cls(meta["n_features"], meta["cfg"], meta.get("feature_idx"))
-        k1.model.load_state_dict(torch.load(d / "k1_lstm_ae.pt", weights_only=True))
+        k1.model.load_state_dict(torch.load(d / "k1_lstm_ae.pt", weights_only=True, map_location=DEVICE))
         k1.model.eval()
         k1.mu = np.asarray(meta["mu"])
         k1.threshold = float(meta["threshold"])
