@@ -508,3 +508,33 @@ dropped. Where the attack-level tests and the pooled test disagree on significan
 states the claim according to the attack-level permutation test. The criteria of §5.5 are not changed:
 H1 stays as evaluated there, and this section only says how robust its p-value is.
 Script `23_attack_level_stats.py`; output `ZFL/results/attack_level_stats.{md,json}`.
+
+## 12. Clock-skew sensitivity (added 2026-11-10, after all results; PLAN risk R5; evaluation only)
+
+Question. SWaT rows are perfectly synchronised across stages. In a zone deployment each zone streams
+over its own conduit, so the L3 view of the zones can be misaligned by a few seconds. How much does
+detection at equal FA/h change for each design when the zones are misaligned?
+
+Models and data. The saved seed 42-46 models of Phases 2-3 / 8.1 at d = 8 (B0, B1, B2, M, M+inv), no
+retraining. Thresholds, scalers and invariant parameters stay those fitted on synchronised train /
+validation data. Skew is applied to the raw and scaled feature arrays of every row before windowing,
+within each contiguous split segment (the first L rows of a segment repeat the segment's first row).
+
+Skew model. Zone z is delayed by an integer offset o_z seconds: x_z(t) is replaced by x_z(t - o_z).
+For level L in {2, 10} s, offsets are drawn once per seed and level, uniform over {0, ..., L} per zone,
+with numpy default_rng(10_000 + 100 * L + seed); the drawn offsets are stored in the result file.
+The same offsets are applied to every variant, B0 included: the central detector receives the same
+tags from the same PLCs, so it is exposed to the same misalignment. L = 0 is the existing result.
+
+Outcome and tests. Detected attacks of 36 at 0.5 / 1 / 2 FA/h (same operating-point rule as 5.4, FA/h on
+attack-period normal under the same skew), and on_share at the 1 FA/h point. For each level:
+(a) each variant against its own L = 0 result; (b) M+inv vs B0, M vs B1, M+inv vs B2.
+Tests as in 11: attack-level sign-flip permutation test, bootstrap 95 % CI, pooled McNemar for comparison.
+All secondary; no multiplicity correction; nothing is dropped.
+
+Reading rule, fixed now. "M+inv stays non-inferior to B0 under skew L" if the lower bound of the 95 % CI of
+M+inv - B0 at 1 FA/h is above -1 (the 5.5 margin). Otherwise the paper reports the loss and the level at
+which it appears. No design choice is changed in response to these results.
+
+Cost. About 15-20 min CPU per seed and level (5 x 2 runs), one job at a time.
+Script `25_clock_skew.py`; output `ZFL/results/clock_skew_seed<s>_L<L>.json` and `clock_skew_summary.{md,json}`.
