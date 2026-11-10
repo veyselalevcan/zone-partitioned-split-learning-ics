@@ -155,16 +155,19 @@ def fig_architecture() -> None:
 
     # GRAD-RL chain
     ax.text(90, 51.3, "GRAD-RL chain (L3)", va="top", ha="center", fontweight="bold")
-    chain = ["Technique (K2)", "Risk (K3)", "PPO policy (K4)", "Incident manager", "Human gate"]
-    tops = [48.5 - i * 7.2 for i in range(len(chain))]
+    chain = ["Technique (K2)", "Risk (K3)", "PPO policy (K4)", "Rule shield", "Incident manager", "Human gate"]
+    bh, step = 4.3, 6.9
+    tops = [48.5 - i * step for i in range(len(chain))]
     for t, y1 in zip(chain, tops):
-        box(81, y1 - 4.6, 99, y1, light["rl"])
-        ax.text(90, y1 - 2.3, t, va="center", ha="center")
+        box(81, y1 - bh, 99, y1, light["rl"])
+        ax.text(90, y1 - bh / 2, t, va="center", ha="center")
     for a, b in zip(tops[:-1], tops[1:]):
-        arrow((90, a - 4.6), (90, b))
-    arrow((77, 40), (81, tops[0] - 2.3), rad=0.0)
-    # gradients back (split learning)
+        arrow((90, a - bh), (90, b))
+    arrow((77, 40), (81, tops[0] - bh / 2), rad=0.0)
+    # gradients back (split learning): L3 -> conduit -> each zone client
     arrow((56, 27), (52.5, 27), color=OI["verm"], lw=0.8)
+    for z in ZONES:
+        arrow((37.5, zy[z] - 0.95), (33, zy[z] - 0.95), color=OI["verm"], lw=0.7)
     ax.text(45, 21.5,"gradients back\nto the zones\n(split learning)", ha="center", va="center",
             color=OI["verm"], linespacing=1.3)
 
@@ -191,8 +194,9 @@ def fig_architecture() -> None:
         "the local score s_z with its alarm bit and the invariant flags across the conduit (M+inv adds four "
         "raw conduit signals). The L3 fusion model F predicts each zone from the others (inconsistency c_z, "
         "split learning with gradients back to the zones), evaluates the cross-zone invariants and feeds "
-        "the plant score and zone to the GRAD-RL chain (technique, risk, PPO response policy, incident "
-        "manager, human gate). Across plants, each zone model is federated with the same zone at the "
+        "the plant score and zone to the GRAD-RL chain (technique, risk, PPO response policy, rule shield, "
+        "incident manager, human gate). Orange arrows: gradients returned over the conduit to the zone "
+        "clients during split-learning training. Across plants, each zone model is federated with the same zone at the "
         "SWaT 2019 sites A10 and A11 (FedAvg or FedPer). Schematic; no data.")
 
 
@@ -282,7 +286,9 @@ def fig_attack_matrix() -> None:
         tot[v] = float(np.mean(cnt))
     F /= len(SEEDS)
     n = len(SEEDS)
-    cmap = ListedColormap(plt.get_cmap("Blues")(np.linspace(0.04, 0.95, n + 1)))
+    # 0/5 = light grey (visible against the white separators); 1/5..5/5 = single-hue blue ramp
+    cmap = ListedColormap(np.vstack([matplotlib.colors.to_rgba("#D4D4D4"),
+                                     plt.get_cmap("Blues")(np.linspace(0.3, 0.95, n))]))
     norm = BoundaryNorm(np.arange(-0.5 / n, 1 + 1 / n, 1 / n), cmap.N)
     fig = plt.figure(figsize=(DOUBLE, 2.2))
     ax = fig.add_axes([0.105, 0.20, 0.80, 0.62])
@@ -323,7 +329,8 @@ def fig_attack_matrix() -> None:
     LOG.append("attack matrix cross-zone (either) mean detected: " + ", ".join(f"{v} {x:.1f}" for v, x in xz.items()))
     CAP["fig_attack_matrix"] = (
         f"Per-attack detection at the primary operating point ({PRIMARY_FA:g} FA/h) for the 36 scored SWaT "
-        f"2015 attacks. Cell shade: share of the {n} seeds (42-46) in which the variant detects the attack. "
+        f"2015 attacks. Cell shade: share of the {n} seeds (42-46) in which the variant detects the attack "
+        "(grey: detected in no seed). "
         "Numbers in brackets: mean attacks detected over seeds. Markers below the matrix flag cross-zone "
         f"attacks, documented ({len(doc)}, filled squares) or measured ({len(meas)}, open circles); "
         f"{len(either)} attacks are cross-zone by either rule. M-frozen is the decoupled-VFL ablation.")
