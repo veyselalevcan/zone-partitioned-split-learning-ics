@@ -126,9 +126,20 @@ SWaT 2015 has 36 scored attacks. Unless stated otherwise, numbers are means over
 | attacks detected (of 36) | 29.2 | 20.8 | 27.0 | 24.8 | 29.2 |
 
 - Zone-local detection (Zone-Local) loses about 8–10 attacks against the central model. The loss comes from drift false alarms in the small zone models.
-- Split learning recovers about half of that loss: Split-Fusion − Zone-Local = +4.0, p < 0.001 (hypothesis H1 holds for this part).
+- Split learning recovers about half of that loss: Split-Fusion − Zone-Local = +4.0, attack-level permutation p = 0.002, Holm-adjusted 0.006 (hypothesis H1 holds for this part).
 - Split-Fusion alone stays below Central. Split-Fusion with the four explicit conduit invariants (Split-Fusion+Inv) reaches Central (+0.0, p = 1.0) without sending all raw tags across zones.
 - Localisation: Split-Fusion beats Zone-Local (+0.10) but does not beat the central model (H2 not met).
+
+Range-based scores (eTaPR, Hwang et al. 2022; θp = 0.5, θr = 0.1, δ = 0; post-hoc, secondary, DESIGN.md §13.1; [`ZFL/results/etapr_summary.md`](ZFL/results/etapr_summary.md), script `26_etapr.py`):
+
+| variant | Central | Zone-Local | Zone-Local+Inv | Split-Fusion | Split-Fusion+Inv | Frozen-Fusion |
+|---|---|---|---|---|---|---|
+| eTaR | 0.615 | 0.463 | 0.633 | 0.525 | **0.682** | 0.463 |
+| eTaP | 0.601 | 0.337 | 0.392 | 0.524 | 0.573 | 0.337 |
+| eTaF1 | 0.607 | 0.383 | 0.479 | 0.524 | **0.622** | 0.383 |
+
+- Split-Fusion+Inv has the highest eTaF1 and eTaR of all variants at 1 FA/h.
+- The fusion gain is consistent: Split-Fusion − Zone-Local = +0.14 eTaF1 and Split-Fusion+Inv − Zone-Local+Inv = +0.14, positive in all 5 seeds at 0.5, 1 and 2 FA/h.
 
 ![Per-attack detection matrix](docs/figures/fig_attack_matrix.png)
 
@@ -180,6 +191,19 @@ The GRAD-RL v2.1 chain on Split-Fusion+Inv was run at a K1 operating point match
 
 There is no significant per-attack difference in detection or response. The chain answers faster and raises fewer false incidents, but it asks the operator more often.
 
+Chain actions per day of normal operation, by type ([`ZFL/results/chain_actions.md`](ZFL/results/chain_actions.md), script `27_chain_actions.py`; Auto = executed autonomously, Gate = requested from the operator; * = disruptive):
+
+| action | mode | Central | Split-Fusion+Inv (mean) |
+|---|---|---|---|
+| block source * | Auto / Gate | 41.3 / 1.0 | 40.8 / 2.3 |
+| restore PLC state * | Auto / Gate | 37.6 / 1.0 | 37.3 / 2.3 |
+| emergency shutdown * | Auto / Gate | 0 / 1.0 | 0 / 1.3 |
+| isolate PLC network * | any | 0 | 0 |
+| alert operator | Auto / Gate | 17.8 / 0.7 | 34.5 / 2.2 |
+| verify sensors | Auto | 8.7 | 18.4 |
+
+Neither chain ever shuts the plant down or isolates a network on its own. Every emergency shutdown, in normal operation and in the 36 attack windows, goes through the human gate. The autonomous disruptive actions are reversible: source blocks and PLC-state restores, at the same rate on both detectors.
+
 ### 6. Clock skew between zones
 
 Each zone was delayed by 0 to L seconds against the others.
@@ -190,12 +214,12 @@ Each zone was delayed by 0 to L seconds against the others.
 
 ### 7. WADI case study
 
-WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +2.3 (p = 0.09), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
+WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 0.115), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
 
 ## Repository layout
 
 ```
-DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-12)
+DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-13)
 ZFL/             zone-partitioned and cross-campaign FL package (this work)
   zfl/           zones.py       zone partition, access to GRAD-RL
                  baselines.py   B0 / B1 / B2 evaluation
@@ -205,7 +229,7 @@ ZFL/             zone-partitioned and cross-campaign FL package (this work)
                  sites.py       SWaT A10 / A11 loader
                  extra.py       A12 and CISS 2019 loader
                  wadi.py        WADI loader
-  scripts/       numbered pipeline 00-25 plus run_*.sh wrappers (see ZFL/README.md)
+  scripts/       numbered pipeline 00-27 plus run_*.sh wrappers (see ZFL/README.md)
   configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
   results/       per-seed result JSONs and Markdown reports behind every number and figure (FINAL_SUMMARY.md, INDEX.md)
 GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
@@ -278,6 +302,9 @@ for s in 42 43 44 45 46; do for L in 2 10; do
   python scripts/25_clock_skew.py --seed $s --lag $L   # clock-skew sensitivity
 done; done
 python scripts/25_clock_skew.py --summary
+for s in 42 43 44 45 46; do python scripts/26_etapr.py --seed $s; done
+python scripts/26_etapr.py --summary               # eTaPR (DESIGN 13.1)
+python scripts/27_chain_actions.py                 # chain actions by type (DESIGN 13.2)
 cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
 ```
 

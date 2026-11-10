@@ -86,7 +86,7 @@ Run every command from the ZFL folder (`cd ZFL`). The shell scripts set `PYTHONI
 | DESIGN 11: attack-level tests | `23_attack_level_stats.py` | none | `results/attack_level_stats.json`, `.md` |
 
 Notes:
-- Script 22 (`22_paper_figures.py`) draws the paper figures from the result JSONs; 24 (`24_rq7_table.py`) builds the 5-seed RQ7 table; 25 (`25_clock_skew.py`) runs the clock-skew sensitivity of DESIGN 12 (`--seed`, `--lag`, then `--summary`).
+- Script 22 (`22_paper_figures.py`) draws the paper figures from the result JSONs; 24 (`24_rq7_table.py`) builds the 5-seed RQ7 table; 25 (`25_clock_skew.py`) runs the clock-skew sensitivity of DESIGN 12 (`--seed`, `--lag`, then `--summary`). 26 (`26_etapr.py`) computes eTaPR from the saved models at the stored operating points (DESIGN 13.1; `--seed`, then `--summary`); 27 (`27_chain_actions.py`) counts the chain actions by type and mode from the saved decision logs (DESIGN 13.2).
 - The order for a full reproduction is 00, then 01-03, 04-05, 06-07 (with the GRAD-RL analysis), 08-09, 10-12, 13-14, 15-18, then the Phase 8 scripts, then 19 and 23.
 - `run_phase8_local.sh` mixes the Phase 8 parts that ran on the local CPU; the FL ablation was not part of it.
 - On Colab, `run_phase8_fl.py` writes the per-run `horizontal_p8*.json` files to the Drive results folder; copy them to `results/` before running 20 and 21.

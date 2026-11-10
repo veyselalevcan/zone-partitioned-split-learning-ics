@@ -561,3 +561,35 @@ which it appears. No design choice is changed in response to these results.
 
 Cost. About 15-20 min CPU per seed and level (5 x 2 runs), one job at a time.
 Script `25_clock_skew.py`; output `ZFL/results/clock_skew_seed<s>_L<L>.json` and `clock_skew_summary.{md,json}`.
+
+## 13. Range-based scores and chain action breakdown (added 2026-11-10, after all results; post-hoc, secondary)
+
+Reason. Reviewers of the OJIES draft asked (a) for a range-aware detection score next to the attack count
+and FA/h, and (b) what the "disruptive actions" of the chain are, by type. Both are computed from saved
+models and saved chain logs; nothing is trained, tuned or re-run, and no protocol choice changes.
+
+13.1 eTaPR (Hwang et al., SAC 2022). Implemented from the authors' reference code (wshw4ng/eTaPR,
+`eTaPR_pkg/etapr.py`, function API), parameters fixed now at the authors' defaults: theta_p = 0.5,
+theta_r = 0.1, delta = 0 (no ambiguous section). Sequence: the attack-period windows that the protocol
+scores (split test, plus the val/test windows of the 36 scored attacks; grace, recal and excluded windows
+are left out and break ranges). Anomaly ranges: contiguous windows of one attack id; prediction ranges:
+contiguous alarm windows (K1 persistence + invariants), with ranges also cut at episode changes.
+Operating point: the multiplier already stored at 1 FA/h (`at_1.0.m`) for each variant and seed; also
+0.5 and 2 FA/h. Variants B0, B1, B2, M, M+inv, M-frozen at d = 8, seeds 42-46.
+Reported: eTaR, eTaP, eTaF1 (mean and range over seeds), eTaR_d, eTaP_d. Paired comparisons M vs B1 and
+M+inv vs B0 on eTaF1: per-seed difference, mean, and the paired sign of the 5 seed differences; no
+p-value is claimed as confirmatory. Script `26_etapr.py`; output `ZFL/results/etapr_summary.{md,json}`.
+
+13.2 Chain action breakdown. From the saved `decisions.csv` of the chain runs in Table RQ7
+(M+inv at m* per seed, v2.1 policy) and of B0 v2.1 (read-only GRAD-RL checkout, the run whose
+normal-operation numbers equal `live_analysis_v2.1.json`). Normal-operation rows exactly as in
+GRAD-RL `scripts/07_live_analysis.py` (cls Normal, split not grace/recal/excluded). Counted per day:
+each non-MONITOR action by type and by mode (AUTONOMOUS / HUMAN_APPROVAL); disruptive = BLOCK_SOURCE,
+RESTORE_PLC_STATE, ISOLATE_PLC_NETWORK, EMERGENCY_SHUTDOWN (unchanged definition). Same counts inside
+attack windows (+300 s tail) for the 36 attacks. Descriptive only. Script `27_chain_actions.py`;
+output `ZFL/results/chain_actions.{md,json}`.
+
+Correction to 13.1 (2026-11-10, before any eTaPR result was produced): attack windows carry the K2
+classifier split (train / val / test), so "val/test windows of the scored attacks" would drop 23 attacks.
+The sequence is: normal windows of split test, plus all windows of the 36 scored attacks, which is the
+set the detection count already uses.
