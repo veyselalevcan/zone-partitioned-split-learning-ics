@@ -476,3 +476,35 @@ local CPU queue (8.1, 8.2, 8.4). To keep the comparison inside one runtime, the 
 8.3 (local-4, local-16) and C0 are re-run there for seeds 42–46; 8.3 compares Colab runs with Colab
 runs only. Code: `ZFL_DEVICE=cuda` (default cpu leaves every earlier result unchanged), driver
 `scripts/run_phase8_fl.py`; results `results/horizontal_p8<config>_seed<s>.json`.
+
+## 11. Attack-level tests (added 2026-11-10, after all results; robustness analysis, no new runs)
+
+Reason. The pooled McNemar test of §5.4 treats every seed x attack pair as an independent
+observation, but the 36 attacks are the same in every seed. Its p-values can therefore be too small.
+The bootstrap CI already resamples attacks (per-attack mean difference over seeds) and is not affected.
+This section fixes, before the computation is run, the tests that use the attack as the unit.
+
+Unit. For attack i, d_i = mean over seeds of (detected by new) - (detected by ref), in [-1, 1].
+1. **Sign-flip permutation test** on sum(d_i), two-sided, paired over attacks. Exact enumeration when
+   at most 20 attacks have d_i != 0, otherwise 200,000 random sign flips (seed 0).
+2. **Majority-vote McNemar**: an attack counts as detected by a variant when at least half of the
+   seeds detect it (>= 3 of 5); exact binomial test on the discordant attacks.
+3. The attack-level bootstrap CI of §5.4, unchanged, reported next to both.
+
+Comparisons (SWaT 2015, seeds 42-46, d = 8; d = 16 as sensitivity): M vs B1, M vs B0, M+inv vs B0,
+M+inv vs B2, B1 vs B0, B2 vs B0, at 0.5 / 1 / 2 FA/h. The FL comparisons of §10 (each config vs local)
+get the same tests once the per-attack file `phase8_fl_compact.json` is copied from Drive.
+
+Confirmatory family and multiplicity. The pre-registered confirmatory tests are: M vs B1 at 1 FA/h
+(H1), C* vs local at 1 FA/h for 4 h and for 16 h (RQ6). Holm correction over these three. All other
+comparisons are secondary and reported uncorrected, labelled as such.
+
+Non-inferiority. "M+inv matches B0" is stated as non-inferiority with the margin fixed in §5.5
+(M+inv >= B0 - 1 attack at 1 FA/h): it holds when the lower bound of the 95 % bootstrap CI of
+M+inv - B0 is above -1.
+
+Decision rule, fixed now. Every number is reported next to the pooled McNemar result; nothing is
+dropped. Where the attack-level tests and the pooled test disagree on significance at 0.05, the paper
+states the claim according to the attack-level permutation test. The criteria of §5.5 are not changed:
+H1 stays as evaluated there, and this section only says how robust its p-value is.
+Script `23_attack_level_stats.py`; output `ZFL/results/attack_level_stats.{md,json}`.
