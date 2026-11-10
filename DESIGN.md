@@ -3,6 +3,13 @@
 Status: G1 APPROVED by the user on 2026-10-30 (all four open questions in §8 accepted). Phase 2 started.
 G2 decided by the user on 2026-10-30: option A (H1 reframed, §5.5); evidence in `ZFL/results/G2_assessment.md`.
 G3 decided by the user on 2026-10-30: option A, **M+inv (max aggregation) is the vertical design for Phase 4**; H1 for pure M partly met (vs B1 yes, M ≥ B0 − 1 no); evidence in `ZFL/results/G3_assessment.md`.
+Reporting decisions by the user on 2026-11-10, after all runs (no protocol change, no new runs):
+(1) H1 stays as written in §5.5 for pure M and is reported as partly met (2 of 3 criteria); the B0 parity
+criterion is met only by M+inv, the design chosen at G3 after the M results were seen. H1 is not rewritten for M+inv.
+(2) FA/h stays the primary operating-point metric. `on_share` was added after the results, so it is not
+promoted to primary; it is reported next to FA/h in every results table.
+(3) Horizontal FL is not rerun in this thesis. Other plants and personalised FL beyond FedPer are future work;
+the "different operating points" explanation of the RQ6 null is a likely cause, not a tested one.
 Inputs: PLAN.md (§3–§7), DATA_INVENTORY.md (G0 approved, section F), GRAD-RL v2.1 and FL-WGANGP in
 `../FL-WGAN-GP-GRAD-RL` (read only).
 
