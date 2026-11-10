@@ -9,7 +9,7 @@ ZFL is a Python package for anomaly detection on industrial control system (ICS)
 - Extras: resilience tests (zone dropout, falsified zone, embedding inversion), the GRAD-RL v2.1 response chain run on top of the vertical detector (RQ7), a WADI case study, and a communication-cost count.
 - Evaluation compares variants at equal false alarms per hour (FA/h), with per-attack McNemar tests and bootstrap confidence intervals.
 
-The plan, design decisions and protocol are in `../PLAN.md` and `../DESIGN.md`. The final reports are `results/FINAL_SUMMARY.md` and `results/Phase8_ablation.md`. `results/INDEX.md` maps each report to the script and JSON files it comes from.
+The design decisions and the pre-registered protocol are in `../DESIGN.md`. The overview and main results are in the top-level `../README.md`. Result files, trained models and logs are not part of the repository; the scripts below write them to `results/`, `artifacts/` and `logs/`.
 
 ZFL imports the sibling package `gradrl` from `../GRAD-RL` (v2.1 detectors, invariants, data loading). It is not copied into ZFL; see `zfl/zones.py`.
 
@@ -20,14 +20,14 @@ ZFL/
   zfl/        library: zones.py (zone partition, access to GRAD-RL), baselines.py (B0/B1/B2 evaluation),
               vertical.py (M model), horizontal.py (FedAvg / FedProx / FedPer), l3_chain.py (GRAD-RL chain on M+inv),
               sites.py (SWaT A10 / A11 loader), extra.py (A12 and CISS 2019 loader), wadi.py (WADI loader)
-  scripts/    numbered scripts 00..21 and 23, plus run_*.sh and run_phase8_fl.py (see the table below)
+  scripts/    numbered scripts 00..25, plus run_*.sh and run_phase8_fl.py (see the table below)
   configs/    zones_swat.yaml (zone partition, conduit signals, impact-label rule, zone LSTM-AE size)
-  results/    JSON results per seed, Markdown reports, chain_M_seed*/ live-run folders, bak_phase6/, bak_phase8/
-  artifacts/  trained models (B0, B1, M, M-frozen, L3, WADI, and _d16 / _smoke copies). Large, not needed to read the results
-  logs/       stdout of the runs
+  results/    (created by the scripts) JSON results per seed, Markdown reports, chain live-run folders
+  artifacts/  (created by the scripts) trained models
+  logs/       (created by the shell scripts) stdout of the runs
 ```
 
-Folders next to ZFL that the scripts use: `../GRAD-RL` (library and config), `../labels` (attack labels written by scripts 00, 13 and 15), `../colab` (Colab bundle and notebook for the FL ablation).
+Folders next to ZFL that the scripts use: `../GRAD-RL` (library and config), `../labels` (attack labels written by scripts 00, 13 and 15), `../colab` (notebook for the FL ablation; the code bundle `code.zip` it expects is a zip of this repository).
 
 ## Variants
 
@@ -86,10 +86,10 @@ Run every command from the ZFL folder (`cd ZFL`). The shell scripts set `PYTHONI
 | DESIGN 11: attack-level tests | `23_attack_level_stats.py` | none | `results/attack_level_stats.json`, `.md` |
 
 Notes:
-- Script 22 does not exist in the folder.
+- Script 22 (`22_paper_figures.py`) draws the paper figures from the result JSONs; 24 (`24_rq7_table.py`) builds the 5-seed RQ7 table; 25 (`25_clock_skew.py`) runs the clock-skew sensitivity of DESIGN 12 (`--seed`, `--lag`, then `--summary`).
 - The order for a full reproduction is 00, then 01-03, 04-05, 06-07 (with the GRAD-RL analysis), 08-09, 10-12, 13-14, 15-18, then the Phase 8 scripts, then 19 and 23.
 - `run_phase8_local.sh` mixes the Phase 8 parts that ran on the local CPU; the FL ablation was not part of it.
-- The per-run `horizontal_p8*.json` files and `phase8_fl_compact.json` are not in `results/` (see Reproducibility).
+- On Colab, `run_phase8_fl.py` writes the per-run `horizontal_p8*.json` files to the Drive results folder; copy them to `results/` before running 20 and 21.
 
 ## Data
 
@@ -112,5 +112,5 @@ Attack labels derived by the scripts are written to `../labels/` (`cross_stage_2
 - **Thresholds.** Alarm thresholds and operating points are taken from validation normal data only (Phase8_ablation.md, "Common protocol"). Variants are compared at equal FA/h, using a curve over the threshold multiplier m in geomspace(0.5, 32, 25) with persistence 6 of 10. Nothing was tuned on test attacks. The FL configuration C* was chosen on 2015-site validation loss only.
 - **Fixed before running.** The protocol of each phase was written into DESIGN.md before the corresponding results existed; later additions (5 seeds, monotone-branch rule, FL ablation) are marked there as Phase 8 and reported next to the primary results.
 - **CPU versus Colab GPU** (from `results/Phase8_ablation.md`): the Phase 2-7 runs and the local part of Phase 8 (`run_phase8_local.sh`: 5 seeds, re-evaluation, latent 16) ran on a local CPU, one job at a time because of 8 GB RAM. The FL ablation of Phase 8.3 (L, C0-C5, C* selection, C*-fedper; 5 seeds, 2 levels) ran on Colab with a T4 GPU through `run_phase8_fl.py`. The scripts 19, 20 and 21 also ran on Colab, and their outputs were copied to `results/` (`phase8_fl_summary.md`, `phase8_fl_selection.json`, `comm_cost.md`, `comm_cost.json`). The Phase 6 C0 runs were done on local CPU and Colab (communication-cost table in the same report).
-- **Files not in `results/`.** The full per-run files `horizontal_p8*.json` and the compact file `phase8_fl_compact.json` stayed on the author's Google Drive (the Colab results folder). `phase8_fl_summary.md` and `comm_cost.*` in `results/` are the copies made from them, so scripts 20 and 21 cannot be re-run from this folder alone.
+- **Result files.** No result files are shipped; every number in the top-level README is produced by the scripts above.
 - **Environment.** Versions are pinned in `requirements.txt` (Python 3.13.7). The sibling `../GRAD-RL` package has its own requirements file.

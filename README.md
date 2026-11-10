@@ -1,0 +1,303 @@
+# FL-WGAN-GP-GRAD-RLv2: zone-partitioned and cross-plant federated anomaly detection for industrial control systems
+
+This repository contains the code for a pre-registered evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study. Two federation settings are tested.
+
+1. **Inside one plant (vertical / split learning).** The plant is cut into IEC 62443 zones. Each zone keeps its own sensors and runs its own detector. Only compact embeddings, scores and a few conduit signals cross the zone boundary.
+2. **Across plants (horizontal FL).** Each zone model is federated with the same zone at other SWaT sites.
+
+The detector output then feeds the GRAD-RL response chain: technique classification, attack graph and risk, a PPO response policy, a rule shield and a human-approval gate. This lets the evaluation check whether the detection changes keep the end-to-end response quality.
+
+The protocol, hypotheses, thresholds and statistical tests were written into [`DESIGN.md`](DESIGN.md) before the corresponding runs. The git history keeps those dates. Negative results are reported against the protocol, not removed.
+
+> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Federated Anomaly Detection for Industrial Control Systems: A Pre-Registered Evaluation of Split Learning and Cross-Plant Federation on SWaT", manuscript in preparation for IEEE Open Journal of the Industrial Electronics Society.
+
+---
+
+## Contents
+
+- [Architecture](#architecture)
+- [What is compared](#what-is-compared)
+- [Evaluation protocol](#evaluation-protocol)
+- [Main results](#main-results)
+- [Repository layout](#repository-layout)
+- [Installation](#installation)
+- [Data](#data)
+- [How to reproduce](#how-to-reproduce)
+- [Limitations](#limitations)
+- [Related work by the authors](#related-work-by-the-authors)
+- [Funding](#funding)
+
+---
+
+## Architecture
+
+![Architecture](docs/figures/fig_architecture.png)
+
+**Inside one plant.** SWaT is split into five zones following its process stages:
+- Z1: 4 tags
+- Z2: 6 tags
+- Z3: 9 tags
+- Z4: 4 tags
+- Z56: 13 tags
+
+Each zone client runs:
+- an LSTM encoder;
+- a local LSTM autoencoder, which gives the local score `s_z`;
+- its intra-zone physics and logic invariants.
+
+Across the conduit a zone sends only three things:
+- its embedding `h_z`;
+- its local score and alarm bit;
+- its invariant flags.
+
+The M+inv variant also sends four raw conduit signals.
+
+At level 3, a fusion model F predicts each zone from the other zones (masked-zone prediction). The prediction error is the cross-zone inconsistency `c_z`. Training is split learning: gradients return over the conduit to the zone encoders (orange arrows in the figure). The plant score is `S = max(s_z, c_z)`.
+
+**Across plants.** Each zone model is federated with the same zone at the SWaT 2019 sites A10 and A11. The federation uses FedAvg, FedProx or FedPer, one federation per zone.
+
+**Response.** The plant score and the zone go to the GRAD-RL v2.1 chain (folder [`GRAD-RL/`](GRAD-RL/)), which runs these stages in order:
+- K2: technique classification
+- K3: attack graph and CVSS 4.0-weighted risk
+- IFTTT rules and shield
+- K4: PPO response policy
+- incident manager
+- human-approval gate
+- XAI report
+
+## What is compared
+
+Detection variants:
+
+| id | description |
+|---|---|
+| **B0** | Central detector on all tags plus 9 invariants (GRAD-RL v2.1 setting). Raw data leave the zones. |
+| **B1** | Zone-local only: one autoencoder per zone, plant score = max over zones, only the 4 intra-zone invariants. |
+| **B2** | B1 plus the 5 cross-zone invariants built on the 4 explicit conduit signals. |
+| **M** | Vertical FL by split learning with masked-zone prediction, `S = max(s_z, c_z)`. No explicit cross-zone invariants. |
+| **M+inv** | M plus the 5 cross-zone invariants. Used for the response-chain, resilience and leakage studies. |
+| **M-frozen** | M with frozen zone encoders (decoupled-VFL ablation). |
+
+Cross-plant FL configurations:
+
+| id | description |
+|---|---|
+| L | Local training on the 2015 site only. |
+| C0 | FedAvg, up to 25 rounds, 1 local epoch, clients weighted by training windows. |
+| C1 | C0 with up to 100 rounds (also evaluated at rounds 25 and 50). |
+| C2 / C3 | C1 with 3 / 5 local epochs. |
+| C4 | C1 with equal client weights. |
+| C5 | C1 with FedProx (mu = 0.01). |
+| C\* | Best configuration on 2015-site **validation loss only**. It was C4. |
+| C\*-fedper | C\* with a personal output layer per site (FedPer). |
+
+Each FL setting is run with 4 h and 16 h of 2015-site normal data. Phase 6 also used one full week.
+
+## Evaluation protocol
+
+All details and the dated changes are in [`DESIGN.md`](DESIGN.md).
+
+- **Equal false-alarm rate.** Variants are compared at the same false alarms per hour (FA/h) on attack-period normal operation.
+  - The threshold multiplier sweeps `geomspace(0.5, 32, 25)` with persistence 6 of 10.
+  - The primary operating point is **1 FA/h**.
+  - The alarm-on share (`on_share`) is reported next to FA/h as a companion metric.
+- **Thresholds from validation normal data only.** Nothing is tuned on test attacks. The FL configuration C\* is chosen on validation loss.
+- **Seeds.** Seeds 42–44 give the primary results; seeds 45–46 were added in the Phase 8 sensitivity study, for 5 seeds in total.
+- **Statistics.**
+  - Pooled McNemar tests.
+  - Attack-level sign-flip permutation tests, where the attack is the unit.
+  - Bootstrap 95 % confidence intervals.
+  - Holm correction across the FL configurations.
+  - Non-inferiority margin of −1 attack against B0.
+- **Hypotheses H1–H5 and research questions RQ1–RQ7** are fixed in DESIGN §5.5.
+
+## Main results
+
+SWaT 2015 has 36 scored attacks. Unless stated otherwise, numbers are means over 5 seeds at 1 FA/h.
+
+### 1. Detection at equal false alarms
+
+![Operating curves](docs/figures/fig_operating_curves.png)
+
+| variant | B0 | B1 | B2 | M | M+inv |
+|---|---|---|---|---|---|
+| attacks detected (of 36) | 29.2 | 20.8 | 27.0 | 24.8 | 29.2 |
+
+- Zone-local detection (B1) loses about 8–10 attacks against the central model. The loss comes from drift false alarms in the small zone models.
+- Split learning recovers about half of that loss: M − B1 = +4.0, p < 0.001 (hypothesis H1 holds for this part).
+- M alone stays below B0. M with the four explicit conduit invariants (M+inv) reaches B0 (+0.0, p = 1.0) without sending all raw tags across zones.
+- Localisation: M beats B1 (+0.10) but does not beat the central model (H2 not met).
+
+![Per-attack detection matrix](docs/figures/fig_attack_matrix.png)
+
+### 2. Resilience and leakage inside the plant
+
+![Resilience and leakage](docs/figures/fig_resilience.png)
+
+- **One zone offline (H3).** The loss is mostly graceful: 1–6 attacks, mostly attacks whose evidence lies only in that zone. H3 holds in 20 of 25 zone × seed cases.
+- **A falsified zone (H4)** is not reliably exposed by `c_z`. It is ranked first in 0.56 (spoofing) and 0.31 (replay) of cases, against a target of 0.70. Replay does not hide attacks, because the mass-balance invariants still catch them.
+- **Embedding inversion (H5).** The zone embeddings leak the zone signals: Z1 R² is 0.98, and still 0.57 with noise. Inside a plant the benefit is therefore **segmentation and graceful degradation in the IEC 62443 sense, not data privacy**. The embeddings must be treated as sensitive.
+
+### 3. Cross-plant federation
+
+![FL ablation](docs/figures/fig_fl_ablation.png)
+
+- No FL configuration beats local-only training at ≤ 1 FA/h. This holds for all of: 100 rounds, 3 or 5 local epochs, equal weights, FedProx and FedPer.
+- The pre-registered confirmatory test uses C\* = C4 against local:
+  - −1.0 (p = 0.125) with 4 h of local data;
+  - −0.6 (p = 0.25) with 16 h.
+- C\*-fedper against local: +0.0 / −0.2 (p = 1.0).
+- Four hours of normal data are already enough on SWaT, so data volume is not the bottleneck.
+
+### 4. Communication cost
+
+![Communication cost](docs/figures/fig_comm_cost.png)
+
+All counts are float32, with no compression or protocol overhead.
+
+| | B0 | B1 | B2 | M | M+inv |
+|---|---|---|---|---|---|
+| operation, per day | 12.4 MB | 3.5 MB | 5.9 MB | 31.4 MB | 33.9 MB |
+| training, per run | 57.9 MB (raw data, once) | 0 | 0 | ≤ 1.3 GB (split learning) | as M |
+
+- Split learning does not save bandwidth. M+inv sends about 2.7 times the B0 traffic in operation, because embeddings are wider than the raw zone tags.
+- What it gains is that raw tags stay inside their zone, except for the four conduit signals.
+- Each cross-plant FL run costs 2.3–4 times the C0 traffic (75–130 MB per run).
+
+### 5. End-to-end response chain (RQ7)
+
+The GRAD-RL v2.1 chain on M+inv was run at a K1 operating point matched to B0, over 5 seeds.
+
+| metric | B0 | M+inv (mean) |
+|---|---|---|
+| detection, all 36 | 0.86 | 0.85 |
+| appropriate response | 1.00 | 0.99 |
+| median response delay | 43 s | 7 s |
+| false incidents / day | 51.2 | 43.1 |
+| human requests / day | 3.7 | 8.1 |
+
+There is no significant per-attack difference in detection or response. The chain answers faster and raises fewer false incidents, but it asks the operator more often.
+
+### 6. Clock skew between zones
+
+Each zone was delayed by 0 to L seconds against the others.
+
+- M+inv loses 0.4 attacks at L = 2 s and 0.6 at L = 10 s.
+- Non-inferiority to B0 under skew is not shown. At 2 s the lower CI bound is −1.0, exactly on the margin.
+- A deployment therefore needs zone clocks synchronised to about 2 s or better.
+
+### 7. WADI case study
+
+WADI has 14 attacks and no invariants. M − B1 is +2.3 (p = 0.09), so H1 is not met on WADI. The comparison with B0 depends on how alarms are merged at the operating point, so WADI counts as a hint only.
+
+## Repository layout
+
+```
+DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-12)
+ZFL/             zone-partitioned and cross-plant FL package (this work)
+  zfl/           zones.py       zone partition, access to GRAD-RL
+                 baselines.py   B0 / B1 / B2 evaluation
+                 vertical.py    M, M+inv, M-frozen (split learning, masked-zone prediction)
+                 horizontal.py  FedAvg / FedProx / FedPer per zone
+                 l3_chain.py    GRAD-RL chain on top of M+inv
+                 sites.py       SWaT 2019 A10 / A11 loader
+                 extra.py       A12 and CISS 2019 loader
+                 wadi.py        WADI loader
+  scripts/       numbered pipeline 00-25 plus run_*.sh wrappers (see ZFL/README.md)
+  configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
+GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
+  gradrl/        library
+  knowledge/     plant topology, MITRE ATT&CK for ICS procedures, IFTTT rules, invariants
+  configs/       swat.yaml, grfics.yaml
+  api/, dashboard/   FastAPI replay server and Streamlit operator dashboard
+colab/           notebook used for the Phase 8.3 FL ablation on a Colab GPU
+docs/figures/    figures used in this README
+```
+
+Not included:
+- trained models, result JSON files and run logs (the scripts regenerate them);
+- any SWaT or WADI data (see [Data](#data)).
+
+## Installation
+
+The code was tested with Python 3.13.7, on CPU. CUDA is optional: set `ZFL_DEVICE=cuda`.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r GRAD-RL/requirements.txt
+pip install -r ZFL/requirements.txt
+```
+
+ZFL imports the sibling package `gradrl` from `../GRAD-RL`, so keep both folders side by side.
+
+## Data
+
+SWaT and WADI are licensed by iTrust, Centre for Research in Cyber Security, Singapore University of Technology and Design. **They are not redistributed here.** Request them from iTrust; their licence terms apply.
+
+The data paths are set in the following files. Edit them to match your machine.
+
+| data | set in |
+|---|---|
+| SWaT 2015 normal and attack CSV | `GRAD-RL/configs/swat.yaml` (`normal_csv`, `attack_csv`) |
+| SWaT 2019 A10 / A11, A12, CISS 2019 | `ZFL/zfl/sites.py`, `ZFL/zfl/extra.py`, or the environment variable `ZFL_ITRUST` |
+| WADI A1 (2017) | `ZFL/zfl/wadi.py` |
+
+The attack labels are derived from the official attack lists:
+- SWaT attack catalogue: `GRAD-RL/scripts/00_prepare_swat.py`
+- cross-stage labels: `ZFL/scripts/00_cross_stage_labels.py`
+- A12 and CISS 2019 labels: `13_extra_labels.py`
+- WADI labels: `15_wadi_labels.py`
+
+## How to reproduce
+
+Run the scripts from the `ZFL/` folder in this order. Each script's arguments, output files and phase are listed in [`ZFL/README.md`](ZFL/README.md).
+
+```bash
+cd ZFL
+python scripts/00_cross_stage_labels.py
+for s in 42 43 44 45 46; do
+  python scripts/01_baselines.py --seed $s         # B0, B1, B2
+  python scripts/04_vertical.py  --seed $s         # M, M+inv, M-frozen
+done
+python scripts/02_baseline_stats.py
+python scripts/05_vertical_stats.py
+bash scripts/run_rq7_seeds.sh                      # GRAD-RL chain on M+inv (RQ7)
+bash scripts/run_phase5.sh                         # resilience and leakage (H3-H5)
+bash scripts/run_phase6.sh                         # cross-plant FL, Phase 6 setting
+python scripts/run_phase8_fl.py --configs L,C0,C1,C2,C3,C4,C5   # FL ablation (GPU recommended)
+python scripts/run_phase8_fl.py --select           # choose C* on validation loss, then run C*-fedper
+python scripts/20_fl_compact.py && python scripts/21_fl_ablation_stats.py
+bash scripts/run_wadi.sh                           # WADI case study
+python scripts/19_comm_cost.py
+python scripts/23_attack_level_stats.py            # attack-level permutation tests, Holm
+for s in 42 43 44 45 46; do for L in 2 10; do
+  python scripts/25_clock_skew.py --seed $s --lag $L   # clock-skew sensitivity
+done; done
+python scripts/25_clock_skew.py --summary
+cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
+```
+
+The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB CPU machine. The FL ablation ran on a Colab T4 GPU through `colab/phase8_fl.ipynb`.
+
+## Limitations
+
+- There is one main dataset: SWaT 2015, with 36 attacks. WADI is a 14-attack case study without invariants.
+- FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming. For this reason `on_share` is reported next to it.
+- No adaptive attacker was tested. The inversion attack uses one MLP size.
+- The K4 response environment is replay-calibrated: the recorded data cannot react to actions.
+- Cross-plant FL was tested only between SWaT sites with the same zone structure.
+
+## Related work by the authors
+
+- V. Alevcan *et al.*, "A Decentralized Federated WGAN-GP Framework for Anomaly Detection in Industrial Control Systems," *IEEE Access*, vol. 14, pp. 94646–94667, 2026. doi: [10.1109/ACCESS.2026.3704897](https://doi.org/10.1109/ACCESS.2026.3704897)
+- V. Alevcan *et al.*, "Communication-Efficient Federated Anomaly Detection Across the IT/OT DMZ: A Deployment Architecture for Industrial Control Systems," in *Proc. IEEE ETFA*, 2026, pp. 1–6. doi: [10.1109/ETFA68377.2026.11725204](https://doi.org/10.1109/ETFA68377.2026.11725204)
+- V. Alevcan *et al.*, "GRAD-RL: Autonomous Cyber-Physical Defense for Industrial Control Systems via Graph-Augmented Hybrid AI and MITRE ATT&CK-Aligned Threat Classification," submitted to *IEEE Access*, under review.
+
+## Funding
+
+This work was funded by the European Commission Marie Skłodowska-Curie Actions (MSCA) under Grant Nos. 101183162 (ANTIDOTE) and 101131292 (AIAS), and by the European Union's Horizon Europe research and innovation programme under Grant No. 101168490 (RECITALS). The RECITALS project is supported and managed by the European Cybersecurity Competence Centre (ECCC).
+
+## Contact
+
+Veysel Alevcan: veysel.alevcan@pdmfc.com

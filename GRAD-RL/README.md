@@ -83,9 +83,10 @@ Outputs: `artifacts/<dataset>/` (models), `results/<dataset>/detectors.json`, `k
 
 ## Results
 
-See **[REPORT.md](REPORT.md)** for the full results: component metrics, the live test over the
-complete SWaT attack period and the GRFICS dataset, the ablation study and the significance tests.
-Raw numbers: `results/<dataset>/detectors.json`, `k4.json`, `statistics.json`, `live_analysis.json`.
+This folder holds the GRAD-RL v2.1 chain used as the response layer of FL-WGAN-GP-GRAD-RLv2 (see the
+top-level README). Trained models and result files are not shipped; the scripts above write them to
+`artifacts/<dataset>/` and `results/<dataset>/` (`detectors.json`, `k4.json`, `statistics.json`,
+`live_analysis.json`). The GRAD-RL results themselves are reported in the GRAD-RL paper (under review).
 
 ## Limitations (read before reporting results)
 

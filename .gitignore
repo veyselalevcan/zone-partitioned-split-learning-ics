@@ -7,3 +7,15 @@ __pycache__/
 .claude/
 colab/*.zip
 colab/*.part*
+
+# generated outputs and local data (not part of the repository)
+ZFL/results/
+ZFL/artifacts/
+ZFL/logs/
+GRAD-RL/artifacts/
+GRAD-RL/results/
+labels/
+paper/
+data/
+*.npz
+
