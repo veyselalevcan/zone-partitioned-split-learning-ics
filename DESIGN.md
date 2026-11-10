@@ -405,6 +405,29 @@ Sources: arxiv.org/pdf/2605.27486 · neurips.cc/virtual/2022/58107 · arxiv.org/
 medinform.jmir.org/2021/6/e26598 · par.nsf.gov/biblio/10592991 · patent US 10911482 (DaD) ·
 core.ac.uk/download/286534281.pdf
 
+**Correction to §9 (2026-11-10, after full-text verification; details in paper/literature/related_work_notes.md §5).**
+The text above is kept as written; these points replace it where they differ.
+- "Cong et al. 2021" is **Huong et al. 2021**, Computers in Industry 132:103509, doi:10.1016/j.compind.2021.103509
+  (Cong is the 7th author).
+- "Zhang et al. IEEE IoT-J 2021" is **Liu et al. 2021**, IEEE IoT-J 8(8):6348-6358, doi:10.1109/JIOT.2020.3011726.
+  K. Zhang et al. (federated variational learning for MTS anomaly detection) is IEEE IPCCC 2021,
+  doi:10.1109/IPCCC51483.2021.9679367, not IoT-J.
+- arXiv 2605.27486 (Nosrati et al. 2026) compares centralised, FedAvg and hierarchical FL for MTSAD on server
+  metrics (ASD) and the authors' own discrete-automation data; not SWaT, not ICS attacks.
+- Cha et al. 2021 uses overcomplete autoencoders fused centrally for a supervised task; drop "split".
+- The SWaT taxonomy is **Goh et al. 2017** (CRITIS 2016, LNCS 10242, doi:10.1007/978-3-319-71368-7_8), Table 1:
+  SSSP 26, SSMP 4, MSSP 2, MSMP 4, so 6 multi-stage of 36 is confirmed.
+- Cite the DaD patent with Adepu & Mathur, AsiaCCS 2016 (doi:10.1145/2897845.2897855) and IEEE TDSC 18(1), 2021
+  (doi:10.1109/TDSC.2018.2875008).
+- Local vs central on SWaT is contested: Sapkota 2019 (Boise State thesis) favours monolithic models, mostly
+  supervised; Kravchik & Shabtai 2018 (arXiv:1806.08110) report a per-stage ensemble at 32/36 vs 0.69-0.86 F1
+  for one model, with thresholds tuned on test attacks. Cite both; the operating-point rule explains the gap.
+- **"No prior vertical FL for ICS" is withdrawn.** Close prior work: Novikova et al. 2022 (Algorithms 15:104,
+  supervised vertical FL on SWaT by stage), VFedAD (Lai et al., CIKM 2023, unsupervised vertical FL anomaly
+  detection, not time series), Kesici et al. 2024 (IEEE TSG 15(6), supervised vertical split learning for FDI).
+  The claim we keep: unsupervised, split-learned vertical detection on ICS process time series, partitioned by
+  IEC 62443 zones, evaluated at equal false alarms per hour.
+
 ## 10. Phase 8: ablation and sensitivity (protocol fixed 2026-11-03, before any Phase 8 run)
 
 Approved by the user on 2026-11-03 (all items + communication cost + 5 seeds). Everything below is a
