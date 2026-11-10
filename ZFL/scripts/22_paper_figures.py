@@ -50,6 +50,9 @@ COL = {"B0": OI["black"], "B1": OI["orange"], "B2": OI["sky"], "M": OI["green"],
        "M+inv": OI["blue"], "M-frozen": OI["purple"], "FL": OI["grey"]}
 SRC = {"B0": "baselines", "B1": "baselines", "B2": "baselines",
        "M": "vertical", "M+inv": "vertical", "M-frozen": "vertical"}
+# reader-facing names (paper, README); code, JSON keys and DESIGN.md keep the short ids
+DISP = {"B0": "Central", "B1": "Zone-Local", "B2": "Zone-Local+Inv", "M": "Split-Fusion",
+        "M+inv": "Split-Fusion+Inv", "M-frozen": "Frozen-Fusion"}
 
 SINGLE, DOUBLE = 3.5, 7.16
 plt.rcParams.update({
@@ -138,7 +141,7 @@ def fig_architecture() -> None:
     box(37.5, 15, 52.5, 51.5, light["cond"], ec="#555555")
     ax.text(45, 50.3, "Conduit", va="top", ha="center", fontweight="bold")
     lines = ["per zone, 1 Hz:", r"$h_z$ (d = 8)", r"$s_z$, alarm bit", "invariant flags",
-             "", "M+inv only:", "4 raw conduit", "signals"]
+             "", "Split-Fusion+Inv:", "4 raw conduit", "signals"]
     for i, t in enumerate(lines):
         ax.text(45, 47.0 - i * 2.3, t, va="top", ha="center")
     for z in ZONES:
@@ -233,7 +236,7 @@ def fig_operating_curves() -> dict:
         assert np.allclose(Y[:, i1], at1[v]), (v, Y[:, i1], at1[v])
         out[v] = (float(np.mean(at1[v])), float(np.min(at1[v])), float(np.max(at1[v])))
         ax.fill_between(grid[ok], lo[ok], hi[ok], step="post", color=COL[v], alpha=0.15, lw=0)
-        ax.step(grid[ok], mean[ok], where="post", color=COL[v], lw=1.2, label=v)
+        ax.step(grid[ok], mean[ok], where="post", color=COL[v], lw=1.2, label=DISP[v])
         # B0 is drawn as a larger ring so it stays visible when another variant sits on the same value
         ax.plot([PRIMARY_FA], [out[v][0]], "o", ms=6.5 if v == "B0" else 4, color=COL[v],
                 mfc="white" if v == "B0" else COL[v], mec=COL[v] if v == "B0" else "white",
@@ -241,7 +244,7 @@ def fig_operating_curves() -> dict:
         LOG.append(f"operating curve {v}: detected at {PRIMARY_FA} FA/h mean {out[v][0]:.1f} "
                    f"(seeds {at1[v]})")
     ax.axvline(PRIMARY_FA, color="#999999", lw=0.6, ls="--", zorder=0)
-    ax.text(PRIMARY_FA * 1.05, 12.3, f"{PRIMARY_FA:g} FA/h", va="bottom", ha="left", color="#555555")
+    ax.text(PRIMARY_FA / 1.05, 12.3, f"{PRIMARY_FA:g} FA/h", va="bottom", ha="right", color="#555555")
     ax.set_xscale("log")
     ax.set_xlim(0.1, fa_max)
     ax.set_xticks([0.1, 0.2, 0.5, 1, 2, 5])
@@ -252,14 +255,14 @@ def fig_operating_curves() -> dict:
     ax.set_ylabel("Attacks detected (of 36)")
     ax.grid(axis="y", color="#E5E5E5", lw=0.5)
     ax.set_axisbelow(True)
-    ax.legend(loc="lower right", ncol=1, handlelength=1.4, borderaxespad=0.2)
+    ax.legend(loc="lower right", ncol=1, handlelength=1.4, borderaxespad=0.2, fontsize=7)
     save(fig, "fig_operating_curves")
     CAP["fig_operating_curves"] = (
         "Operating curves on SWaT 2015: attacks detected (of 36, K1 score plus invariants) against false "
         "alarms per hour on attack-period normal operation, as the threshold multiplier sweeps the 25-point "
         "grid. Each point uses the most sensitive threshold with FA/h at or below the x value. Lines: mean "
         f"over {len(SEEDS)} seeds (42-46); bands: range over seeds. Dots mark the primary operating point "
-        f"({PRIMARY_FA:g} FA/h): " + ", ".join(f"{v} {out[v][0]:.1f}" for v in variants) + ".")
+        f"({PRIMARY_FA:g} FA/h): " + ", ".join(f"{DISP[v]} {out[v][0]:.1f}" for v in variants) + ".")
     return out
 
 
@@ -291,7 +294,7 @@ def fig_attack_matrix() -> None:
                                      plt.get_cmap("Blues")(np.linspace(0.3, 0.95, n))]))
     norm = BoundaryNorm(np.arange(-0.5 / n, 1 + 1 / n, 1 / n), cmap.N)
     fig = plt.figure(figsize=(DOUBLE, 2.2))
-    ax = fig.add_axes([0.105, 0.20, 0.80, 0.62])
+    ax = fig.add_axes([0.165, 0.20, 0.74, 0.62])
     cax = fig.add_axes([0.925, 0.20, 0.012, 0.62])
     ax.imshow(F, aspect="auto", cmap=cmap, norm=norm, interpolation="nearest")
     for k in range(len(ids) + 1):
@@ -299,7 +302,7 @@ def fig_attack_matrix() -> None:
     for k in range(len(variants) + 1):
         ax.axhline(k - 0.5, color="white", lw=0.8)
     ax.set_yticks(range(len(variants)))
-    ax.set_yticklabels([f"{v} ({tot[v]:.1f})" for v in variants])
+    ax.set_yticklabels([f"{DISP[v]} ({tot[v]:.1f})" for v in variants])
     ax.set_xticks(range(len(ids)))
     ax.set_xticklabels([str(a) for a in ids], fontsize=7)
     ax.tick_params(length=0)
@@ -333,7 +336,7 @@ def fig_attack_matrix() -> None:
         "(grey: detected in no seed). "
         "Numbers in brackets: mean attacks detected over seeds. Markers below the matrix flag cross-zone "
         f"attacks, documented ({len(doc)}, filled squares) or measured ({len(meas)}, open circles); "
-        f"{len(either)} attacks are cross-zone by either rule. M-frozen is the decoupled-VFL ablation.")
+        f"{len(either)} attacks are cross-zone by either rule. Frozen-Fusion is the decoupled-VFL ablation.")
 
 
 # --------------------------------------------------------------------------------------
@@ -577,10 +580,11 @@ def fig_fl_ablation() -> None:
 def fig_comm_cost() -> None:
     c = load(RES / "comm_cost.json")
     MB = 1e6
-    op_keys = [("B0", "B0", "B0"), ("B1", "B1", "B1"), ("B2", "B2", "B2"), ("M", "M", "M"),
-               ("M+inv", "M+inv", "M+inv"), ("M_d16", "M (d = 16)", "M"), ("M_d16+inv", "M+inv (d = 16)", "M+inv")]
+    op_keys = [("B0", DISP["B0"], "B0"), ("B1", DISP["B1"], "B1"), ("B2", DISP["B2"], "B2"),
+               ("M", DISP["M"], "M"), ("M+inv", DISP["M+inv"], "M+inv"),
+               ("M_d16", DISP["M"] + " (d = 16)", "M"), ("M_d16+inv", DISP["M+inv"] + " (d = 16)", "M+inv")]
     fig = plt.figure(figsize=(DOUBLE, 2.6))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.35], wspace=0.55, left=0.12, right=0.985, bottom=0.17,
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.35], wspace=0.75, left=0.17, right=0.985, bottom=0.17,
                           top=0.97)
     ax = fig.add_subplot(gs[0])
     yy = np.arange(len(op_keys))[::-1]
@@ -602,7 +606,8 @@ def fig_comm_cost() -> None:
     ax2 = fig.add_subplot(gs[1])
     tb, hz = c["training_bytes"], c["horizontal"]
     rows = []                                    # (label, {marker: value}, colour)
-    for k, lab, ck in (("B0", "B0 (raw data, once)", "B0"), ("M", "M, M+inv", "M"), ("M_d16", "M (d = 16)", "M")):
+    for k, lab, ck in (("B0", DISP["B0"] + " (raw data, once)", "B0"), ("M", "Split-Fusion (+Inv)", "M"),
+                       ("M_d16", DISP["M"] + " (d = 16)", "M")):
         v = tb[k]["bytes_mean"] if isinstance(tb[k], dict) else tb[k]
         rows.append((lab, {"run": v / MB}, COL[ck]))
     zero = [k for k in ("B1", "B2") if tb[k] == 0]
@@ -635,8 +640,8 @@ def fig_comm_cost() -> None:
     ax2.xaxis.set_minor_formatter(matplotlib.ticker.FuncFormatter(
         lambda v, _: f"{v:g}" if str(int(round(v)))[0] in "25" else ""))
     if zero:
-        ax2.text(0.99, 0.985, f"{', '.join(zero)}: 0 (zones train locally)", transform=ax2.transAxes,
-                 ha="right", va="top", fontsize=7, color="#333333")
+        ax2.text(0.99, 0.56, f"{' and '.join(DISP[z] for z in zero)}:\n0 MB (zones train locally)",
+                 transform=ax2.transAxes, ha="right", va="center", fontsize=7, color="#333333")
     h = [Line2D([], [], ls="", marker="o", ms=4, color=COL["FL"], label="4 h"),
          Line2D([], [], ls="", marker="s", ms=4, color=COL["FL"], mfc="white", label="16 h"),
          Line2D([], [], ls="", marker="^", ms=4, color=COL["FL"], mfc="white", label="full week")]

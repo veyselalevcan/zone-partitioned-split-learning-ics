@@ -50,7 +50,7 @@ Across the conduit a zone sends only three things:
 - its local score and alarm bit;
 - its invariant flags.
 
-The M+inv variant also sends four raw conduit signals.
+The Split-Fusion+Inv variant also sends four raw conduit signals.
 
 At level 3, a fusion model F predicts each zone from the other zones (masked-zone prediction). The prediction error is the cross-zone inconsistency `c_z`. Training is split learning: gradients return over the conduit to the zone encoders (orange arrows in the figure). The plant score is `S = max(s_z, c_z)`.
 
@@ -69,14 +69,16 @@ At level 3, a fusion model F predicts each zone from the other zones (masked-zon
 
 Detection variants:
 
-| id | description |
-|---|---|
-| **B0** | Central detector on all tags plus 9 invariants (GRAD-RL v2.1 setting). Raw data leave the zones. |
-| **B1** | Zone-local only: one autoencoder per zone, plant score = max over zones, only the 4 intra-zone invariants. |
-| **B2** | B1 plus the 5 cross-zone invariants built on the 4 explicit conduit signals. |
-| **M** | Vertical FL by split learning with masked-zone prediction, `S = max(s_z, c_z)`. No explicit cross-zone invariants. |
-| **M+inv** | M plus the 5 cross-zone invariants. Used for the response-chain, resilience and leakage studies. |
-| **M-frozen** | M with frozen zone encoders (decoupled-VFL ablation). |
+| variant | code id | description |
+|---|---|---|
+| **Central** | `B0` | Central detector on all tags plus 9 invariants (GRAD-RL v2.1 setting). Raw data leave the zones. |
+| **Zone-Local** | `B1` | One autoencoder per zone, plant score = max over zones, only the 4 intra-zone invariants. |
+| **Zone-Local+Inv** | `B2` | Zone-Local plus the 5 cross-zone invariants built on the 4 explicit conduit signals. |
+| **Split-Fusion** | `M` | Vertical FL by split learning with masked-zone prediction, `S = max(s_z, c_z)`. No explicit cross-zone invariants. |
+| **Split-Fusion+Inv** | `M+inv` | Split-Fusion plus the 5 cross-zone invariants. Used for the response-chain, resilience and leakage studies. |
+| **Frozen-Fusion** | `M-frozen` | Split-Fusion with frozen zone encoders (decoupled-VFL ablation). |
+
+The code id is the name used in the code, the result JSON files and the pre-registered [`DESIGN.md`](DESIGN.md).
 
 Cross-campaign FL configurations:
 
@@ -108,7 +110,7 @@ All details and the dated changes are in [`DESIGN.md`](DESIGN.md).
   - Attack-level sign-flip permutation tests, where the attack is the unit.
   - Bootstrap 95 % confidence intervals.
   - Holm correction across the FL configurations.
-  - Non-inferiority margin of −1 attack against B0.
+  - Non-inferiority margin of −1 attack against Central.
 - **Hypotheses H1–H5 and research questions RQ1–RQ7** are fixed in DESIGN §5.5.
 
 ## Main results
@@ -119,14 +121,14 @@ SWaT 2015 has 36 scored attacks. Unless stated otherwise, numbers are means over
 
 ![Operating curves](docs/figures/fig_operating_curves.png)
 
-| variant | B0 | B1 | B2 | M | M+inv |
+| variant | Central | Zone-Local | Zone-Local+Inv | Split-Fusion | Split-Fusion+Inv |
 |---|---|---|---|---|---|
 | attacks detected (of 36) | 29.2 | 20.8 | 27.0 | 24.8 | 29.2 |
 
-- Zone-local detection (B1) loses about 8–10 attacks against the central model. The loss comes from drift false alarms in the small zone models.
-- Split learning recovers about half of that loss: M − B1 = +4.0, p < 0.001 (hypothesis H1 holds for this part).
-- M alone stays below B0. M with the four explicit conduit invariants (M+inv) reaches B0 (+0.0, p = 1.0) without sending all raw tags across zones.
-- Localisation: M beats B1 (+0.10) but does not beat the central model (H2 not met).
+- Zone-local detection (Zone-Local) loses about 8–10 attacks against the central model. The loss comes from drift false alarms in the small zone models.
+- Split learning recovers about half of that loss: Split-Fusion − Zone-Local = +4.0, p < 0.001 (hypothesis H1 holds for this part).
+- Split-Fusion alone stays below Central. Split-Fusion with the four explicit conduit invariants (Split-Fusion+Inv) reaches Central (+0.0, p = 1.0) without sending all raw tags across zones.
+- Localisation: Split-Fusion beats Zone-Local (+0.10) but does not beat the central model (H2 not met).
 
 ![Per-attack detection matrix](docs/figures/fig_attack_matrix.png)
 
@@ -155,20 +157,20 @@ SWaT 2015 has 36 scored attacks. Unless stated otherwise, numbers are means over
 
 All counts are float32, with no compression or protocol overhead.
 
-| | B0 | B1 | B2 | M | M+inv |
+| | Central | Zone-Local | Zone-Local+Inv | Split-Fusion | Split-Fusion+Inv |
 |---|---|---|---|---|---|
 | operation, per day | 12.4 MB | 3.5 MB | 5.9 MB | 31.4 MB | 33.9 MB |
-| training, per run | 57.9 MB (raw data, once) | 0 | 0 | ≤ 1.3 GB (split learning) | as M |
+| training, per run | 57.9 MB (raw data, once) | 0 | 0 | ≤ 1.3 GB (split learning) | as Split-Fusion |
 
-- Split learning does not save bandwidth. M+inv sends about 2.7 times the B0 traffic in operation, because embeddings are wider than the raw zone tags.
+- Split learning does not save bandwidth. Split-Fusion+Inv sends about 2.7 times the Central traffic in operation, because embeddings are wider than the raw zone tags.
 - What it gains is that raw tags stay inside their zone, except for the four conduit signals.
 - Each cross-campaign FL run costs 2.3–4 times the C0 traffic (75–130 MB per run).
 
 ### 5. End-to-end response chain (RQ7)
 
-The GRAD-RL v2.1 chain on M+inv was run at a K1 operating point matched to B0, over 5 seeds.
+The GRAD-RL v2.1 chain on Split-Fusion+Inv was run at a K1 operating point matched to Central, over 5 seeds.
 
-| metric | B0 | M+inv (mean) |
+| metric | Central | Split-Fusion+Inv (mean) |
 |---|---|---|
 | detection, all 36 | 0.86 | 0.85 |
 | appropriate response | 1.00 | 0.99 |
@@ -182,13 +184,13 @@ There is no significant per-attack difference in detection or response. The chai
 
 Each zone was delayed by 0 to L seconds against the others.
 
-- M+inv loses 0.4 attacks at L = 2 s and 0.6 at L = 10 s.
-- Non-inferiority to B0 under skew is not shown. At 2 s the lower CI bound is −1.0, exactly on the margin.
+- Split-Fusion+Inv loses 0.4 attacks at L = 2 s and 0.6 at L = 10 s.
+- Non-inferiority to Central under skew is not shown. At 2 s the lower CI bound is −1.0, exactly on the margin.
 - A deployment therefore needs zone clocks synchronised to about 2 s or better.
 
 ### 7. WADI case study
 
-WADI has 14 attacks and no invariants. M − B1 is +2.3 (p = 0.09), so H1 is not met on WADI. The comparison with B0 depends on how alarms are merged at the operating point, so WADI counts as a hint only.
+WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +2.3 (p = 0.09), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
 
 ## Repository layout
 
