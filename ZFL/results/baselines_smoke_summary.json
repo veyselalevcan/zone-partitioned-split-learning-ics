@@ -1,0 +1,1482 @@
+{
+ "seeds": [
+  42
+ ],
+ "subsets": {
+  "all": 36,
+  "cross_doc": 11,
+  "cross_measured": 11,
+  "cross_either": 17,
+  "intra": 19
+ },
+ "points": {
+  "default": {
+   "all": {
+    "B0": {
+     "mean": 30.0,
+     "sd": 0.0,
+     "per_seed": [
+      30
+     ]
+    },
+    "B1": {
+     "mean": 26.0,
+     "sd": 0.0,
+     "per_seed": [
+      26
+     ]
+    },
+    "B2": {
+     "mean": 29.0,
+     "sd": 0.0,
+     "per_seed": [
+      29
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 4,
+       "new_only": 0,
+       "p": 0.125
+      }
+     ],
+     "pooled": {
+      "ref_only": 4,
+      "new_only": 0,
+      "p": 0.125
+     },
+     "diff": -4.0,
+     "ci95": [
+      -8.0,
+      -1.0
+     ],
+     "lost_ids": [
+      2,
+      3,
+      16,
+      21
+     ],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      2
+     ],
+     "gained_ids": []
+    }
+   },
+   "cross_doc": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B2": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_measured": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B2": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_either": {
+    "B0": {
+     "mean": 17.0,
+     "sd": 0.0,
+     "per_seed": [
+      17
+     ]
+    },
+    "B1": {
+     "mean": 17.0,
+     "sd": 0.0,
+     "per_seed": [
+      17
+     ]
+    },
+    "B2": {
+     "mean": 17.0,
+     "sd": 0.0,
+     "per_seed": [
+      17
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "intra": {
+    "B0": {
+     "mean": 13.0,
+     "sd": 0.0,
+     "per_seed": [
+      13
+     ]
+    },
+    "B1": {
+     "mean": 9.0,
+     "sd": 0.0,
+     "per_seed": [
+      9
+     ]
+    },
+    "B2": {
+     "mean": 12.0,
+     "sd": 0.0,
+     "per_seed": [
+      12
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 4,
+       "new_only": 0,
+       "p": 0.125
+      }
+     ],
+     "pooled": {
+      "ref_only": 4,
+      "new_only": 0,
+      "p": 0.125
+     },
+     "diff": -4.0,
+     "ci95": [
+      -8.0,
+      -1.0
+     ],
+     "lost_ids": [
+      2,
+      3,
+      16,
+      21
+     ],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      2
+     ],
+     "gained_ids": []
+    }
+   }
+  },
+  "at_0.5": {
+   "all": {
+    "B0": {
+     "mean": 27.0,
+     "sd": 0.0,
+     "per_seed": [
+      27
+     ]
+    },
+    "B1": {
+     "mean": 23.0,
+     "sd": 0.0,
+     "per_seed": [
+      23
+     ]
+    },
+    "B2": {
+     "mean": 28.0,
+     "sd": 0.0,
+     "per_seed": [
+      28
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 5,
+       "new_only": 1,
+       "p": 0.21875
+      }
+     ],
+     "pooled": {
+      "ref_only": 5,
+      "new_only": 1,
+      "p": 0.21875
+     },
+     "diff": -4.0,
+     "ci95": [
+      -9.0,
+      0.0
+     ],
+     "lost_ids": [
+      3,
+      7,
+      16,
+      21,
+      32
+     ],
+     "gained_ids": [
+      19
+     ]
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 1,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 1,
+      "p": 1.0
+     },
+     "diff": 1.0,
+     "ci95": [
+      0.0,
+      3.0
+     ],
+     "lost_ids": [],
+     "gained_ids": [
+      19
+     ]
+    }
+   },
+   "cross_doc": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B2": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_measured": {
+    "B0": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B1": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B2": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_either": {
+    "B0": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B1": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B2": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "intra": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 7.0,
+     "sd": 0.0,
+     "per_seed": [
+      7
+     ]
+    },
+    "B2": {
+     "mean": 12.0,
+     "sd": 0.0,
+     "per_seed": [
+      12
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 5,
+       "new_only": 1,
+       "p": 0.21875
+      }
+     ],
+     "pooled": {
+      "ref_only": 5,
+      "new_only": 1,
+      "p": 0.21875
+     },
+     "diff": -4.0,
+     "ci95": [
+      -8.0,
+      0.0
+     ],
+     "lost_ids": [
+      3,
+      7,
+      16,
+      21,
+      32
+     ],
+     "gained_ids": [
+      19
+     ]
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 1,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 1,
+      "p": 1.0
+     },
+     "diff": 1.0,
+     "ci95": [
+      0.0,
+      3.0
+     ],
+     "lost_ids": [],
+     "gained_ids": [
+      19
+     ]
+    }
+   }
+  },
+  "at_1.0": {
+   "all": {
+    "B0": {
+     "mean": 27.0,
+     "sd": 0.0,
+     "per_seed": [
+      27
+     ]
+    },
+    "B1": {
+     "mean": 23.0,
+     "sd": 0.0,
+     "per_seed": [
+      23
+     ]
+    },
+    "B2": {
+     "mean": 28.0,
+     "sd": 0.0,
+     "per_seed": [
+      28
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 5,
+       "new_only": 1,
+       "p": 0.21875
+      }
+     ],
+     "pooled": {
+      "ref_only": 5,
+      "new_only": 1,
+      "p": 0.21875
+     },
+     "diff": -4.0,
+     "ci95": [
+      -9.0,
+      0.0
+     ],
+     "lost_ids": [
+      3,
+      7,
+      16,
+      21,
+      32
+     ],
+     "gained_ids": [
+      19
+     ]
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 1,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 1,
+      "p": 1.0
+     },
+     "diff": 1.0,
+     "ci95": [
+      0.0,
+      3.0
+     ],
+     "lost_ids": [],
+     "gained_ids": [
+      19
+     ]
+    }
+   },
+   "cross_doc": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B2": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_measured": {
+    "B0": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B1": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B2": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_either": {
+    "B0": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B1": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B2": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "intra": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 7.0,
+     "sd": 0.0,
+     "per_seed": [
+      7
+     ]
+    },
+    "B2": {
+     "mean": 12.0,
+     "sd": 0.0,
+     "per_seed": [
+      12
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 5,
+       "new_only": 1,
+       "p": 0.21875
+      }
+     ],
+     "pooled": {
+      "ref_only": 5,
+      "new_only": 1,
+      "p": 0.21875
+     },
+     "diff": -4.0,
+     "ci95": [
+      -8.0,
+      0.0
+     ],
+     "lost_ids": [
+      3,
+      7,
+      16,
+      21,
+      32
+     ],
+     "gained_ids": [
+      19
+     ]
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 1,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 1,
+      "p": 1.0
+     },
+     "diff": 1.0,
+     "ci95": [
+      0.0,
+      3.0
+     ],
+     "lost_ids": [],
+     "gained_ids": [
+      19
+     ]
+    }
+   }
+  },
+  "at_2.0": {
+   "all": {
+    "B0": {
+     "mean": 30.0,
+     "sd": 0.0,
+     "per_seed": [
+      30
+     ]
+    },
+    "B1": {
+     "mean": 24.0,
+     "sd": 0.0,
+     "per_seed": [
+      24
+     ]
+    },
+    "B2": {
+     "mean": 28.0,
+     "sd": 0.0,
+     "per_seed": [
+      28
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 6,
+       "new_only": 0,
+       "p": 0.03125
+      }
+     ],
+     "pooled": {
+      "ref_only": 6,
+      "new_only": 0,
+      "p": 0.03125
+     },
+     "diff": -6.0,
+     "ci95": [
+      -11.0,
+      -2.0
+     ],
+     "lost_ids": [
+      2,
+      3,
+      7,
+      16,
+      17,
+      21
+     ],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 2,
+       "new_only": 0,
+       "p": 0.5
+      }
+     ],
+     "pooled": {
+      "ref_only": 2,
+      "new_only": 0,
+      "p": 0.5
+     },
+     "diff": -2.0,
+     "ci95": [
+      -5.0,
+      0.0
+     ],
+     "lost_ids": [
+      2,
+      17
+     ],
+     "gained_ids": []
+    }
+   },
+   "cross_doc": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B2": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 0,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 0,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "lost_ids": [],
+     "gained_ids": []
+    }
+   },
+   "cross_measured": {
+    "B0": {
+     "mean": 11.0,
+     "sd": 0.0,
+     "per_seed": [
+      11
+     ]
+    },
+    "B1": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B2": {
+     "mean": 10.0,
+     "sd": 0.0,
+     "per_seed": [
+      10
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      17
+     ],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      17
+     ],
+     "gained_ids": []
+    }
+   },
+   "cross_either": {
+    "B0": {
+     "mean": 17.0,
+     "sd": 0.0,
+     "per_seed": [
+      17
+     ]
+    },
+    "B1": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B2": {
+     "mean": 16.0,
+     "sd": 0.0,
+     "per_seed": [
+      16
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      17
+     ],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      17
+     ],
+     "gained_ids": []
+    }
+   },
+   "intra": {
+    "B0": {
+     "mean": 13.0,
+     "sd": 0.0,
+     "per_seed": [
+      13
+     ]
+    },
+    "B1": {
+     "mean": 8.0,
+     "sd": 0.0,
+     "per_seed": [
+      8
+     ]
+    },
+    "B2": {
+     "mean": 12.0,
+     "sd": 0.0,
+     "per_seed": [
+      12
+     ]
+    },
+    "B1_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 5,
+       "new_only": 0,
+       "p": 0.0625
+      }
+     ],
+     "pooled": {
+      "ref_only": 5,
+      "new_only": 0,
+      "p": 0.0625
+     },
+     "diff": -5.0,
+     "ci95": [
+      -9.0,
+      -2.0
+     ],
+     "lost_ids": [
+      2,
+      3,
+      7,
+      16,
+      21
+     ],
+     "gained_ids": []
+    },
+    "B2_vs_B0": {
+     "per_seed": [
+      {
+       "ref_only": 1,
+       "new_only": 0,
+       "p": 1.0
+      }
+     ],
+     "pooled": {
+      "ref_only": 1,
+      "new_only": 0,
+      "p": 1.0
+     },
+     "diff": -1.0,
+     "ci95": [
+      -3.0,
+      0.0
+     ],
+     "lost_ids": [
+      2
+     ],
+     "gained_ids": []
+    }
+   }
+  }
+ },
+ "operating": {
+  "B0": {
+   "fa_per_hour": [
+    1.0221904819266743
+   ],
+   "window_fpr": [
+    0.010520187114778454
+   ],
+   "median_mttd_s": [
+    42.5
+   ],
+   "zone_accuracy": [
+    0.7
+   ],
+   "asset_accuracy": [
+    0.7
+   ],
+   "m_at_1": [
+    1.189207115002721
+   ]
+  },
+  "B1": {
+   "fa_per_hour": [
+    2.3747859681124757
+   ],
+   "window_fpr": [
+    0.07032865546387199
+   ],
+   "median_mttd_s": [
+    45.0
+   ],
+   "zone_accuracy": [
+    0.8076923076923077
+   ],
+   "asset_accuracy": [
+    0.7692307692307693
+   ],
+   "m_at_1": [
+    1.681792830507429
+   ]
+  },
+  "B2": {
+   "fa_per_hour": [
+    2.395436280878671
+   ],
+   "window_fpr": [
+    0.07051794999756211
+   ],
+   "median_mttd_s": [
+    24.0
+   ],
+   "zone_accuracy": [
+    0.8076923076923077
+   ],
+   "asset_accuracy": [
+    0.7692307692307693
+   ],
+   "m_at_1": [
+    1.681792830507429
+   ]
+  }
+ },
+ "zone_localisation_vs_B0": {
+  "B1": {
+   "n_pairs": 19,
+   "mean_diff": 0.05263157894736842,
+   "ci95": [
+    0.0,
+    0.15789473684210525
+   ]
+  },
+  "B2": {
+   "n_pairs": 19,
+   "mean_diff": 0.05263157894736842,
+   "ci95": [
+    0.0,
+    0.15789473684210525
+   ]
+  }
+ }
+}

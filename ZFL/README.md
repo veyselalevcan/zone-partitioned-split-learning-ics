@@ -9,7 +9,7 @@ ZFL is a Python package for anomaly detection on industrial control system (ICS)
 - Extras: resilience tests (zone dropout, falsified zone, embedding inversion), the GRAD-RL v2.1 response chain run on top of the vertical detector (RQ7), a WADI case study, and a communication-cost count.
 - Evaluation compares variants at equal false alarms per hour (FA/h), with per-attack McNemar tests and bootstrap confidence intervals.
 
-The design decisions and the pre-registered protocol are in `../DESIGN.md`. The overview and main results are in the top-level `../README.md`. Result files, trained models and logs are not part of the repository; the scripts below write them to `results/`, `artifacts/` and `logs/`.
+The design decisions and the pre-registered protocol are in `../DESIGN.md`. The overview and main results are in the top-level `../README.md`. The per-seed result JSONs and reports are in `results/` (`FINAL_SUMMARY.md`, `INDEX.md`); trained models and logs are not part of the repository, and the scripts below write them to `artifacts/` and `logs/`.
 
 ZFL imports the sibling package `gradrl` from `../GRAD-RL` (v2.1 detectors, invariants, data loading). It is not copied into ZFL; see `zfl/zones.py`.
 
@@ -112,5 +112,5 @@ Attack labels derived by the scripts are written to `../labels/` (`cross_stage_2
 - **Thresholds.** Alarm thresholds and operating points are taken from validation normal data only (Phase8_ablation.md, "Common protocol"). Variants are compared at equal FA/h, using a curve over the threshold multiplier m in geomspace(0.5, 32, 25) with persistence 6 of 10. Nothing was tuned on test attacks. The FL configuration C* was chosen on 2015-site validation loss only.
 - **Fixed before running.** The protocol of each phase was written into DESIGN.md before the corresponding results existed; later additions (5 seeds, monotone-branch rule, FL ablation) are marked there as Phase 8 and reported next to the primary results.
 - **CPU versus Colab GPU** (from `results/Phase8_ablation.md`): the Phase 2-7 runs and the local part of Phase 8 (`run_phase8_local.sh`: 5 seeds, re-evaluation, latent 16) ran on a local CPU, one job at a time because of 8 GB RAM. The FL ablation of Phase 8.3 (L, C0-C5, C* selection, C*-fedper; 5 seeds, 2 levels) ran on Colab with a T4 GPU through `run_phase8_fl.py`. The scripts 19, 20 and 21 also ran on Colab, and their outputs were copied to `results/` (`phase8_fl_summary.md`, `phase8_fl_selection.json`, `comm_cost.md`, `comm_cost.json`). The Phase 6 C0 runs were done on local CPU and Colab (communication-cost table in the same report).
-- **Result files.** No result files are shipped; every number in the top-level README is produced by the scripts above.
+- **Result files.** `results/` holds the JSON and Markdown outputs of the runs (no raw data); the chain live-run folders and the Colab log CSV are not included.
 - **Environment.** Versions are pinned in `requirements.txt` (Python 3.13.7). The sibling `../GRAD-RL` package has its own requirements file.

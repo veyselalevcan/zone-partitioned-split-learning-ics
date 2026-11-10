@@ -1,0 +1,172 @@
+{
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "train_windows": 80475,
+ "val_windows": 14199,
+ "batch": 512,
+ "zones": {
+  "Z1": 4,
+  "Z2": 6,
+  "Z3": 9,
+  "Z4": 4,
+  "Z56": 13
+ },
+ "conduit_floats": 7,
+ "operation_bytes_per_day": {
+  "B0": 12441600,
+  "B1": 3456000,
+  "B2": 5875200,
+  "M": 31449600,
+  "M+inv": 33868800,
+  "M_d16": 45273600,
+  "M_d16+inv": 47692800
+ },
+ "training_bytes": {
+  "B0": 57941424,
+  "B1": 0,
+  "B2": 0,
+  "M": {
+   "epochs": [
+    19,
+    25,
+    25,
+    25,
+    25
+   ],
+   "bytes_mean": 1267238044.8,
+   "bytes_per_epoch": 53245296,
+   "steps_per_epoch": 158
+  },
+  "M_d16": {
+   "epochs": [
+    25,
+    25,
+    25,
+    25,
+    15
+   ],
+   "bytes_mean": 1869190128.0,
+   "bytes_per_epoch": 81269136,
+   "steps_per_epoch": 158
+  }
+ },
+ "zone_model_params": {
+  "Z1": {
+   "params": 10636,
+   "serialized_bytes": 46591
+  },
+  "Z2": {
+   "params": 10958,
+   "serialized_bytes": 47871
+  },
+  "Z3": {
+   "params": 11441,
+   "serialized_bytes": 49791
+  },
+  "Z4": {
+   "params": 10636,
+   "serialized_bytes": 46591
+  },
+  "Z56": {
+   "params": 12085,
+   "serialized_bytes": 52351
+  }
+ },
+ "horizontal": {
+  "fed-16": {
+   "bytes_mean": 31970870.4,
+   "rounds_mean": 23.94,
+   "runs": 10
+  },
+  "fed-4": {
+   "bytes_mean": 32003328.0,
+   "rounds_mean": 23.939999999999998,
+   "runs": 10
+  },
+  "fed-full": {
+   "bytes_mean": 30594014.4,
+   "rounds_mean": 22.880000000000003,
+   "runs": 5
+  },
+  "fedC1-16": {
+   "bytes_mean": 116012760.0,
+   "rounds_mean": 86.96,
+   "runs": 5
+  },
+  "fedC1-4": {
+   "bytes_mean": 101815152.0,
+   "rounds_mean": 76.24,
+   "runs": 5
+  },
+  "fedC2-16": {
+   "bytes_mean": 86501284.8,
+   "rounds_mean": 65.24,
+   "runs": 5
+  },
+  "fedC2-4": {
+   "bytes_mean": 91974470.4,
+   "rounds_mean": 68.64,
+   "runs": 5
+  },
+  "fedC3-16": {
+   "bytes_mean": 93273825.6,
+   "rounds_mean": 70.16,
+   "runs": 5
+  },
+  "fedC3-4": {
+   "bytes_mean": 75077193.6,
+   "rounds_mean": 56.4,
+   "runs": 5
+  },
+  "fedC4-16": {
+   "bytes_mean": 118860513.6,
+   "rounds_mean": 88.88,
+   "runs": 5
+  },
+  "fedC4-4": {
+   "bytes_mean": 118765555.2,
+   "rounds_mean": 88.96,
+   "runs": 5
+  },
+  "fedC5-16": {
+   "bytes_mean": 117119064.0,
+   "rounds_mean": 87.96000000000001,
+   "runs": 5
+  },
+  "fedC5-4": {
+   "bytes_mean": 129848942.4,
+   "rounds_mean": 97.24,
+   "runs": 5
+  },
+  "fedper-16": {
+   "bytes_mean": 29986291.2,
+   "rounds_mean": 22.92,
+   "runs": 5
+  },
+  "fedper-4": {
+   "bytes_mean": 32293209.6,
+   "rounds_mean": 24.68,
+   "runs": 5
+  },
+  "fedper-full": {
+   "bytes_mean": 30787507.2,
+   "rounds_mean": 23.6,
+   "runs": 5
+  },
+  "fedperC4-16": {
+   "bytes_mean": 110411289.6,
+   "rounds_mean": 85.04,
+   "runs": 5
+  },
+  "fedperC4-4": {
+   "bytes_mean": 117650918.4,
+   "rounds_mean": 90.32000000000001,
+   "runs": 5
+  }
+ }
+}

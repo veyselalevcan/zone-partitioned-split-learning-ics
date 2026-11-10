@@ -1,0 +1,1106 @@
+{
+  "attacks": 36,
+  "all": {
+    "detection_rate": {
+      "value": 0.9166666666666666,
+      "ci95": [
+        0.8055555555555556,
+        1.0
+      ],
+      "n": 36
+    },
+    "detection_delay_s_median": 0.0,
+    "technique_accuracy": {
+      "value": 0.8484848484848485,
+      "ci95": [
+        0.7272727272727273,
+        0.9696969696969697
+      ],
+      "n": 33
+    },
+    "location_accuracy": {
+      "value": 0.7878787878787878,
+      "ci95": [
+        0.6363636363636364,
+        0.9090909090909091
+      ],
+      "n": 33
+    },
+    "appropriate_response_rate": {
+      "value": 0.9696969696969697,
+      "ci95": [
+        0.9090909090909091,
+        1.0
+      ],
+      "n": 33
+    },
+    "appropriate_response_rate_strict": {
+      "value": 0.9696969696969697,
+      "ci95": [
+        0.9090909090909091,
+        1.0
+      ],
+      "n": 33
+    },
+    "response_delay_s_median": -13.5,
+    "share_with_human_request": {
+      "value": 0.24242424242424243,
+      "ci95": [
+        0.09090909090909091,
+        0.3939393939393939
+      ],
+      "n": 33
+    },
+    "peak_risk_mean": 7.33060606060606
+  },
+  "unseen_test": {
+    "detection_rate": {
+      "value": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 6
+    },
+    "detection_delay_s_median": 30.0,
+    "technique_accuracy": {
+      "value": 0.5,
+      "ci95": [
+        0.16666666666666666,
+        0.8333333333333334
+      ],
+      "n": 6
+    },
+    "location_accuracy": {
+      "value": 0.6666666666666666,
+      "ci95": [
+        0.3333333333333333,
+        1.0
+      ],
+      "n": 6
+    },
+    "appropriate_response_rate": {
+      "value": 0.8333333333333334,
+      "ci95": [
+        0.5,
+        1.0
+      ],
+      "n": 6
+    },
+    "appropriate_response_rate_strict": {
+      "value": 0.8333333333333334,
+      "ci95": [
+        0.5,
+        1.0
+      ],
+      "n": 6
+    },
+    "response_delay_s_median": 37.0,
+    "share_with_human_request": {
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 6
+    },
+    "peak_risk_mean": 6.746666666666667
+  },
+  "val": {
+    "detection_rate": {
+      "value": 0.8571428571428571,
+      "ci95": [
+        0.5714285714285714,
+        1.0
+      ],
+      "n": 7
+    },
+    "detection_delay_s_median": 0.0,
+    "technique_accuracy": {
+      "value": 0.6666666666666666,
+      "ci95": [
+        0.3333333333333333,
+        1.0
+      ],
+      "n": 6
+    },
+    "location_accuracy": {
+      "value": 0.8333333333333334,
+      "ci95": [
+        0.5,
+        1.0
+      ],
+      "n": 6
+    },
+    "appropriate_response_rate": {
+      "value": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 6
+    },
+    "appropriate_response_rate_strict": {
+      "value": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 6
+    },
+    "response_delay_s_median": -91.0,
+    "share_with_human_request": {
+      "value": 0.6666666666666666,
+      "ci95": [
+        0.3333333333333333,
+        1.0
+      ],
+      "n": 6
+    },
+    "peak_risk_mean": 8.531666666666666
+  },
+  "normal_operation": {
+    "days": 4.04,
+    "false_incidents_per_day": 115.56691050530162,
+    "disruptive_actions_per_day": 260.0874152913747,
+    "disruptive_actions_per_false_incident": 2.2505353319057817,
+    "human_requests_per_day": 9.156264858021755,
+    "alarm_time_share": 0.2594905166438486
+  },
+  "latency_ms": {
+    "p50": 9.99,
+    "p99": 20.81
+  },
+  "per_attack": [
+    {
+      "attack": 1,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 940,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p1_tank",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -12.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 12,
+      "autonomous_actions": 28,
+      "human_requests": 0,
+      "peak_risk": 6.26,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 2,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 443,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": false,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -175.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 5,
+      "human_requests": 0,
+      "peak_risk": 5.09,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 3,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 383,
+      "detected": true,
+      "delay_s": 17.0,
+      "by_invariant_first": true,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p1_tank",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 89.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 12,
+      "human_requests": 0,
+      "peak_risk": 6.2,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 4,
+      "class": "T0855",
+      "split": "val",
+      "seconds": 390,
+      "detected": false,
+      "delay_s": null,
+      "by_invariant_first": false,
+      "technique": null,
+      "technique_correct": null,
+      "target": null,
+      "location_correct": null,
+      "first_response": null,
+      "response_delay_s": null,
+      "appropriate_response_strict": false,
+      "appropriate_response": false,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 0,
+      "human_requests": 0,
+      "peak_risk": 0.0,
+      "executed": []
+    },
+    {
+      "attack": 6,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 196,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p2_dosing",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -17.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 17,
+      "autonomous_actions": 10,
+      "human_requests": 3,
+      "peak_risk": 9.5,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 7,
+      "class": "T0856",
+      "split": "val",
+      "seconds": 429,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": true,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p3_uf",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -15.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 15,
+      "autonomous_actions": 6,
+      "human_requests": 2,
+      "peak_risk": 9.5,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 8,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 964,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p3_uf",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -24.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 42,
+      "autonomous_actions": 27,
+      "human_requests": 0,
+      "peak_risk": 6.47,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 10,
+      "class": "T0856",
+      "split": "test",
+      "seconds": 160,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": false,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -177.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 9,
+      "human_requests": 0,
+      "peak_risk": 8.56,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 11,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 561,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -207.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 18,
+      "human_requests": 0,
+      "peak_risk": 8.44,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 13,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 233,
+      "detected": false,
+      "delay_s": null,
+      "by_invariant_first": false,
+      "technique": null,
+      "technique_correct": null,
+      "target": null,
+      "location_correct": null,
+      "first_response": null,
+      "response_delay_s": null,
+      "appropriate_response_strict": false,
+      "appropriate_response": false,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 0,
+      "human_requests": 0,
+      "peak_risk": 0.0,
+      "executed": []
+    },
+    {
+      "attack": 14,
+      "class": "T0855",
+      "split": "test",
+      "seconds": 431,
+      "detected": true,
+      "delay_s": 278.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p2_dosing",
+      "location_correct": false,
+      "first_response": null,
+      "response_delay_s": null,
+      "appropriate_response_strict": false,
+      "appropriate_response": false,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 0,
+      "human_requests": 0,
+      "peak_risk": 4.81,
+      "executed": []
+    },
+    {
+      "attack": 16,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 276,
+      "detected": true,
+      "delay_s": 7.0,
+      "by_invariant_first": true,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p3_uf",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 7.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 7,
+      "human_requests": 0,
+      "peak_risk": 5.94,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 17,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 717,
+      "detected": true,
+      "delay_s": 271.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p6_backwash",
+      "location_correct": false,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 271.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 20,
+      "human_requests": 0,
+      "peak_risk": 5.11,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 19,
+      "class": "T0856",
+      "split": "val",
+      "seconds": 259,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p5_ro",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -181.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 10,
+      "human_requests": 0,
+      "peak_risk": 7.23,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 20,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 395,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p5_ro",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -37.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 43,
+      "autonomous_actions": 12,
+      "human_requests": 0,
+      "peak_risk": 7.23,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 21,
+      "class": "T0855+T0856",
+      "split": "train",
+      "seconds": 721,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": false,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -225.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 27,
+      "human_requests": 0,
+      "peak_risk": 6.25,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 22,
+      "class": "T0855+T0856",
+      "split": "train",
+      "seconds": 463,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": true,
+      "target": "p5_ro",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -14.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 14,
+      "autonomous_actions": 6,
+      "human_requests": 10,
+      "peak_risk": 9.15,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 23,
+      "class": "T0855+T0856",
+      "split": "val",
+      "seconds": 697,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": false,
+      "target": "p3_uf",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -20.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 20,
+      "autonomous_actions": 25,
+      "human_requests": 0,
+      "peak_risk": 6.31,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 24,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 321,
+      "detected": true,
+      "delay_s": 6.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p2_dosing",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 6.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 4,
+      "human_requests": 0,
+      "peak_risk": 6.46,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 25,
+      "class": "T0855+T0856",
+      "split": "train",
+      "seconds": 612,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": true,
+      "technique": "T0855+T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -13.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 13,
+      "autonomous_actions": 15,
+      "human_requests": 0,
+      "peak_risk": 6.9,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 26,
+      "class": "T0855+T0856",
+      "split": "test",
+      "seconds": 1445,
+      "detected": true,
+      "delay_s": 318.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": false,
+      "target": "p5_ro",
+      "location_correct": false,
+      "first_response": "VERIFY_SENSORS",
+      "response_delay_s": 318.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 21,
+      "human_requests": 0,
+      "peak_risk": 6.3,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 27,
+      "class": "T0855+T0856",
+      "split": "train",
+      "seconds": 1691,
+      "detected": true,
+      "delay_s": 5.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 5.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 29,
+      "human_requests": 0,
+      "peak_risk": 6.54,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 28,
+      "class": "T0855",
+      "split": "val",
+      "seconds": 34209,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": false,
+      "target": "p4_dechlor",
+      "location_correct": false,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -81.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 38,
+      "human_requests": 972,
+      "peak_risk": 9.5,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "EMERGENCY_SHUTDOWN",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 29,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 121,
+      "detected": false,
+      "delay_s": null,
+      "by_invariant_first": false,
+      "technique": null,
+      "technique_correct": null,
+      "target": null,
+      "location_correct": null,
+      "first_response": null,
+      "response_delay_s": null,
+      "appropriate_response_strict": false,
+      "appropriate_response": false,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 0,
+      "human_requests": 0,
+      "peak_risk": 0.0,
+      "executed": []
+    },
+    {
+      "attack": 30,
+      "class": "T0855+T0856",
+      "split": "train",
+      "seconds": 1171,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": true,
+      "target": "p1_tank",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -28.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 28,
+      "autonomous_actions": 31,
+      "human_requests": 8,
+      "peak_risk": 9.5,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "EMERGENCY_SHUTDOWN",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 31,
+      "class": "T0856",
+      "split": "test",
+      "seconds": 367,
+      "detected": true,
+      "delay_s": 5.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 5.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 11,
+      "human_requests": 0,
+      "peak_risk": 6.51,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 32,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 601,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p3_uf",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": 39.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 16,
+      "human_requests": 4,
+      "peak_risk": 9.5,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 33,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 444,
+      "detected": true,
+      "delay_s": 57.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p1_tank",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 57.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 25,
+      "human_requests": 0,
+      "peak_risk": 6.55,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE",
+        "VERIFY_SENSORS"
+      ]
+    },
+    {
+      "attack": 34,
+      "class": "T0855",
+      "split": "test",
+      "seconds": 101,
+      "detected": true,
+      "delay_s": 45.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p1_pumps",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": 45.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 3,
+      "human_requests": 0,
+      "peak_risk": 5.78,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 35,
+      "class": "T0855",
+      "split": "train",
+      "seconds": 481,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855",
+      "technique_correct": true,
+      "target": "p2_dosing",
+      "location_correct": false,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": 46.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 27,
+      "autonomous_actions": 14,
+      "human_requests": 0,
+      "peak_risk": 6.82,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 36,
+      "class": "T0856",
+      "split": "val",
+      "seconds": 540,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p1_tank",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -112.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 112,
+      "autonomous_actions": 22,
+      "human_requests": 3,
+      "peak_risk": 9.5,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 37,
+      "class": "T0855+T0856",
+      "split": "val",
+      "seconds": 469,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": true,
+      "target": "p5_ro",
+      "location_correct": true,
+      "first_response": "RESTORE_PLC_STATE",
+      "response_delay_s": -101.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 300,
+      "autonomous_actions": 7,
+      "human_requests": 6,
+      "peak_risk": 9.15,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 38,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 281,
+      "detected": true,
+      "delay_s": 0.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": -54.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 54,
+      "autonomous_actions": 14,
+      "human_requests": 0,
+      "peak_risk": 7.43,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 39,
+      "class": "T0856",
+      "split": "test",
+      "seconds": 401,
+      "detected": true,
+      "delay_s": 15.0,
+      "by_invariant_first": false,
+      "technique": "T0855+T0856",
+      "technique_correct": false,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 37.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 13,
+      "human_requests": 0,
+      "peak_risk": 8.52,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 40,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 297,
+      "detected": true,
+      "delay_s": 3.0,
+      "by_invariant_first": false,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p4_dechlor",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 86.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 8,
+      "human_requests": 0,
+      "peak_risk": 8.67,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    },
+    {
+      "attack": 41,
+      "class": "T0856",
+      "split": "train",
+      "seconds": 1675,
+      "detected": true,
+      "delay_s": 68.0,
+      "by_invariant_first": true,
+      "technique": "T0856",
+      "technique_correct": true,
+      "target": "p3_uf",
+      "location_correct": true,
+      "first_response": "BLOCK_SOURCE",
+      "response_delay_s": 68.0,
+      "appropriate_response_strict": true,
+      "appropriate_response": true,
+      "incident_started_before_label_s": 0,
+      "autonomous_actions": 47,
+      "human_requests": 0,
+      "peak_risk": 6.23,
+      "executed": [
+        "ALERT_OPERATOR",
+        "BLOCK_SOURCE",
+        "RESTORE_PLC_STATE"
+      ]
+    }
+  ]
+}

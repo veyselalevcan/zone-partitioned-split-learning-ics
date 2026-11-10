@@ -1,0 +1,334 @@
+{
+ "b0_file": "D:\\PhD_Project\\FL-WGAN-GP-GRAD-RL\\GRAD-RL\\results\\swat\\live_analysis_v2.1.json",
+ "seed_files": {
+  "42": "live_analysis_M_seed42_m1.7.json",
+  "43": "live_analysis_M_seed43_m2.45.json",
+  "44": "live_analysis_M_seed44_m1.75.json",
+  "45": "live_analysis_M_seed45_m2.25.json",
+  "46": "live_analysis_M_seed46_m2.25.json"
+ },
+ "m_star": {
+  "42": 1.7,
+  "43": 2.45,
+  "44": 1.75,
+  "45": 2.25,
+  "46": 2.25
+ },
+ "B0": {
+  "detection, all 36": 0.8611111111111112,
+  "detection, unseen test 6": 0.6666666666666666,
+  "median detection delay (s)": 9.0,
+  "technique accuracy": 0.8387096774193549,
+  "location accuracy": 0.8709677419354839,
+  "appropriate response (incident-based)": 1.0,
+  "appropriate response, strict": 1.0,
+  "median response delay (s)": 43.0,
+  "incidents with a human request": 0.22580645161290322,
+  "false incidents / day": 51.22558988136496,
+  "disruptive actions / day": 81.91145048662706,
+  "human requests / day": 3.711999266765577,
+  "alarm time share on normal": 0.03082735193533789,
+  "_detected_count_all": 31
+ },
+ "seeds": {
+  "42": {
+   "detection, all 36": 0.8611111111111112,
+   "detection, unseen test 6": 0.8333333333333334,
+   "median detection delay (s)": 7.0,
+   "technique accuracy": 0.8064516129032258,
+   "location accuracy": 0.8709677419354839,
+   "appropriate response (incident-based)": 1.0,
+   "appropriate response, strict": 1.0,
+   "median response delay (s)": 8.0,
+   "incidents with a human request": 0.1935483870967742,
+   "false incidents / day": 39.09972560993074,
+   "disruptive actions / day": 56.66985547262114,
+   "human requests / day": 8.661331622453012,
+   "alarm time share on normal": 0.04108404126734987,
+   "_detected_count_all": 31
+  },
+  "43": {
+   "detection, all 36": 0.8333333333333334,
+   "detection, unseen test 6": 0.6666666666666666,
+   "median detection delay (s)": 2.5,
+   "technique accuracy": 0.9,
+   "location accuracy": 0.8333333333333334,
+   "appropriate response (incident-based)": 1.0,
+   "appropriate response, strict": 1.0,
+   "median response delay (s)": 5.0,
+   "incidents with a human request": 0.1,
+   "false incidents / day": 47.018657379030635,
+   "disruptive actions / day": 123.23837565661715,
+   "human requests / day": 8.908798240237385,
+   "alarm time share on normal": 0.07876828073712973,
+   "_detected_count_all": 30
+  },
+  "44": {
+   "detection, all 36": 0.8888888888888888,
+   "detection, unseen test 6": 0.8333333333333334,
+   "median detection delay (s)": 6.0,
+   "technique accuracy": 0.8125,
+   "location accuracy": 0.8125,
+   "appropriate response (incident-based)": 0.96875,
+   "appropriate response, strict": 0.96875,
+   "median response delay (s)": 6.0,
+   "incidents with a human request": 0.125,
+   "false incidents / day": 46.5237241434619,
+   "disruptive actions / day": 105.91571241171113,
+   "human requests / day": 8.908798240237385,
+   "alarm time share on normal": 0.04794092880179184,
+   "_detected_count_all": 32
+  },
+  "45": {
+   "detection, all 36": 0.8611111111111112,
+   "detection, unseen test 6": 0.8333333333333334,
+   "median detection delay (s)": 7.0,
+   "technique accuracy": 0.8387096774193549,
+   "location accuracy": 0.8387096774193549,
+   "appropriate response (incident-based)": 0.967741935483871,
+   "appropriate response, strict": 0.967741935483871,
+   "median response delay (s)": 11.0,
+   "incidents with a human request": 0.12903225806451613,
+   "false incidents / day": 38.604792374362,
+   "disruptive actions / day": 62.11412106387732,
+   "human requests / day": 6.92906529796241,
+   "alarm time share on normal": 0.04235860891681799,
+   "_detected_count_all": 31
+  },
+  "46": {
+   "detection, all 36": 0.8055555555555556,
+   "detection, unseen test 6": 0.6666666666666666,
+   "median detection delay (s)": 5.0,
+   "technique accuracy": 0.8275862068965517,
+   "location accuracy": 0.896551724137931,
+   "appropriate response (incident-based)": 1.0,
+   "appropriate response, strict": 1.0,
+   "median response delay (s)": 5.0,
+   "incidents with a human request": 0.20689655172413793,
+   "false incidents / day": 44.29652458340255,
+   "disruptive actions / day": 72.26025239303657,
+   "human requests / day": 7.176531915746781,
+   "alarm time share on normal": 0.04837628674048657,
+   "_detected_count_all": 29
+  }
+ },
+ "aggregate": {
+  "detection, all 36": {
+   "mean": 0.85,
+   "min": 0.8055555555555556,
+   "max": 0.8888888888888888
+  },
+  "detection, unseen test 6": {
+   "mean": 0.7666666666666667,
+   "min": 0.6666666666666666,
+   "max": 0.8333333333333334
+  },
+  "median detection delay (s)": {
+   "mean": 5.5,
+   "min": 2.5,
+   "max": 7.0
+  },
+  "technique accuracy": {
+   "mean": 0.8370494994438266,
+   "min": 0.8064516129032258,
+   "max": 0.9
+  },
+  "location accuracy": {
+   "mean": 0.8504124953652206,
+   "min": 0.8125,
+   "max": 0.896551724137931
+  },
+  "appropriate response (incident-based)": {
+   "mean": 0.9872983870967742,
+   "min": 0.967741935483871,
+   "max": 1.0
+  },
+  "appropriate response, strict": {
+   "mean": 0.9872983870967742,
+   "min": 0.967741935483871,
+   "max": 1.0
+  },
+  "median response delay (s)": {
+   "mean": 7.0,
+   "min": 5.0,
+   "max": 11.0
+  },
+  "incidents with a human request": {
+   "mean": 0.15089543937708566,
+   "min": 0.1,
+   "max": 0.20689655172413793
+  },
+  "false incidents / day": {
+   "mean": 43.10868481803756,
+   "min": 38.604792374362,
+   "max": 47.018657379030635
+  },
+  "disruptive actions / day": {
+   "mean": 84.03966339957267,
+   "min": 56.66985547262114,
+   "max": 123.23837565661715
+  },
+  "human requests / day": {
+   "mean": 8.116905063327394,
+   "min": 6.92906529796241,
+   "max": 8.908798240237385
+  },
+  "alarm time share on normal": {
+   "mean": 0.051705629292715195,
+   "min": 0.04108404126734987,
+   "max": 0.07876828073712973
+  }
+ },
+ "paired_vs_b0": {
+  "detected": {
+   "per_seed": {
+    "42": {
+     "b0_only": 1,
+     "m_only": 1,
+     "p": 1.0,
+     "b0_only_ids": [
+      2
+     ],
+     "m_only_ids": [
+      34
+     ]
+    },
+    "43": {
+     "b0_only": 1,
+     "m_only": 0,
+     "p": 1.0,
+     "b0_only_ids": [
+      2
+     ],
+     "m_only_ids": []
+    },
+    "44": {
+     "b0_only": 0,
+     "m_only": 1,
+     "p": 1.0,
+     "b0_only_ids": [],
+     "m_only_ids": [
+      34
+     ]
+    },
+    "45": {
+     "b0_only": 1,
+     "m_only": 1,
+     "p": 1.0,
+     "b0_only_ids": [
+      19
+     ],
+     "m_only_ids": [
+      34
+     ]
+    },
+    "46": {
+     "b0_only": 2,
+     "m_only": 0,
+     "p": 0.5,
+     "b0_only_ids": [
+      2,
+      17
+     ],
+     "m_only_ids": []
+    }
+   },
+   "pooled_5x36": {
+    "b0_only": 5,
+    "m_only": 3,
+    "p": 0.7265625
+   },
+   "attack_level": {
+    "diff_sum": -0.3999999999999999,
+    "n_nonzero": 4,
+    "perm_p": 0.75,
+    "perm_kind": "exact",
+    "per_attack_diff_nonzero": {
+     "2": -0.6,
+     "17": -0.2,
+     "19": -0.2,
+     "34": 0.6
+    }
+   }
+  },
+  "appropriate_response": {
+   "per_seed": {
+    "42": {
+     "b0_only": 1,
+     "m_only": 1,
+     "p": 1.0,
+     "b0_only_ids": [
+      2
+     ],
+     "m_only_ids": [
+      34
+     ]
+    },
+    "43": {
+     "b0_only": 1,
+     "m_only": 0,
+     "p": 1.0,
+     "b0_only_ids": [
+      2
+     ],
+     "m_only_ids": []
+    },
+    "44": {
+     "b0_only": 1,
+     "m_only": 1,
+     "p": 1.0,
+     "b0_only_ids": [
+      2
+     ],
+     "m_only_ids": [
+      34
+     ]
+    },
+    "45": {
+     "b0_only": 2,
+     "m_only": 1,
+     "p": 1.0,
+     "b0_only_ids": [
+      2,
+      19
+     ],
+     "m_only_ids": [
+      34
+     ]
+    },
+    "46": {
+     "b0_only": 2,
+     "m_only": 0,
+     "p": 0.5,
+     "b0_only_ids": [
+      2,
+      17
+     ],
+     "m_only_ids": []
+    }
+   },
+   "pooled_5x36": {
+    "b0_only": 7,
+    "m_only": 3,
+    "p": 0.34375
+   },
+   "attack_level": {
+    "diff_sum": -0.7999999999999999,
+    "n_nonzero": 4,
+    "perm_p": 0.625,
+    "perm_kind": "exact",
+    "per_attack_diff_nonzero": {
+     "2": -1.0,
+     "17": -0.2,
+     "19": -0.2,
+     "34": 0.6
+    }
+   }
+  }
+ },
+ "ppo_retrained_runs_not_used": [
+  "live_analysis_M_seed42_m1.7_ppo42.json",
+  "live_analysis_M_seed42_m1.7_ppo43.json",
+  "live_analysis_M_seed42_m1.7_ppo44.json"
+ ]
+}

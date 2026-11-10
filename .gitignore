@@ -1,4 +1,4 @@
-__pycache__/
+﻿__pycache__/
 *.pyc
 # live chain outputs (regenerable, ~50 MB each)
 **/live/decisions.csv
@@ -9,7 +9,8 @@ colab/*.zip
 colab/*.part*
 
 # generated outputs and local data (not part of the repository)
-ZFL/results/
+ZFL/results/*/
+ZFL/results/*.csv
 ZFL/artifacts/
 ZFL/logs/
 GRAD-RL/artifacts/

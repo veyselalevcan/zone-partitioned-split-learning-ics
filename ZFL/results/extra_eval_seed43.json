@@ -1,0 +1,699 @@
+{
+ "seed": 43,
+ "fl": {
+  "max_rounds": 25,
+  "local_epochs": 1,
+  "patience": 4,
+  "grad_clip": 1.5
+ },
+ "runs": {
+  "local-A12": {
+   "attacks": 11,
+   "visible": 7,
+   "detected_visible": 7,
+   "detected_not_visible": 4,
+   "test_normal_hours": 0.38,
+   "false_alarms": 2,
+   "fa_per_hour": 5.333333333333333,
+   "window_fpr": 0.07333333333333333,
+   "per_attack": [
+    {
+     "id": 1,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 1.977026343345642
+    },
+    {
+     "id": 2,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 5.061768054962158
+    },
+    {
+     "id": 3,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 10.157718658447266
+    },
+    {
+     "id": 4,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 12.115811347961426
+    },
+    {
+     "id": 5,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 13.272313117980957
+    },
+    {
+     "id": 6,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 11.370844841003418
+    },
+    {
+     "id": 7,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 4253.64892578125
+    },
+    {
+     "id": 8,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 39.20781326293945
+    },
+    {
+     "id": 9,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 318.3311462402344
+    },
+    {
+     "id": 10,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 44.2570915222168
+    },
+    {
+     "id": 11,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 46.76830291748047
+    }
+   ],
+   "train_info": {
+    "Z1": {
+     "epochs": 20
+    },
+    "Z2": {
+     "epochs": 20
+    },
+    "Z3": {
+     "epochs": 11
+    },
+    "Z4": {
+     "epochs": 20
+    },
+    "Z56": {
+     "epochs": 20
+    }
+   },
+   "invariants_enabled": 8,
+   "train_windows": 6502,
+   "val_windows": 1148
+  },
+  "fed-A12": {
+   "attacks": 11,
+   "visible": 7,
+   "detected_visible": 7,
+   "detected_not_visible": 4,
+   "test_normal_hours": 0.38,
+   "false_alarms": 2,
+   "fa_per_hour": 5.333333333333333,
+   "window_fpr": 0.0437037037037037,
+   "per_attack": [
+    {
+     "id": 1,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 1.0933035612106323
+    },
+    {
+     "id": 2,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 3.20759916305542
+    },
+    {
+     "id": 3,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 13.651351928710938
+    },
+    {
+     "id": 4,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 18.653648376464844
+    },
+    {
+     "id": 5,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 21.29955291748047
+    },
+    {
+     "id": 6,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 17.97049331665039
+    },
+    {
+     "id": 7,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 6003.2041015625
+    },
+    {
+     "id": 8,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 82.36901092529297
+    },
+    {
+     "id": 9,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 5518.8427734375
+    },
+    {
+     "id": 10,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 93.94733428955078
+    },
+    {
+     "id": 11,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 98.65469360351562
+    }
+   ],
+   "train_info": {
+    "Z1": {
+     "rounds": 25
+    },
+    "Z2": {
+     "rounds": 25
+    },
+    "Z3": {
+     "rounds": 25
+    },
+    "Z4": {
+     "rounds": 20
+    },
+    "Z56": {
+     "rounds": 25
+    }
+   },
+   "invariants_enabled": 8,
+   "train_windows": 6502,
+   "val_windows": 1148
+  },
+  "local-CISS_f1": {
+   "attacks": 10,
+   "visible": 4,
+   "detected_visible": 4,
+   "detected_not_visible": 6,
+   "test_normal_hours": 6.46,
+   "false_alarms": 1,
+   "fa_per_hour": 0.15481873306670108,
+   "window_fpr": 1.0,
+   "per_attack": [
+    {
+     "id": 11,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 2.124453067779541
+    },
+    {
+     "id": 12,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 2.115471124649048
+    },
+    {
+     "id": 13,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 2.0346930027008057
+    },
+    {
+     "id": 14,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 1.8028087615966797
+    },
+    {
+     "id": 15,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 2.2534499168395996
+    },
+    {
+     "id": 16,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 7325.69384765625
+    },
+    {
+     "id": 17,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 7325.69384765625
+    },
+    {
+     "id": 18,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 7338.8505859375
+    },
+    {
+     "id": 19,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 13.07398796081543
+    },
+    {
+     "id": 20,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 11.704252243041992
+    }
+   ],
+   "train_info": {
+    "Z1": {
+     "epochs": 20
+    },
+    "Z2": {
+     "epochs": 20
+    },
+    "Z3": {
+     "epochs": 20
+    },
+    "Z4": {
+     "epochs": 20
+    },
+    "Z56": {
+     "epochs": 20
+    }
+   },
+   "invariants_enabled": 5,
+   "train_windows": 3020,
+   "val_windows": 533
+  },
+  "fed-CISS_f1": {
+   "attacks": 10,
+   "visible": 4,
+   "detected_visible": 4,
+   "detected_not_visible": 6,
+   "test_normal_hours": 6.46,
+   "false_alarms": 2,
+   "fa_per_hour": 0.30963746613340215,
+   "window_fpr": 0.998451812669333,
+   "per_attack": [
+    {
+     "id": 11,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 3.8966000080108643
+    },
+    {
+     "id": 12,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 3.4797773361206055
+    },
+    {
+     "id": 13,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 3.4947683811187744
+    },
+    {
+     "id": 14,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 3.432072877883911
+    },
+    {
+     "id": 15,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 4.993153095245361
+    },
+    {
+     "id": 16,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 11042.30859375
+    },
+    {
+     "id": 17,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 11111.75
+    },
+    {
+     "id": 18,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 10970.1708984375
+    },
+    {
+     "id": 19,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 588.6119995117188
+    },
+    {
+     "id": 20,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": false,
+     "max_ratio": 428.6533203125
+    }
+   ],
+   "train_info": {
+    "Z1": {
+     "rounds": 23
+    },
+    "Z2": {
+     "rounds": 25
+    },
+    "Z3": {
+     "rounds": 25
+    },
+    "Z4": {
+     "rounds": 14
+    },
+    "Z56": {
+     "rounds": 25
+    }
+   },
+   "invariants_enabled": 5,
+   "train_windows": 3020,
+   "val_windows": 533
+  },
+  "local-CISS_f2": {
+   "attacks": 10,
+   "visible": 7,
+   "detected_visible": 7,
+   "detected_not_visible": 3,
+   "test_normal_hours": 0.99,
+   "false_alarms": 1,
+   "fa_per_hour": 1.0132282578103011,
+   "window_fpr": 1.0,
+   "per_attack": [
+    {
+     "id": 1,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 3530983.25
+    },
+    {
+     "id": 2,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 23761.0625
+    },
+    {
+     "id": 3,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 2826141.75
+    },
+    {
+     "id": 4,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 722767.0625
+    },
+    {
+     "id": 5,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 4075781.0
+    },
+    {
+     "id": 6,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 4634427.5
+    },
+    {
+     "id": 7,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 727280.125
+    },
+    {
+     "id": 8,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 731989.25
+    },
+    {
+     "id": 9,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 4597712.5
+    },
+    {
+     "id": 10,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 713663.1875
+    }
+   ],
+   "train_info": {
+    "Z1": {
+     "epochs": 19
+    },
+    "Z2": {
+     "epochs": 6
+    },
+    "Z3": {
+     "epochs": 5
+    },
+    "Z4": {
+     "epochs": 5
+    },
+    "Z56": {
+     "epochs": 20
+    }
+   },
+   "invariants_enabled": 6,
+   "train_windows": 19765,
+   "val_windows": 3488
+  },
+  "fed-CISS_f2": {
+   "attacks": 10,
+   "visible": 7,
+   "detected_visible": 7,
+   "detected_not_visible": 3,
+   "test_normal_hours": 0.99,
+   "false_alarms": 1,
+   "fa_per_hour": 1.0132282578103011,
+   "window_fpr": 1.0,
+   "per_attack": [
+    {
+     "id": 1,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 4583433.5
+    },
+    {
+     "id": 2,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 210030.015625
+    },
+    {
+     "id": 3,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 3018609.75
+    },
+    {
+     "id": 4,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 2318883.0
+    },
+    {
+     "id": 5,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 5120187.0
+    },
+    {
+     "id": 6,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 5524980.0
+    },
+    {
+     "id": 7,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 2449568.0
+    },
+    {
+     "id": 8,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 2666167.25
+    },
+    {
+     "id": 9,
+     "visible": true,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 5482516.0
+    },
+    {
+     "id": 10,
+     "visible": false,
+     "detected": true,
+     "k1_detected": true,
+     "inv_detected": true,
+     "max_ratio": 2371507.75
+    }
+   ],
+   "train_info": {
+    "Z1": {
+     "rounds": 25
+    },
+    "Z2": {
+     "rounds": 25
+    },
+    "Z3": {
+     "rounds": 25
+    },
+    "Z4": {
+     "rounds": 21
+    },
+    "Z56": {
+     "rounds": 25
+    }
+   },
+   "invariants_enabled": 6,
+   "train_windows": 19765,
+   "val_windows": 3488
+  }
+ }
+}

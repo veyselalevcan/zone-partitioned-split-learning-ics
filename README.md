@@ -1,15 +1,15 @@
-# FL-WGAN-GP-GRAD-RLv2: zone-partitioned and cross-plant federated anomaly detection for industrial control systems
+# FL-WGAN-GP-GRAD-RLv2: zone-partitioned and cross-campaign federated anomaly detection for industrial control systems
 
 This repository contains the code for a pre-registered evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study. Two federation settings are tested.
 
 1. **Inside one plant (vertical / split learning).** The plant is cut into IEC 62443 zones. Each zone keeps its own sensors and runs its own detector. Only compact embeddings, scores and a few conduit signals cross the zone boundary.
-2. **Across plants (horizontal FL).** Each zone model is federated with the same zone at other SWaT sites.
+2. **Across campaigns (horizontal FL).** Each zone model is federated with the same zone at two later SWaT campaigns, A10 (Dec 2023) and A11 (Feb 2026). They come from the same testbed, so this is a proxy for, not a test of, federation across independent plants.
 
 The detector output then feeds the GRAD-RL response chain: technique classification, attack graph and risk, a PPO response policy, a rule shield and a human-approval gate. This lets the evaluation check whether the detection changes keep the end-to-end response quality.
 
 The protocol, hypotheses, thresholds and statistical tests were written into [`DESIGN.md`](DESIGN.md) before the corresponding runs. The git history keeps those dates. Negative results are reported against the protocol, not removed.
 
-> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Federated Anomaly Detection for Industrial Control Systems: A Pre-Registered Evaluation of Split Learning and Cross-Plant Federation on SWaT", manuscript in preparation for IEEE Open Journal of the Industrial Electronics Society.
+> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Pre-Registered Evaluation of Detection, Resilience and Leakage", manuscript in preparation for IEEE Open Journal of the Industrial Electronics Society.
 
 ---
 
@@ -54,7 +54,7 @@ The M+inv variant also sends four raw conduit signals.
 
 At level 3, a fusion model F predicts each zone from the other zones (masked-zone prediction). The prediction error is the cross-zone inconsistency `c_z`. Training is split learning: gradients return over the conduit to the zone encoders (orange arrows in the figure). The plant score is `S = max(s_z, c_z)`.
 
-**Across plants.** Each zone model is federated with the same zone at the SWaT 2019 sites A10 and A11. The federation uses FedAvg, FedProx or FedPer, one federation per zone.
+**Across campaigns.** Each zone model is federated with the same zone at the later SWaT campaigns A10 (Dec 2023) and A11 (Feb 2026). The federation uses FedAvg, FedProx or FedPer, one federation per zone.
 
 **Response.** The plant score and the zone go to the GRAD-RL v2.1 chain (folder [`GRAD-RL/`](GRAD-RL/)), which runs these stages in order:
 - K2: technique classification
@@ -78,7 +78,7 @@ Detection variants:
 | **M+inv** | M plus the 5 cross-zone invariants. Used for the response-chain, resilience and leakage studies. |
 | **M-frozen** | M with frozen zone encoders (decoupled-VFL ablation). |
 
-Cross-plant FL configurations:
+Cross-campaign FL configurations:
 
 | id | description |
 |---|---|
@@ -138,7 +138,7 @@ SWaT 2015 has 36 scored attacks. Unless stated otherwise, numbers are means over
 - **A falsified zone (H4)** is not reliably exposed by `c_z`. It is ranked first in 0.56 (spoofing) and 0.31 (replay) of cases, against a target of 0.70. Replay does not hide attacks, because the mass-balance invariants still catch them.
 - **Embedding inversion (H5).** The zone embeddings leak the zone signals: Z1 R² is 0.98, and still 0.57 with noise. Inside a plant the benefit is therefore **segmentation and graceful degradation in the IEC 62443 sense, not data privacy**. The embeddings must be treated as sensitive.
 
-### 3. Cross-plant federation
+### 3. Cross-campaign federation
 
 ![FL ablation](docs/figures/fig_fl_ablation.png)
 
@@ -162,7 +162,7 @@ All counts are float32, with no compression or protocol overhead.
 
 - Split learning does not save bandwidth. M+inv sends about 2.7 times the B0 traffic in operation, because embeddings are wider than the raw zone tags.
 - What it gains is that raw tags stay inside their zone, except for the four conduit signals.
-- Each cross-plant FL run costs 2.3–4 times the C0 traffic (75–130 MB per run).
+- Each cross-campaign FL run costs 2.3–4 times the C0 traffic (75–130 MB per run).
 
 ### 5. End-to-end response chain (RQ7)
 
@@ -194,17 +194,18 @@ WADI has 14 attacks and no invariants. M − B1 is +2.3 (p = 0.09), so H1 is not
 
 ```
 DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-12)
-ZFL/             zone-partitioned and cross-plant FL package (this work)
+ZFL/             zone-partitioned and cross-campaign FL package (this work)
   zfl/           zones.py       zone partition, access to GRAD-RL
                  baselines.py   B0 / B1 / B2 evaluation
                  vertical.py    M, M+inv, M-frozen (split learning, masked-zone prediction)
                  horizontal.py  FedAvg / FedProx / FedPer per zone
                  l3_chain.py    GRAD-RL chain on top of M+inv
-                 sites.py       SWaT 2019 A10 / A11 loader
+                 sites.py       SWaT A10 / A11 loader
                  extra.py       A12 and CISS 2019 loader
                  wadi.py        WADI loader
   scripts/       numbered pipeline 00-25 plus run_*.sh wrappers (see ZFL/README.md)
   configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
+  results/       per-seed result JSONs and Markdown reports behind every number and figure (FINAL_SUMMARY.md, INDEX.md)
 GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
   gradrl/        library
   knowledge/     plant topology, MITRE ATT&CK for ICS procedures, IFTTT rules, invariants
@@ -215,7 +216,7 @@ docs/figures/    figures used in this README
 ```
 
 Not included:
-- trained models, result JSON files and run logs (the scripts regenerate them);
+- trained models and run logs (the scripts regenerate them);
 - any SWaT or WADI data (see [Data](#data)).
 
 ## Installation
@@ -240,7 +241,7 @@ The data paths are set in the following files. Edit them to match your machine.
 | data | set in |
 |---|---|
 | SWaT 2015 normal and attack CSV | `GRAD-RL/configs/swat.yaml` (`normal_csv`, `attack_csv`) |
-| SWaT 2019 A10 / A11, A12, CISS 2019 | `ZFL/zfl/sites.py`, `ZFL/zfl/extra.py`, or the environment variable `ZFL_ITRUST` |
+| SWaT A10 / A11, A12, CISS 2019 | `ZFL/zfl/sites.py`, `ZFL/zfl/extra.py`, or the environment variable `ZFL_ITRUST` |
 | WADI A1 (2017) | `ZFL/zfl/wadi.py` |
 
 The attack labels are derived from the official attack lists:
@@ -264,7 +265,7 @@ python scripts/02_baseline_stats.py
 python scripts/05_vertical_stats.py
 bash scripts/run_rq7_seeds.sh                      # GRAD-RL chain on M+inv (RQ7)
 bash scripts/run_phase5.sh                         # resilience and leakage (H3-H5)
-bash scripts/run_phase6.sh                         # cross-plant FL, Phase 6 setting
+bash scripts/run_phase6.sh                         # cross-campaign FL, Phase 6 setting
 python scripts/run_phase8_fl.py --configs L,C0,C1,C2,C3,C4,C5   # FL ablation (GPU recommended)
 python scripts/run_phase8_fl.py --select           # choose C* on validation loss, then run C*-fedper
 python scripts/20_fl_compact.py && python scripts/21_fl_ablation_stats.py
@@ -286,7 +287,7 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 - FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming. For this reason `on_share` is reported next to it.
 - No adaptive attacker was tested. The inversion attack uses one MLP size.
 - The K4 response environment is replay-calibrated: the recorded data cannot react to actions.
-- Cross-plant FL was tested only between SWaT sites with the same zone structure.
+- Cross-campaign FL was tested only between campaigns of one testbed with the same zone structure; federation across independent plants is untested.
 
 ## Related work by the authors
 

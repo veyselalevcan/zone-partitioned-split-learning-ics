@@ -172,9 +172,9 @@ def fig_architecture() -> None:
             color=OI["verm"], linespacing=1.3)
 
     # horizontal FL
-    ax.text(1, 13.3, "Cross-plant (horizontal) FL, one federation per zone z:", va="top", ha="left",
+    ax.text(1, 13.3, "Cross-campaign (horizontal) FL, one federation per zone z:", va="top", ha="left",
             fontweight="bold")
-    sites = ["SWaT 2015 (this plant)", "SWaT 2019 A10", "SWaT 2019 A11"]
+    sites = ["SWaT 2015", "A10 (Dec 2023)", "A11 (Feb 2026)"]
     xs = [(1, 19.5), (21.5, 36.5), (38.5, 53.5)]
     for s, (x0, x1) in zip(sites, xs):
         box(x0, 1.5, x1, 6.8, light["fl"])
@@ -196,8 +196,8 @@ def fig_architecture() -> None:
         "split learning with gradients back to the zones), evaluates the cross-zone invariants and feeds "
         "the plant score and zone to the GRAD-RL chain (technique, risk, PPO response policy, rule shield, "
         "incident manager, human gate). Orange arrows: gradients returned over the conduit to the zone "
-        "clients during split-learning training. Across plants, each zone model is federated with the same zone at the "
-        "SWaT 2019 sites A10 and A11 (FedAvg or FedPer). Schematic; no data.")
+        "clients during split-learning training. Across campaigns, each zone model is federated with the same zone at the "
+        "later SWaT campaigns A10 (Dec 2023) and A11 (Feb 2026) (FedAvg or FedPer). Schematic; no data.")
 
 
 # --------------------------------------------------------------------------------------
@@ -459,7 +459,7 @@ def fig_fl_phase6_forest() -> None:
     ax.tick_params(axis="y", length=0)
     save(fig, "fig_fl_phase6_forest")
     CAP["fig_fl_phase6_forest"] = (
-        "Cross-plant FL in the Phase 6 setting (25 rounds, 1 local epoch): difference in attacks detected "
+        "Cross-campaign FL in the Phase 6 setting (25 rounds, 1 local epoch): difference in attacks detected "
         f"(of 36) between the federated and the local-only 2015-site model at {PRIMARY_FA:g} FA/h, for 4 h, "
         f"16 h and one week of local normal data. Bars: bootstrap 95 % CI over attacks; p: pooled McNemar over "
         f"{rows[0][5]} seeds (42-46). Interim figure: the Phase 8.3 ablation (C0-C5, C*, C*-fedper) is not "
@@ -559,7 +559,7 @@ def fig_fl_ablation() -> None:
     panel_label(ax2, "b", x=-0.2, y=1.0)
     save(fig, "fig_fl_ablation")
     CAP["fig_fl_ablation"] = (
-        "Cross-plant FL ablation on SWaT 2015 (2015 site with SWaT 2019 A10 and A11, per-zone federation). "
+        "Cross-campaign FL ablation on SWaT 2015 (2015 site with the later campaigns A10 and A11, per-zone federation). "
         f"(a) Difference in attacks detected (of 36) between each configuration and local-only training at "
         f"{PRIMARY_FA:g} FA/h, with 4 h (filled circles) and 16 h (open squares) of 2015-site normal data. "
         "Bars: bootstrap 95 % CI over attacks of the seed-averaged per-attack difference; numbers on the right: "
