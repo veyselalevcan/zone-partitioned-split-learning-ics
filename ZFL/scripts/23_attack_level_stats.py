@@ -75,8 +75,52 @@ def analyse(tag: str) -> dict:
     return out
 
 
+FL_RUNS = {"C0": "fed", "C1": "fedC1", "C1@25": "fedC1@25", "C1@50": "fedC1@50", "C2": "fedC2", "C3": "fedC3",
+           "C4 (C*)": "fedC4", "C5": "fedC5", "C*-fedper": "fedperC4"}
+FL_SRC = {"C1@25": "C1", "C1@50": "C1", "C4 (C*)": "C4", "C*-fedper": "C4per"}
+
+
+def test_row(new: np.ndarray, ref: np.ndarray) -> dict:
+    d = new.mean(0) - ref.mean(0)
+    p_perm, kind = signflip_p(d)
+    mn, mr = new.mean(0) >= 0.5, ref.mean(0) >= 0.5
+    a, b = int((mr & ~mn).sum()), int((~mr & mn).sum())
+    return {"diff": float(d.sum()), "ci95": boot_ci(d), "n_nonzero": int((d != 0).sum()),
+            "perm_p": p_perm, "perm_kind": kind,
+            "majority": {"ref_only": a, "new_only": b, "p": float(binomtest(b, a + b, 0.5).pvalue) if a + b else 1.0},
+            "pooled": mcnemar(ref.ravel(), new.ravel())}
+
+
+def analyse_fl() -> dict | None:
+    f = ZFL_ROOT / "results" / "phase8_fl_compact.json"
+    if not f.exists():
+        return None
+    c = json.loads(f.read_text(encoding="utf-8"))
+    seeds = sorted(c["L"])
+    out = {"seeds": seeds, "tests": []}
+    for lvl in ("4", "16"):
+        ids = c["L"][seeds[0]][f"local-{lvl}"]["attacks"]
+        for pt in POINTS:
+            ref = np.array([[i in c["L"][s][f"local-{lvl}"]["ids"][pt] for i in ids] for s in seeds])
+            for name, run in FL_RUNS.items():
+                src = c[FL_SRC.get(name, name)]
+                new = np.array([[i in src[s][f"{run}-{lvl}"]["ids"][pt] for i in ids] for s in seeds])
+                out["tests"].append({"level_h": lvl, "point": pt, "config": name, **test_row(new, ref)})
+    return out
+
+
+def holm(ps: dict[str, float]) -> dict[str, float]:
+    order = sorted(ps, key=ps.get)
+    adj, run = {}, 0.0
+    for k, name in enumerate(order):
+        run = max(run, min(1.0, (len(order) - k) * ps[name]))
+        adj[name] = run
+    return adj
+
+
 def main() -> None:
     res = {"d8": analyse(""), "d16": analyse("_d16")}
+    fl = analyse_fl()
     lines = ["# Attack-level tests (DESIGN 11), SWaT 2015", "",
              "Unit = attack (36). diff = sum over attacks of the per-attack mean difference over seeds.",
              "perm = two-sided sign-flip permutation test; majority = McNemar on attacks detected in at",
@@ -95,15 +139,37 @@ def main() -> None:
     d8 = {(t["point"], t["new"], t["ref"]): t for t in res["d8"]["tests"]}
     h1, ni = d8[("at_1.0", "M", "B1")], d8[("at_1.0", "M+inv", "B0")]
     res["confirmatory"] = {"H1_M_vs_B1_perm_p": h1["perm_p"],
-                           "note": "Holm over H1 and the two C* vs local tests; FL part pending (compact file on Drive)",
                            "noninferiority_Minv_vs_B0": {"ci_low": ni["ci95"][0], "margin": NI_MARGIN,
                                                          "holds": ni["ci95"][0] > NI_MARGIN}}
+    if fl:
+        res["fl"] = fl
+        lines += [f"## Horizontal FL: config vs local (Colab runs), seeds {fl['seeds']}", "",
+                  "| level | point | config | diff [95 % CI] | attacks with d != 0 | perm p | majority (local/cfg, p) | pooled (local/cfg, p) |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for t in fl["tests"]:
+            lines.append(
+                f"| {t['level_h']} h | {t['point'][3:]} FA/h | {t['config']} | {t['diff']:+.1f} "
+                f"[{t['ci95'][0]:+.1f}, {t['ci95'][1]:+.1f}] | {t['n_nonzero']} | {t['perm_p']:.4f} | "
+                f"{t['majority']['ref_only']}/{t['majority']['new_only']}, {t['majority']['p']:.3f} | "
+                f"{t['pooled']['ref_only']}/{t['pooled']['new_only']}, {t['pooled']['p']:.4f} |")
+        lines.append("")
+        cs = {t["level_h"]: t for t in fl["tests"] if t["config"] == "C4 (C*)" and t["point"] == "at_1.0"}
+        raw = {"H1: M vs B1": h1["perm_p"], "RQ6: C* vs local, 4 h": cs["4"]["perm_p"],
+               "RQ6: C* vs local, 16 h": cs["16"]["perm_p"]}
+        adj = holm(raw)
+        res["confirmatory"]["holm"] = {k: {"perm_p": raw[k], "holm_p": adj[k]} for k in raw}
     lines += ["## Confirmatory items", "",
               f"- H1 (M vs B1 at 1 FA/h): diff {h1['diff']:+.1f}, permutation p = {h1['perm_p']:.4f}, "
-              f"majority p = {h1['majority']['p']:.3f}, pooled p = {h1['pooled']['p']:.4f}. "
-              "Holm correction with the two RQ6 tests is pending (per-attack FL file is on Drive).",
+              f"majority p = {h1['majority']['p']:.3f}, pooled p = {h1['pooled']['p']:.4f}.",
               f"- Non-inferiority (M+inv vs B0 at 1 FA/h, margin {NI_MARGIN:+.0f}): CI low {ni['ci95'][0]:+.1f} "
-              f"-> {'holds' if ni['ci95'][0] > NI_MARGIN else 'does not hold'}.", ""]
+              f"-> {'holds' if ni['ci95'][0] > NI_MARGIN else 'does not hold'}."]
+    if fl:
+        lines += ["- Holm over the three confirmatory tests (permutation p -> adjusted): "
+                  + "; ".join(f"{k}: {v['perm_p']:.4f} -> {v['holm_p']:.4f}"
+                              for k, v in res["confirmatory"]["holm"].items()) + "."]
+    else:
+        lines += ["- Holm correction pending: `phase8_fl_compact.json` not found."]
+    lines.append("")
     (ZFL_ROOT / "results" / "attack_level_stats.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     (ZFL_ROOT / "results" / "attack_level_stats.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
