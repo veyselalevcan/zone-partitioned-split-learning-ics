@@ -298,6 +298,10 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 
 This work was funded by the European Commission Marie Skłodowska-Curie Actions (MSCA) under Grant Nos. 101183162 (ANTIDOTE) and 101131292 (AIAS), and by the European Union's Horizon Europe research and innovation programme under Grant No. 101168490 (RECITALS). The RECITALS project is supported and managed by the European Cybersecurity Competence Centre (ECCC).
 
+## License
+
+The code is released under the [MIT License](LICENSE). The SWaT and WADI datasets are not covered by this license; their iTrust licence terms apply.
+
 ## Contact
 
 Veysel Alevcan: veysel.alevcan@pdmfc.com
