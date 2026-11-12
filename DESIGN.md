@@ -593,3 +593,71 @@ Correction to 13.1 (2026-11-10, before any eTaPR result was produced): attack wi
 classifier split (train / val / test), so "val/test windows of the scored attacks" would drop 23 attacks.
 The sequence is: normal windows of split test, plus all windows of the 36 scored attacks, which is the
 set the detection count already uses.
+
+## 14. Encoder-family robustness: Transformer zone encoder (added 2026-11-11, after all results; post-hoc, secondary)
+
+Reason. D2 kept the LSTM cell for every encoder so that only the partitioning differs between variants,
+and it did not explore other encoder types. A reviewer of the author's earlier FL-WGAN-GP paper asked why
+older model families were used, and the same question is expected for this paper: is the partitioning
+result specific to the LSTM-AE? This section tests one current encoder family, a Transformer autoencoder,
+with the partitioning, fusion objective, scoring, thresholds and evaluation of §5 left unchanged. The
+LSTM results of Phases 2-8 stay the primary results; nothing here replaces or re-selects them.
+
+14.1 Model (fixed now; no search). A Transformer autoencoder (self-attention encoder; Vaswani et al.,
+NeurIPS 2017) with the same interface as the LSTM-AE, so the conduit message and F are unchanged:
+- Input projection Linear(n_tags -> d_model) plus a learned positional embedding over the 20 time steps.
+- Encoder: 1 Transformer encoder layer (pre-norm, 2 heads, feed-forward 2 x d_model, dropout 0.1, GELU).
+- Bottleneck: mean over time -> Linear(d_model -> latent). This latent is h_z, the embedding sent over the
+  conduit, exactly as the LSTM last hidden state projected to d in D2.
+- Decoder: latent -> Linear(latent -> d_model), repeated over the 20 steps, plus a second learned positional
+  embedding, 1 Transformer encoder layer of the same shape, Linear(d_model -> n_tags).
+- Sizes mirror the LSTM capacity: zone models d_model 32, latent 8 (LSTM hidden 32, latent 8); central model
+  d_model 64, latent 16 (GRAD-RL K1 hidden 64, latent 16).
+- Training exactly as the LSTM models: same loss, optimiser, lr 0.001, batch 512, epochs 20, patience 4,
+  train stride 5, recalibration fine-tune 5 epochs (D6), same seeds. Dropout is off at evaluation.
+- This is a generic Transformer AE, not a re-implementation of a published detector. TranAD (Tuli et al.,
+  PVLDB 2022, doi:10.14778/3514061.3514067) is cited only as evidence that Transformer autoencoders are
+  a current family on SWaT; its adversarial two-phase training has no latent bottleneck and is not used.
+- Only fallback, fixed now: if a model's validation loss is NaN or does not fall below its epoch-1 value,
+  that model is retrained once with lr 0.0001, and the change is reported. No other setting may change.
+
+14.2 Variants (suffix -T; codes for code/JSON, reader names Central-T, Zone-Local-T, ...):
+| Code | As | Change |
+|---|---|---|
+| B0-T | B0 | central K1 autoencoder replaced by the central Transformer AE; 9 invariants unchanged |
+| B1-T | B1 | 5 zone Transformer AEs |
+| B2-T | B2 | B1-T + the 5 cross-zone invariants (no new training) |
+| M-T | M | zone Transformer AEs + F, split learning, masked-zone prediction (D3) |
+| M+inv-T | M+inv | M-T + the 5 cross-zone invariants (no new training) |
+M-frozen, d = 16, resilience (D8-D10), WADI, horizontal FL and the GRAD-RL chain are not re-run.
+The GRAD-RL folders are not modified; the Transformer AE is a new class in `zfl/`, and B0-T wraps the
+GRAD-RL K1 detector with this model through a ZFL-side subclass.
+
+14.3 Data, thresholds, evaluation. Identical to §5: SWaT 2015, 36 scored attacks, seeds 42-46, d = 8,
+thresholds q 0.999 x 1.10 on validation normal, operating curve geomspace(0.5, 32, 25), persistence 6 of 10,
+operating points 0.5 / 1 / 2 FA/h by the primary rule (§10 8.2 a), on_share stored. Both plant
+aggregations (max and tag-mean, §5.5) are reported. eTaPR (§13.1) is computed for the -T variants with the
+same script and parameters.
+
+14.4 Comparisons and reading rule (fixed now).
+- Within-family (the robustness question): M-T vs B1-T, M+inv-T vs B0-T, M+inv-T vs B2-T, at 0.5 / 1 / 2 FA/h;
+  tests of §11 (attack-level sign-flip permutation test, bootstrap 95 % CI, pooled McNemar shown next to them).
+  All secondary; no multiplicity correction; not part of the Holm family of §11.
+- "The fusion gain replicates" if M-T - B1-T at 1 FA/h is > 0 with attack-level permutation p < 0.05.
+- "Non-inferiority replicates" if the lower bound of the 95 % CI of M+inv-T - B0-T at 1 FA/h is above -1
+  (the §5.5 margin).
+- Across-family (descriptive only): each -T variant vs its LSTM counterpart at 1 FA/h, mean and range over
+  seeds. No claim of one family being better is made from it.
+- If a criterion does not replicate, the paper reports the result and states that the finding is shown for
+  the LSTM-AE family only. No model, size or setting is changed after any test result is seen.
+
+14.5 Communication cost. Operation is unchanged (h_z is still d floats per zone per second). Split-learning
+training traffic is counted with the §10 8.5 formula from the epochs actually run, and reported next to the
+LSTM numbers.
+
+14.6 Order and resources. A smoke run (1 epoch, seed 42, all -T variants) checks the code paths and
+measures time per epoch; it is not evaluated on attacks. Full runs: local CPU, one job at a time. If the
+smoke run projects more than 6 h per seed, all -T runs move to Colab GPU (user rule of §10); then all -T
+variants run in that one runtime, and the across-family comparison is labelled as cross-runtime.
+Scripts `28_transformer.py` (train/evaluate, `--seed`, `--variants`, `--smoke`) and
+`29_transformer_stats.py`; output `ZFL/results/transformer_seed<s>.json` and `transformer_summary.{md,json}`.

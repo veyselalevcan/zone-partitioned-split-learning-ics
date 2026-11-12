@@ -127,7 +127,7 @@ SWaT 2015 has 36 scored attacks. Unless stated otherwise, numbers are means over
 
 - Zone-local detection (Zone-Local) loses about 8–10 attacks against the central model. The loss comes from drift false alarms in the small zone models.
 - Split learning recovers about half of that loss: Split-Fusion − Zone-Local = +4.0, attack-level permutation p = 0.002, Holm-adjusted 0.006 (hypothesis H1 holds for this part).
-- Split-Fusion alone stays below Central. Split-Fusion with the four explicit conduit invariants (Split-Fusion+Inv) reaches Central (+0.0, p = 1.0) without sending all raw tags across zones.
+- Split-Fusion alone stays below Central. Split-Fusion with the four explicit conduit invariants (Split-Fusion+Inv) reaches Central (+0.0, p = 1.0) without sending all raw tags across zones. This parity holds for the LSTM autoencoders; with Transformer autoencoders it is not shown (section 7).
 - Localisation: Split-Fusion beats Zone-Local (+0.10) but does not beat the central model (H2 not met).
 
 Range-based scores (eTaPR, Hwang et al. 2022; θp = 0.5, θr = 0.1, δ = 0; post-hoc, secondary, DESIGN.md §13.1; [`ZFL/results/etapr_summary.md`](ZFL/results/etapr_summary.md), script `26_etapr.py`):
@@ -212,14 +212,27 @@ Each zone was delayed by 0 to L seconds against the others.
 - Non-inferiority to Central under skew is not shown. At 2 s the lower CI bound is −1.0, exactly on the margin.
 - A deployment therefore needs zone clocks synchronised to about 2 s or better.
 
-### 7. WADI case study
+### 7. Encoder family: Transformer autoencoders
+
+Post-hoc, secondary ([`DESIGN.md`](DESIGN.md) §14, model and reading rule fixed before the code; [`ZFL/results/transformer_summary.md`](ZFL/results/transformer_summary.md), scripts `28_transformer.py`, `29_transformer_stats.py`). Every LSTM autoencoder, the central one included, was replaced by a one-layer Transformer autoencoder of matching width; zones, fusion loss, thresholds, seeds and tests are unchanged, and the embedding sent over the conduit is still 8 floats.
+
+| variant (Transformer) | Central | Zone-Local | Zone-Local+Inv | Split-Fusion | Split-Fusion+Inv |
+|---|---|---|---|---|---|
+| attacks detected (of 36) | 30.2 | 24.2 | 28.2 | 28.2 | 29.6 |
+| eTaF1 | 0.625 | 0.411 | 0.531 | 0.526 | **0.653** |
+
+- **The fusion gain replicates:** Split-Fusion − Zone-Local = +4.0 [+1.2, +7.2], attack-level permutation p = 0.020.
+- **Non-inferiority to Central does not replicate:** Split-Fusion+Inv − Central = −0.6 [−2.8, +1.8]; the lower bound is below the −1 margin. The difference is not significant (p = 0.75), so parity is not shown rather than refuted. The central Transformer is about one attack stronger than the central LSTM.
+- The parity claim of section 1 therefore holds for the LSTM family only.
+
+### 8. WADI case study
 
 WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 0.115), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
 
 ## Repository layout
 
 ```
-DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-13)
+DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-14)
 ZFL/             zone-partitioned and cross-campaign FL package (this work)
   zfl/           zones.py       zone partition, access to GRAD-RL
                  baselines.py   B0 / B1 / B2 evaluation
@@ -229,7 +242,8 @@ ZFL/             zone-partitioned and cross-campaign FL package (this work)
                  sites.py       SWaT A10 / A11 loader
                  extra.py       A12 and CISS 2019 loader
                  wadi.py        WADI loader
-  scripts/       numbered pipeline 00-27 plus run_*.sh wrappers (see ZFL/README.md)
+                 transformer.py Transformer AE variants (DESIGN 14)
+  scripts/       numbered pipeline 00-29 plus run_*.sh wrappers (see ZFL/README.md)
   configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
   results/       per-seed result JSONs and Markdown reports behind every number and figure (FINAL_SUMMARY.md, INDEX.md)
 GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
@@ -305,6 +319,11 @@ python scripts/25_clock_skew.py --summary
 for s in 42 43 44 45 46; do python scripts/26_etapr.py --seed $s; done
 python scripts/26_etapr.py --summary               # eTaPR (DESIGN 13.1)
 python scripts/27_chain_actions.py                 # chain actions by type (DESIGN 13.2)
+for s in 42 43 44 45 46; do
+  python scripts/28_transformer.py --seed $s      # Transformer AE variants (DESIGN 14)
+  python scripts/26_etapr.py --seed $s --family T
+done
+python scripts/29_transformer_stats.py && python scripts/26_etapr.py --summary --family T
 cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
 ```
 
@@ -314,6 +333,7 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 
 - There is one main dataset: SWaT 2015, with 36 attacks. WADI is a 14-attack case study without invariants.
 - FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming. For this reason `on_share` is reported next to it.
+- The main results use LSTM autoencoders. A Transformer autoencoder reproduced the fusion gain but not the parity with Central; convolutional and graph-based detectors were not tested.
 - No adaptive attacker was tested. The inversion attack uses one MLP size.
 - The K4 response environment is replay-calibrated: the recorded data cannot react to actions.
 - Cross-campaign FL was tested only between campaigns of one testbed with the same zone structure; federation across independent plants is untested.

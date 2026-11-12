@@ -27,14 +27,16 @@ def k1_inputs(ds: Dataset, exclude: set[str]) -> list[int]:
 
 
 def train_k1(ds: Dataset, idx: list[int], k1cfg: dict, stride: int, maintain: bool = True,
-             verbose: bool = False) -> tuple[K1Detector, K1Detector]:
-    """Return (base, maintained) detectors for the feature subset `idx`."""
+             verbose: bool = False, det_cls: type = K1Detector) -> tuple[K1Detector, K1Detector]:
+    """Return (base, maintained) detectors for the feature subset `idx`.
+
+    det_cls: detector class (default GRAD-RL K1; zfl.transformer.K1DetectorT for DESIGN 14)."""
     tr = ds.windows(np.flatnonzero(ds.mask("train", normal=True))[::stride])
     va = ds.windows(np.flatnonzero(ds.mask("val", normal=True))[::stride])
-    k1 = K1Detector(len(ds.features), dict(k1cfg), idx).fit(tr, va, verbose=verbose)
+    k1 = det_cls(len(ds.features), dict(k1cfg), idx).fit(tr, va, verbose=verbose)
     val_all = np.flatnonzero(ds.mask("val", normal=True))
     k1.calibrate(ds.windows(val_all))
-    base = K1Detector(len(ds.features), dict(k1cfg), idx)
+    base = det_cls(len(ds.features), dict(k1cfg), idx)
     base.model.load_state_dict({k: v.clone() for k, v in k1.model.state_dict().items()})
     base.mu, base.threshold, base.history = k1.mu.copy(), k1.threshold, {k: list(v) for k, v in k1.history.items()}
     rc = np.flatnonzero(ds.mask("recal", normal=True))

@@ -6,6 +6,8 @@ results/{baselines,vertical}_seed<s>.json (at_<x>.m). eTaPR follows the authors'
 
 Usage:  python scripts/26_etapr.py --seed 42       # -> results/etapr_seed42.json
         python scripts/26_etapr.py --summary       # -> results/etapr_summary.{md,json}
+        --family T  (DESIGN 14.3): the Transformer variants of results/transformer_seed<s>.json
+                    -> results/etapr_T_seed<s>.json, etapr_T_summary.{md,json}
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ THETA_P, THETA_R, DELTA = 0.5, 0.1, 0.0
 SEEDS = (42, 43, 44, 45, 46)
 POINTS = ("at_0.5", "at_1.0", "at_2.0")
 VARIANTS = ("B0", "B1", "B2", "M", "M+inv", "M-frozen")
+VARIANTS_T = ("B0-T", "B1-T", "B2-T", "M-T", "M+inv-T")
 RES = ZFL_ROOT / "results"
 
 
@@ -72,7 +75,7 @@ def runs(flag: np.ndarray, pos: np.ndarray, brk: np.ndarray) -> np.ndarray:
     return np.c_[pos[start], pos[end]]
 
 
-def run(seed: int) -> None:
+def run(seed: int, fam: str = "") -> None:
     t0 = time.time()
     zcfg = load_zone_config("swat")
     cfg = grad_rl_config(zcfg)
@@ -93,9 +96,12 @@ def run(seed: int) -> None:
     flags = inv.evaluate(ds.X)[ds.end]
     pers = cfg["k1"]["persistence"]
 
-    stored = {**json.loads((RES / f"baselines_seed{seed}.json").read_text(encoding="utf-8"))["variants"],
-              **json.loads((RES / f"vertical_seed{seed}.json").read_text(encoding="utf-8"))["variants"]}
-    scored = sorted(p["attack"] for p in stored["B0"]["per_attack"])
+    if fam == "T":
+        stored = json.loads((RES / f"transformer_seed{seed}.json").read_text(encoding="utf-8"))["variants"]
+    else:
+        stored = {**json.loads((RES / f"baselines_seed{seed}.json").read_text(encoding="utf-8"))["variants"],
+                  **json.loads((RES / f"vertical_seed{seed}.json").read_text(encoding="utf-8"))["variants"]}
+    scored = sorted(p["attack"] for p in stored[f"B0{'-T' if fam else ''}"]["per_attack"])
     # attack windows carry the K2 classifier split (train/val/test); detection scores all 36 attacks
     seq = ((ds.split == "test") & (ds.attack < 0)) | np.isin(ds.attack, scored)
     pos, ep, att = ds.end[seq], ds.episode[seq], ds.attack[seq]
@@ -127,37 +133,47 @@ def run(seed: int) -> None:
         print(f"[{time.time() - t0:5.0f}s] {name}: 1 FA/h eTaR {r1['eTaR']:.3f} eTaP {r1['eTaP']:.3f} "
               f"eTaF1 {r1['eTaF1']:.3f} (detected {r1['detected_stored']})", flush=True)
 
-    b0 = K1Detector.load(art / "B0" / f"seed{seed}" / "central")
+    sx = "-T" if fam == "T" else ""
+    K1, VD = K1Detector, VerticalDetector
+    if fam == "T":
+        from zfl.transformer import K1DetectorT as K1, VerticalDetectorT as VD  # noqa: N811
+    b0 = K1.load(art / f"B0{sx}" / f"seed{seed}" / "central")
     R, _ = zone_ratios(ds, [("all", b0)])
-    score("B0", R.max(1), flags)
-    dets = [(z, K1Detector.load(art / "B1" / f"seed{seed}" / z)) for z in names]
+    score(f"B0{sx}", R.max(1), flags)
+    dets = [(z, K1.load(art / f"B1{sx}" / f"seed{seed}" / z)) for z in names]
     R, _ = zone_ratios(ds, dets)
-    score("B1", R.max(1), flags[:, local])
-    score("B2", R.max(1), flags)
+    score(f"B1{sx}", R.max(1), flags[:, local])
+    score(f"B2{sx}", R.max(1), flags)
     del R, dets
-    for model in ("M", "M-frozen"):
-        v = VerticalDetector.load(art / model / f"seed{seed}")
+    for model in (("M-T",) if fam == "T" else ("M", "M-frozen")):
+        v = VD.load(art / model / f"seed{seed}")
         R, _, _ = vertical_scores(ds, v)
         score(model, R.max(1), flags[:, local])
-        if model == "M":
-            score("M+inv", R.max(1), flags)
+        if model in ("M", "M-T"):
+            score(f"M+inv{sx}", R.max(1), flags)
         del R, v
-    (RES / f"etapr_seed{seed}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (RES / f"etapr{'_T' if fam else ''}_seed{seed}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 
 
 DISP = {"B0": "Central", "B1": "Zone-Local", "B2": "Zone-Local+Inv", "M": "Split-Fusion",
         "M+inv": "Split-Fusion+Inv", "M-frozen": "Frozen-Fusion"}
+DISP |= {f"{k}-T": f"{v}-T" for k, v in DISP.items()}
 
 
-def summary() -> None:
-    R = {s: json.loads((RES / f"etapr_seed{s}.json").read_text(encoding="utf-8"))["variants"] for s in SEEDS}
+def summary(fam: str = "") -> None:
+    sfx = "_T" if fam else ""
+    variants = VARIANTS_T if fam else VARIANTS
+    pairs = (("M-T", "B1-T"), ("M+inv-T", "B0-T"), ("M+inv-T", "B2-T")) if fam else \
+        (("M", "B1"), ("M+inv", "B0"), ("M+inv", "B2"), ("M", "M-frozen"))
+    R = {s: json.loads((RES / f"etapr{sfx}_seed{s}.json").read_text(encoding="utf-8"))["variants"] for s in SEEDS}
     out = {"theta_p": THETA_P, "theta_r": THETA_R, "delta": DELTA, "table": {}, "paired": {}}
-    L = ["# eTaPR (DESIGN 13.1, post-hoc, secondary), SWaT 2015, d = 8, seeds 42-46", "",
+    L = [f"# eTaPR ({'DESIGN 14.3, Transformer variants' if fam else 'DESIGN 13.1'}, post-hoc, secondary), "
+         "SWaT 2015, d = 8, seeds 42-46", "",
          f"theta_p = {THETA_P}, theta_r = {THETA_R}, delta = {DELTA}; operating points as stored (at_x.m).", ""]
     for pt in POINTS:
         L += [f"## {pt[3:]} FA/h", "", "| variant | code | eTaR | eTaP | eTaF1 | eTaF1 min-max | eTaR_d | eTaP_d | predictions |",
               "|---|---|---|---|---|---|---|---|---|"]
-        for v in VARIANTS:
+        for v in variants:
             rows = [R[s][v][pt] for s in SEEDS if R[s][v][pt]]
             g = {k: float(np.mean([r[k] for r in rows])) for k in ("eTaR", "eTaP", "eTaF1", "eTaRd", "eTaPd", "nP")}
             f1 = [r["eTaF1"] for r in rows]
@@ -166,15 +182,15 @@ def summary() -> None:
             L.append(f"| {DISP[v]} | {v} | {g['eTaR']:.3f} | {g['eTaP']:.3f} | {g['eTaF1']:.3f} | {min(f1):.3f}-{max(f1):.3f} "
                      f"| {g['eTaRd']:.3f} | {g['eTaPd']:.3f} | {g['nP']:.0f} |")
         L += ["", "| comparison (eTaF1) | per-seed diff | mean | seeds new > ref |", "|---|---|---|---|"]
-        for new, ref in (("M", "B1"), ("M+inv", "B0"), ("M+inv", "B2"), ("M", "M-frozen")):
+        for new, ref in pairs:
             dd = [R[s][new][pt]["eTaF1"] - R[s][ref][pt]["eTaF1"] for s in SEEDS if R[s][new][pt] and R[s][ref][pt]]
             out["paired"].setdefault(pt, {})[f"{new} vs {ref}"] = {"diffs": dd, "mean": float(np.mean(dd)),
                                                                    "n_pos": int(sum(x > 0 for x in dd))}
             L.append(f"| {DISP[new]} vs {DISP[ref]} | {', '.join(f'{x:+.3f}' for x in dd)} | {np.mean(dd):+.3f} | "
                      f"{sum(x > 0 for x in dd)}/{len(dd)} |")
         L.append("")
-    (RES / "etapr_summary.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    (RES / "etapr_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (RES / f"etapr{sfx}_summary.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RES / f"etapr{sfx}_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
 
 
@@ -182,5 +198,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--family", default="", choices=["", "T"], help="T = Transformer variants (DESIGN 14.3)")
     a = ap.parse_args()
-    summary() if a.summary else run(a.seed)
+    summary(a.family) if a.summary else run(a.seed, a.family)

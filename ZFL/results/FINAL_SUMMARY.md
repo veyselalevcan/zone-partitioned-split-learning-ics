@@ -66,7 +66,7 @@ Sources:
 - Within one plant the claim is therefore segmentation and resilience in the IEC 62443 zone/conduit sense, not data privacy.
 
 **RQ6 (horizontal, cross-plant):** No.
-- Per-zone FedAvg with the SWaT 2019 sites (A10, A11) gives no detection gain at equal FA/h for 4 h, 16 h or a full week of local data, and it lowers zone localisation.
+- Per-zone FedAvg with the later SWaT campaigns A10 (Dec 2023) and A11 (Feb 2026) (corrected 2026-11-11; earlier text said "SWaT 2019") gives no detection gain at equal FA/h for 4 h, 16 h or a full week of local data, and it lowers zone localisation.
 - FedPer (personal output layer) also gives no detection gain. At 4 h it restores window FPR (0.29 → 0.08) and localisation.
 - Little data is not the bottleneck on SWaT: 4 h of normal data are enough.
 - A12 / CISS 2019 is not discriminative because of day drift.
@@ -95,6 +95,30 @@ Saved models, each zone delayed by 0–L s, 5 seeds; full table in `clock_skew_s
 - **Non-inferiority of M+inv vs B0 under skew is not shown** by the §12 rule. At L = 2 s, the difference is −0.4 and the CI low is −1.0, exactly on the margin, so the strict rule (> −1) fails. At L = 10 s, the difference is −0.8 and the CI low is −1.8.
 - M − B1 holds under skew: +4.0 (perm p = 0.002) at 2 s and +2.8 (p = 0.057) at 10 s, at 1 FA/h.
 - Reading: the cross-zone parts (conduit fusion, cross-zone invariants) are the parts that skew can hurt. Zone-local detectors cannot be hurt, by construction. A deployment needs zone clocks synchronised to about 2 s or better to keep B0 parity.
+
+## eTaPR (DESIGN §13.1, run 2026-11-11, post-hoc, secondary)
+Saved models and stored operating points (`at_x.m`), 5 seeds (42–46), θp = 0.5, θr = 0.1, δ = 0; all windows of the 36 scored attacks plus the test normal windows. Script `26_etapr.py`, full table in `etapr_summary.md`.
+- At 1 FA/h, eTaF1: B0 (Central) 0.607, B1 (Zone-Local) 0.383, B2 (Zone-Local+Inv) 0.479, M (Split-Fusion) 0.524, **M+inv (Split-Fusion+Inv) 0.622 (highest)**, M-frozen 0.383. M+inv also has the highest eTaR (0.682).
+- M − B1 and M+inv − B2 are both about +0.14 eTaF1 at 1 FA/h, positive in all 5 seeds and at all 3 operating points (0.5, 1, 2 FA/h).
+- M+inv − B0 is +0.015 at 1 FA/h (3 of 5 seeds positive): parity, not superiority.
+- B1 has low eTaP (0.34 at 1 FA/h): its alarms are long and mostly wrong. This supports reporting `on_share` / eTaP next to FA/h.
+
+## Chain actions by type (DESIGN §13.2, run 2026-11-11, post-hoc, secondary)
+B0 decisions from GRAD-RL v2.1 `live` (matches `live_analysis_v2.1.json`); M+inv chain at m\*, seeds 42–46. Script `27_chain_actions.py`, full table in `chain_actions.md`. Normal operation covers 4.04 days.
+- Neither chain shuts down or isolates a network on its own. Every EMERGENCY_SHUTDOWN goes through the human gate, in normal operation and in attack windows.
+- Autonomous disruptive actions per normal day: B0 78.9, M+inv 78.1, all BLOCK_SOURCE + RESTORE_PLC_STATE (reversible).
+- Gated disruptive requests per normal day: 3.0 → 5.9.
+- All disruptive actions per normal day: B0 81.9, M+inv 84.0 (per seed 56.7–123.2). False incidents per day: 51.2 → 43.1.
+
+## Encoder-family robustness: Transformer AE (DESIGN §14, run 2026-11-11/12, post-hoc, secondary)
+Same partitioning, fusion objective, thresholds and evaluation; the LSTM-AE of every model replaced by a 1-layer Transformer AE (sizes fixed in §14.1), seeds 42–46, local CPU. No fallback lr was needed. Scripts `28_transformer.py`, `29_transformer_stats.py`, `26_etapr.py --family T`; tables in `transformer_summary.md`, `etapr_T_summary.md`.
+- Detected at 1 FA/h (mean): Central-T 30.2, Zone-Local-T 24.2, Zone-Local+Inv-T 28.2, Split-Fusion-T 28.2, Split-Fusion+Inv-T 29.6.
+- **Fusion gain replicates** (§14.4 rule): M-T − B1-T = +4.0 [+1.2, +7.2] at 1 FA/h, attack-level permutation p = 0.020 (majority McNemar 0/7, p = 0.016). Also +4.8 (p = 0.010) at 0.5 FA/h; +0.2 at 2 FA/h, as with the LSTM.
+- **Non-inferiority does not replicate** (§14.4 rule): M+inv-T − B0-T = −0.6 [−2.8, +1.8] at 1 FA/h; the CI low is below −1. The point estimate is small and the test is not significant (p = 0.75), so this is "not shown", not "inferior". Central-T is about 1 attack stronger than the LSTM central detector.
+- eTaF1 at 1 FA/h: Central-T 0.625, Zone-Local-T 0.411, Zone-Local+Inv-T 0.531, Split-Fusion-T 0.526, **Split-Fusion+Inv-T 0.653 (highest)**. M-T − B1-T +0.115 and M+inv-T − B2-T +0.123, positive in 5/5 seeds at all three operating points; M+inv-T − B0-T +0.028 (4/5 seeds).
+- Across family (descriptive only): the Transformer variants detect as many or more attacks than their LSTM counterparts at 1 FA/h; Zone-Local varies most across seeds (21–30).
+- Communication: operation unchanged; split-learning training 1150 MB per run (LSTM 1267 MB).
+- Reading for the paper: the fusion gain is not specific to the LSTM-AE; parity with the central detector is shown for the LSTM-AE only.
 
 ## Common limits
 1. There is one main dataset (SWaT 2015, 36 attacks). WADI has 14 attacks with no invariants and no target list.

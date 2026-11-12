@@ -234,9 +234,12 @@ class VerticalDetector:
 
 
 def train_vertical(ds, zones: dict[str, list[int]], cfg: dict, stride: int, frozen: bool = False,
-                   zone_states: list[dict] | None = None, verbose: bool = False) -> VerticalDetector:
-    """Train on train normal, early stop on val normal, then maintenance as train_k1 (D6)."""
-    v = VerticalDetector(len(ds.features), zones, cfg, frozen)
+                   zone_states: list[dict] | None = None, verbose: bool = False,
+                   det_cls: type | None = None) -> VerticalDetector:
+    """Train on train normal, early stop on val normal, then maintenance as train_k1 (D6).
+
+    det_cls: detector class (default VerticalDetector; zfl.transformer.VerticalDetectorT for DESIGN 14)."""
+    v = (det_cls or VerticalDetector)(len(ds.features), zones, cfg, frozen)
     if zone_states is not None:
         v.load_zone_aes(zone_states)
     trn = np.flatnonzero(ds.mask("train", normal=True))
