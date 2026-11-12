@@ -156,10 +156,11 @@ Range-based scores (eTaPR, Hwang et al. 2022; θp = 0.5, θr = 0.1, δ = 0; post
 ![FL ablation](docs/figures/fig_fl_ablation.png)
 
 - No FL configuration beats local-only training at ≤ 1 FA/h. This holds for all of: 100 rounds, 3 or 5 local epochs, equal weights, FedProx and FedPer.
-- The pre-registered confirmatory test uses C\* = C4 against local:
-  - −1.0 (p = 0.125) with 4 h of local data;
-  - −0.6 (p = 0.25) with 16 h.
-- C\*-fedper against local: +0.0 / −0.2 (p = 1.0).
+- The pre-registered confirmatory test uses C\* = C4 against local (attack-level permutation test, as in the paper):
+  - −1.0 [−2.6, +0.0] (p = 0.50, Holm 1.0) with 4 h of local data;
+  - −0.6 [−1.6, +0.0] (p = 0.50, Holm 1.0) with 16 h.
+- C\*-fedper against local: +0.0 / −0.2 (p = 1.0 at both levels).
+- The pooled McNemar test of the original protocol gives p = 0.125 and 0.25; it treats seeds of the same attack as independent and is reported only for comparison (`ZFL/results/attack_level_stats.md`).
 - Four hours of normal data are already enough on SWaT, so data volume is not the bottleneck.
 
 ### 4. Communication cost

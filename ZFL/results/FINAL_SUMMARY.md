@@ -16,12 +16,12 @@ Sources:
 - `WADI_case_study.md`
 
 **Phase 8 addendum (2026-11-05, completed 2026-11-09).** Phase 8 is a sensitivity study, and its report is `Phase8_ablation.md`. The numbers below stay the 3-seed primary results. With 5 seeds (42–46) every conclusion holds:
-- **H1:** M − B1 is +4.0 (p < 0.001); M − B0 is −4.4; M+inv − B0 is +0.0 (p = 1.0); localisation M − B1 is +0.10.
+- **H1:** M − B1 is +4.0 (pooled p < 0.001; attack-level permutation p = 0.002, Holm 0.006); M − B0 is −4.4; M+inv − B0 is +0.0 (p = 1.0); localisation M − B1 is +0.10.
 - **H3–H5:** H3 holds in 20 of 25 cases; H4 gives 0.55 / 0.30; H5 gives Z1 R² 0.98.
 - **RQ7 at m\*:** no significant per-attack difference over 5 seeds.
 - **RQ6:** no FL configuration beats local at ≤ 1 FA/h. The configurations tested are 100 rounds, 3 or 5 local epochs, equal client weights, FedProx and FedPer.
-  - The pre-registered confirmatory test uses C\* = C4 (equal weights), chosen on 2015-site validation loss only. C\* vs local at 1 FA/h is −1.0 (p = 0.125) at 4 h and −0.6 (p = 0.25) at 16 h.
-  - C\*-fedper vs local is +0.0 / −0.2 (p = 1.0).
+  - The pre-registered confirmatory test uses C\* = C4 (equal weights), chosen on 2015-site validation loss only. C\* vs local at 1 FA/h is −1.0 (p = 0.125) at 4 h and −0.6 (p = 0.25) at 16 h (pooled McNemar). The attack-level permutation test used in the paper gives p = 0.50 at both levels (Holm 1.0); see `attack_level_stats.md`.
+  - C\*-fedper vs local is +0.0 / −0.2 (p = 1.0, pooled and attack-level).
   - Every FL run costs 2.3–4× the C0 traffic (75–130 MB per run).
 - **Zone latent d = 16:** detection does not change and leakage is larger.
 - **Alarm merging:** it does not affect any SWaT result, but WADI's B0 > M is an artefact of it.
