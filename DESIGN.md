@@ -886,3 +886,32 @@ action, (4) human-gate request where present, and the median over attacks of eac
   44 and 45 against the stored JSON); rerun scoring every window, all five seeds match.
 - 16.E Central vs M+inv: first response 43 s vs 7 s (GRAD-RL definition), alarm 9 vs 5.5 s, operator alert
   83 vs 51 s, human-gate request 67 s (8 attacks) vs 578 s (about 5 per seed); 14 ms median per decision.
+
+### 16.H Follow-up checks of open points in the results (added 2026-11-18, before code; post-hoc, exploratory)
+
+Reason. Three points were left open by the 16.G outcome and the earlier sections; we decided to check them
+from saved models and data only (no retraining). All three are post-hoc and exploratory; no H1-H5 verdict
+and no primary number changes with their outcome. Script `scripts/39_followup_checks.py`.
+
+1. Tag-mean contrasts (from the stored calib JSONs, 1 FA/h, P0 and P4; also 0.5 and 2 FA/h): M+inv-mean vs
+   B2-mean (does the fusion add to the invariants under tag-mean?) and B2-mean vs B0 (do the zone models with
+   invariants alone reach the central detector under tag-mean?). Same attack-level test as 34 (sum of
+   seed-mean differences, bootstrap CI over attacks, sign-flip p), uncorrected. Reading: CI excludes 0 and
+   p < 0.05 -> a difference; otherwise "not shown".
+2. eTaPR of the five tag-mean variants at their P0 multipliers (0.5 / 1 / 2 FA/h), same code and parameters
+   as 26 (theta_p 0.5, theta_r 0.1, delta 0), with the detection count asserted against the calib JSON.
+   Reported: eTaF1 per variant; paired per-seed eTaF1 differences M-mean - B1-mean, M+inv-mean - B2-mean.
+3. Campaign drift, descriptive only: for the 36 detector tags, standardised mean shift
+   |mean_site - mean_2015train| / sd_2015train on the training split of A10 and A11 and, for reference, on
+   2015 test-period normal operation. Reported: median over tags and number of tags with shift > 1. This
+   describes the difference in operating points between sites; it does not test it as the cause of the RQ6
+   null result.
+Outcome (2026-11-18, `results/followup_summary.md`).
+1. Tag-mean contrasts at 1 FA/h: M+inv-mean - B2-mean +1.6 [+0.0, +4.0], p = 0.25 (P4: +1.6, p = 0.375);
+   B2-mean - B0 -1.4 [-3.8, +0.0], p = 0.50. Neither difference is shown at 0.5, 1 or 2 FA/h. Under tag-mean
+   the invariants carry the zone design from 22.0 (B1-mean) to 27.8 attacks; the fusion adds no shown gain.
+2. eTaF1 at 1 FA/h (P0): B1-mean 0.492, M-mean 0.517, B2-mean 0.619, M+inv-mean 0.614, M-frozen-mean 0.500.
+   Paired differences M-mean - B1-mean +0.024 (3/5 seeds positive), M+inv-mean - B2-mean -0.005 (2/5).
+   The +0.14 eTaF1 fusion gain of section 13 holds under max aggregation only.
+3. Drift: median shift 0.10 sd for 2015 test-period normal (9 of 36 tags > 1 sd), 1.23 for A10 (19 tags),
+   1.26 for A11 (20 tags). Descriptive only.

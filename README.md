@@ -294,7 +294,7 @@ WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 
 
 ### 10. Revision analyses (DESIGN 16)
 
-Added after an external pre-submission review; protocols fixed in [`DESIGN.md`](DESIGN.md) §16 before any code, outcomes in §16.G. Scripts `34_calibration.py` to `38_chain_latency.py`.
+Added after the main results to clarify points they left open; protocols fixed in [`DESIGN.md`](DESIGN.md) §16 before any code, outcomes in §16.G and §16.H. Scripts `34_calibration.py` to `39_followup_checks.py`.
 
 **Operating-point calibration.** The main tables set the threshold multiplier on test-period normal operation (P0). It was re-set with four other rules: m = 1 (P1), validation normal (P2), the 6 h recalibration window (P3) and leave-one-day-out over the six calendar dates of the attack week (P4) ([`calib_summary.md`](ZFL/results/calib_summary.md), [`calib_hai_summary.md`](ZFL/results/calib_hai_summary.md)).
 
@@ -314,6 +314,8 @@ Added after an external pre-submission review; protocols fixed in [`DESIGN.md`](
 **Packet loss and compute** ([`packet_loss_summary.md`](ZFL/results/packet_loss_summary.md), [`compute_cost.json`](ZFL/results/compute_cost.json)). Losing each zone message with probability q = 0.01 / 0.05 / 0.10 per window loses no attack (29.2 of 36) and raises FA/h from 0.94 to 1.08. Zone models have about 11k parameters, the fusion 9.2k, Central 50.5k; each runs in under 1 ms per window on one CPU thread.
 
 **Response-chain latency** ([`chain_latency.md`](ZFL/results/chain_latency.md)). Median, Central vs Split-Fusion+Inv: first alarm 9 s vs 5.5 s, first response 43 s vs 7 s. Chain processing is 14 ms per decision (p99 59 ms). The chain is evaluated offline on recorded data.
+
+**Follow-up checks** ([`followup_summary.md`](ZFL/results/followup_summary.md), DESIGN §16.H, exploratory). With tag-mean aggregation the invariants alone take Zone-Local from 22.0 to 27.8 attacks (−1.4 vs Central, p = 0.50), and the fusion adds +1.6 (p = 0.25), not shown. The +0.14 eTaF1 fusion gain also holds under max aggregation only (tag-mean: +0.024 and −0.005). The later SWaT campaigns A10 and A11 lie a median 1.23 and 1.26 sd from the 2015 training data, against 0.10 for 2015 test-period normal operation.
 
 ## Repository layout
 
@@ -431,6 +433,9 @@ python scripts/35_stat_robustness.py
 python scripts/36_leakage_ext.py --summary
 python scripts/37_packet_loss.py --compute && python scripts/37_packet_loss.py --summary
 python scripts/38_chain_latency.py
+python scripts/39_followup_checks.py --drift
+for s in 42 43 44 45 46; do python scripts/39_followup_checks.py --seed $s; done
+python scripts/39_followup_checks.py --summary
 cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
 ```
 
