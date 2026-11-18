@@ -292,10 +292,33 @@ Post-hoc, secondary ([`DESIGN.md`](DESIGN.md) §15, criteria fixed before the co
 
 WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 0.115), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
 
+### 10. Revision analyses (DESIGN 16)
+
+Added after an external pre-submission review; protocols fixed in [`DESIGN.md`](DESIGN.md) §16 before any code, outcomes in §16.G. Scripts `34_calibration.py` to `38_chain_latency.py`.
+
+**Operating-point calibration.** The main tables set the threshold multiplier on test-period normal operation (P0). It was re-set with four other rules: m = 1 (P1), validation normal (P2), the 6 h recalibration window (P3) and leave-one-day-out over the six calendar dates of the attack week (P4) ([`calib_summary.md`](ZFL/results/calib_summary.md), [`calib_hai_summary.md`](ZFL/results/calib_hai_summary.md)).
+
+| at 1 FA/h, SWaT | P0 | P4 (leave one day out) |
+|---|---|---|
+| Split-Fusion − Zone-Local (H1) | +4.0 [+1.6, +6.8], p = 0.002 | +3.6 [+1.2, +6.4], p = 0.012 |
+| Split-Fusion+Inv − Central (non-inferiority, margin −1) | 0.0 [−0.8, +1.0]: holds | 0.0 [−1.4, +1.6]: does not hold |
+
+- P1 to P3 reach 3 to 5 FA/h on the test period; there the fusion gain over Zone-Local disappears (+0.4, +0.2, −1.4).
+- The pre-registered tag-mean condition of H1 (DESIGN 5.5) is not met: +1.0, p = 0.71 (P4: +1.2, p = 0.65).
+- HAI 20.07: the protocols agree within 1.8 attacks.
+
+**Statistics robustness** ([`stat_robustness.md`](ZFL/results/stat_robustness.md)). H1 at P0 is positive in 4 of 5 seeds; 95% CI clustered by date [+1.2, +7.2], by stage [+0.8, +7.2], two-level bootstrap [+1.0, +7.6].
+
+**Leakage attackers** ([`leakage_ext_summary.md`](ZFL/results/leakage_ext_summary.md)). Gradient boosting and a 5-window temporal MLP add at most +0.04 R² over the MLP inverter. The on/off or open/closed state of the 12 actuators is recovered from the embeddings with balanced accuracy 0.82 to 1.00.
+
+**Packet loss and compute** ([`packet_loss_summary.md`](ZFL/results/packet_loss_summary.md), [`compute_cost.json`](ZFL/results/compute_cost.json)). Losing each zone message with probability q = 0.01 / 0.05 / 0.10 per window loses no attack (29.2 of 36) and raises FA/h from 0.94 to 1.08. Zone models have about 11k parameters, the fusion 9.2k, Central 50.5k; each runs in under 1 ms per window on one CPU thread.
+
+**Response-chain latency** ([`chain_latency.md`](ZFL/results/chain_latency.md)). Median, Central vs Split-Fusion+Inv: first alarm 9 s vs 5.5 s, first response 43 s vs 7 s. Chain processing is 14 ms per decision (p99 59 ms). The chain is evaluated offline on recorded data.
+
 ## Repository layout
 
 ```
-DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-15)
+DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-16)
 ZFL/             zone-partitioned and cross-campaign FL package (this work)
   zfl/           zones.py       zone partition, access to GRAD-RL
                  baselines.py   B0 / B1 / B2 evaluation
@@ -307,7 +330,7 @@ ZFL/             zone-partitioned and cross-campaign FL package (this work)
                  wadi.py        WADI loader
                  transformer.py Transformer AE variants (DESIGN 14)
                  hai.py         HAI 20.07 loader (DESIGN 15)
-  scripts/       numbered pipeline 00-33 plus run_*.sh wrappers (see ZFL/README.md)
+  scripts/       numbered pipeline 00-38 plus run_*.sh wrappers (see ZFL/README.md)
   configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
   results/       per-seed result JSONs and Markdown reports behind every number and figure (FINAL_SUMMARY.md, INDEX.md)
 GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
@@ -397,6 +420,17 @@ for s in 42 43 44 45 46; do                         # partition ablation and HAI
   python scripts/33_hai_extra.py --seed $s
 done
 python scripts/32_hai_partition_stats.py && python scripts/33_hai_extra.py --summary
+for s in 42 43 44 45 46; do                         # revision analyses (DESIGN 16)
+  python scripts/34_calibration.py --seed $s
+  python scripts/34_calibration.py --seed $s --hai
+  python scripts/36_leakage_ext.py --seed $s
+  python scripts/37_packet_loss.py --seed $s
+done
+python scripts/34_calibration.py --summary && python scripts/34_calibration.py --summary --hai
+python scripts/35_stat_robustness.py
+python scripts/36_leakage_ext.py --summary
+python scripts/37_packet_loss.py --compute && python scripts/37_packet_loss.py --summary
+python scripts/38_chain_latency.py
 cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
 ```
 
@@ -404,6 +438,7 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 
 ## Limitations
 
+- The equal-FA/h tables use an operating point set on test-period normal operation. Under leave-one-day-out calibration the fusion gain holds but the parity with Central does not, and at the 3 to 5 FA/h reached by validation-based rules the fusion gain disappears (section 10).
 - There is one main dataset: SWaT 2015, with 36 attacks. WADI is a 14-attack case study without invariants. HAI 20.07 is a secondary check without invariants; on it the fusion gain did not replicate under the pre-registered rule.
 - Random partitions removed the fusion gain, but other physically meaningful partitions (for example from an IEC 62443-3-2 risk assessment) were not tested.
 - FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming. For this reason `on_share` is reported next to it.

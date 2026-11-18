@@ -1,0 +1,34 @@
+{
+ "threads": 1,
+ "zones": {
+  "Z1": {
+   "params": 10636,
+   "ms_per_window": 0.6236000044737011
+  },
+  "Z2": {
+   "params": 10958,
+   "ms_per_window": 0.6264999974519014
+  },
+  "Z3": {
+   "params": 11441,
+   "ms_per_window": 0.6177500035846606
+  },
+  "Z4": {
+   "params": 10636,
+   "ms_per_window": 0.6417000113287941
+  },
+  "Z56": {
+   "params": 12085,
+   "ms_per_window": 0.6264499970711768
+  }
+ },
+ "fusion": {
+  "params": 9164,
+  "ms_per_window": 0.850750002427958
+ },
+ "central": {
+  "params": 50484,
+  "ms_per_window": 0.7149500015657395
+ },
+ "peak_working_set_mb": 1873.66796875
+}

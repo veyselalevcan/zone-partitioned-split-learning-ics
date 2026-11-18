@@ -781,3 +781,108 @@ What is added (nothing is removed; the 15.A7 verdicts under the primary rule sta
    unclipped mean is stored too.
 5. Partition ablation (15.B) on SWaT is not affected (SWaT selects the same points under both rules, §8.2);
    the check is repeated in `32_hai_partition_stats.py` and reported.
+
+## 16. Revision analyses after an external review (added 2026-11-18, before any code or run of this section; commit b249295)
+
+Reason. A pre-submission review (summary in `paper/REVIEW_ANALYSIS_2026-11-18.md`) raised the selection of the
+operating point on test-period normal data (D5), the robustness of the attack-level statistics, the scope of
+the leakage test, packet loss on the conduits and the latency of the response chain. Two own findings are
+recorded here as facts, not as new analyses:
+- X1. G2 change 2 (§5.5) required H1 to hold under the tag-mean aggregation. It does not (5 seeds, 1 FA/h:
+  M-mean − B1-mean = +1.0 [−3.0, +5.0], permutation p = 0.71; computed 2026-11-18 from the stored JSONs).
+  M+inv-mean − B0 = +0.2 [−0.6, +1.2]. The paper must report this; the H1 verdict becomes "partly met; the
+  fusion gain holds under the max aggregation only".
+- X2. D6 fine-tunes every model and recalibrates the base thresholds on a 6 h window of the attack week
+  (excluded from scoring). This is test-week data and is disclosed next to every calibration result.
+Everything below is post-hoc and secondary. No primary number or verdict of §1-15 is replaced. Seeds 42-46,
+saved models, no retraining, no tuning after a result.
+
+### 16.A Calibration protocols (`scripts/34_calibration.py`)
+
+The base threshold (q 0.999 x 1.10 on validation normal, after D6) and the curve geomspace(0.5, 32, 25) stay;
+only the source of the multiplier m changes. Target x in {0.5, 1, 2} FA/h; "most sensitive m with FA/h <= x
+on the calibration data"; FA/h counts alarm onsets as in §5 (persistence 6 of 10, invariant flags OR-ed).
+- P0 test-period normal (D5, the primary rule). Recomputed only as a check against the stored JSONs.
+- P1 default, m = 1 (validation rule, D5 "reported separately").
+- P2 validation normal: m from the validation-normal windows (normal week, 15 %).
+- P3 recalibration window: m from the 6 h D6 window (what an operator can do after maintenance).
+- P4 leave-one-day-out: folds are the calendar dates (plant local time stamps) of the test period; a date
+  with < 12 h of scored normal joins the preceding date. For each fold, m comes from the scored normal of
+  the other folds; the attacks whose first window lies in the fold and the fold's normal are scored with
+  that m. Detection and onsets are summed over folds (no data point is scored with an m chosen on itself).
+For every protocol and x: attacks detected (of 36), the realised test-period FA/h and on_share, per variant
+B0, B1, B2, M, M+inv, M-frozen (max aggregation) and the -mean variants. Attack-level tests of §11 at
+x = 1: M − B1, M − M-frozen, M+inv − B2, M+inv − B0 (margin −1 shown).
+Reading rule (fixed now). "H1 is robust to calibration" if M − B1 > 0 with permutation p < 0.05 under P4
+at x = 1. "Non-inferiority is robust to calibration" if the 95 % CI lower bound of M+inv − B0 is > −1 under
+P4 at x = 1. P2 and P3 are reported descriptively (the realised test FA/h is expected to exceed x because of
+the drift seen at the default threshold). If P4 changes a verdict, the paper says so in the abstract.
+HAI (H-B0, H-B1, H-M, H-Mfrozen): P1, P2 and P4 (no D6 window on HAI), same rules, descriptive.
+
+### 16.B Robustness of the attack-level statistics (`scripts/35_stat_robustness.py`, stored JSONs only)
+
+For M − B1 and M+inv − B0 at 1 FA/h (P0) and, when available, P4:
+1. Seed stability: the difference per seed and the number of seeds with a positive difference.
+2. Cluster bootstrap over attack days (resample the 4 dates) and over target stages (resample the stage
+   groups; an attack belongs to the stage of its first listed target point), 10,000 resamples each.
+3. Two-level bootstrap: resample attacks, then seeds within the resample, 10,000 resamples.
+4. Leave-one-day-out of attacks: the difference with each attack day removed.
+5. Minimum detectable effect of the sign-flip test (alpha 0.05, two-sided) given the observed number of
+   non-zero per-attack differences and their magnitudes (simulation, 10,000 draws).
+6. Breakdown by attack type in the scheme of Goh et al., derived from the listed attack points of the
+   attack table (no type column exists): single-stage single-point (1 point), single-stage multi-point
+   (> 1 point, one stage), multi-stage (points in > 1 stage).
+No reading rule: these qualify the §11 results and are reported as such.
+
+### 16.C Leakage extensions (`scripts/36_leakage_ext.py`, M+inv / M saved models, k = 0)
+
+1. Per-tag R^2 (clipped at 0) of the §D10 MLP attacker, all zones, as a table.
+2. Actuator states: for every binary or ternary actuator tag (pumps P*, valves MV*), the accuracy and the
+   balanced accuracy of the reconstructed state (nearest level), against the majority-class baseline.
+3. A second attacker: gradient-boosted trees (sklearn HistGradientBoostingRegressor, defaults, one model
+   per tag) on the same embeddings and splits. Report per-zone mean R^2 next to the MLP.
+4. Temporal attacker: the MLP on the concatenation of the last 5 embeddings (stride 1) instead of one.
+No new criterion; H5 stays as evaluated. If a stronger attacker raises R^2, that is reported as such.
+
+### 16.D Conduit packet loss and compute cost (`scripts/37_packet_loss.py`)
+
+1. Loss: each zone message (embedding, score, alarm bit, flags) is lost per window independently with
+   probability q in {0.01, 0.05, 0.10} (numpy seed 2000 + seed). A lost zone is treated as offline for that
+   window only (the D8 missing token, `absent` in the fusion; its local score is not available, its local
+   invariant flags are 0). M+inv at the stored P0 multiplier: attacks detected, FA/h, on_share; difference to
+   q = 0 with the §11 attack-level test. Cross-zone invariants that need a lost raw signal are 0 in that window.
+2. Compute: single-thread CPU time per window (median of 1,000 batches of 1) and peak memory for one zone
+   encoder + AE, the fusion F and the central K1, on the development machine; parameter counts.
+Sub-second network latency is not simulated: at 1 Hz with 20 s windows it cannot change a window; the
+clock-skew analysis (§12) covers offsets of 2 and 10 s.
+
+### 16.E Response-chain latency breakdown (`scripts/38_chain_latency.py`, stored decision logs)
+
+From the saved `decisions.csv` of the B0 chain and the five M+inv chains (§9, matched operating point m*),
+per attack: time from attack start to (1) first detector alarm, (2) first chain decision, (3) first response
+action, (4) human-gate request where present, and the median over attacks of each step. Descriptive.
+
+### 16.F Order and reporting
+
+1. 34 (calibration, SWaT then HAI), 2. 35 (statistics), 3. 36-38 in any order.
+2. The paper gets: X1 in Table 2 and the hypothesis table; a pre-registration table (planned vs post-hoc
+   for every analysis, with dates); one calibration table (P1-P4 at 1 FA/h); the statistics robustness as
+   text plus one supplementary table; leakage, loss, compute and latency as short text plus supplementary
+   tables. The federation study (RQ6) is shortened to one subsection; its details move to a supplement.
+
+### 16.G Outcome (recorded 2026-11-18, after the runs; no rule changed)
+
+- 16.A, 1 FA/h, 5 seeds. P4 (leave-one-day-out) reproduces P0 within 0.8 attacks per variant at 1.0-1.3 FA/h
+  reached. Reading rule: H1 under P4 M - B1 = +3.6 [+1.2, +6.4], p = 0.012 -> robust to calibration.
+  Non-inferiority under P4 M+inv - B0 = -0.0 [-1.4, +1.6] -> not robust to calibration (abstract says so).
+  P1/P2/P3 (normal-week or 6 h window) reach 3-5 FA/h on test normal; all variants 30-33 attacks, M - B1
+  +0.4 / +0.2 / -1.4 (n.s.). Tag-mean under P4: +1.2, p = 0.65. HAI: protocols within 1.8 attacks.
+- 16.B H1 (P0): 4/5 seeds positive (seed 46: 0); CI by date [+1.2, +7.2], by stage [+0.8, +7.2], two-level
+  [+1.0, +7.6]; p < 0.02 with any date removed. NI (P0): two-level CI [-1.6, +1.8] crosses the margin.
+- 16.C Gradient boosting and a 5-window MLP do not raise zone R^2 (max +0.04). Actuator states recovered with
+  balanced accuracy 0.82-1.00.
+- 16.D No attack lost at q = 0.01/0.05/0.10 (29.2 of 36), FA/h 0.94 -> 1.08. Scoring note: 37 first scored
+  only val/recal/test/attack windows, which broke persistence at split boundaries (one detection off in seeds
+  44 and 45 against the stored JSON); rerun scoring every window, all five seeds match.
+- 16.E Central vs M+inv: first response 43 s vs 7 s (GRAD-RL definition), alarm 9 vs 5.5 s, operator alert
+  83 vs 51 s, human-gate request 67 s (8 attacks) vs 578 s (about 5 per seed); 14 ms median per decision.

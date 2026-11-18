@@ -1,0 +1,1711 @@
+{
+ "design": "16.E",
+ "B0": {
+  "folder": "live",
+  "summary": {
+   "incident_start": {
+    "n": 31,
+    "median_s": 0.0
+   },
+   "alarm": {
+    "n": 31,
+    "median_s": 9.0
+   },
+   "alert": {
+    "n": 31,
+    "median_s": 83.0
+   },
+   "response": {
+    "n": 31,
+    "median_s": 43.0
+   },
+   "autonomous": {
+    "n": 31,
+    "median_s": 43.0
+   },
+   "human_gate": {
+    "n": 8,
+    "median_s": 66.5
+   },
+   "incident_to_response": {
+    "n": 31,
+    "median_s": 43.0
+   }
+  },
+  "processing_ms": {
+   "p50": 4.65,
+   "p99": 10.74
+  },
+  "per_attack": {
+   "1": {
+    "alarm": 80.0,
+    "incident_start": 0.0,
+    "response": 80.0,
+    "alert": 90.0,
+    "autonomous": 80.0,
+    "human_gate": null
+   },
+   "2": {
+    "alarm": 90.0,
+    "incident_start": 0.0,
+    "response": 133.0,
+    "alert": 148.0,
+    "autonomous": 133.0,
+    "human_gate": null
+   },
+   "3": {
+    "alarm": 17.0,
+    "incident_start": 0.0,
+    "response": 99.0,
+    "alert": 192.0,
+    "autonomous": 99.0,
+    "human_gate": null
+   },
+   "6": {
+    "alarm": 0.0,
+    "incident_start": -17.0,
+    "response": -17.0,
+    "alert": 8.0,
+    "autonomous": -17.0,
+    "human_gate": 438.0
+   },
+   "7": {
+    "alarm": 0.0,
+    "incident_start": -12.0,
+    "response": -12.0,
+    "alert": 202.0,
+    "autonomous": -11.0,
+    "human_gate": -12.0
+   },
+   "8": {
+    "alarm": 0.0,
+    "incident_start": -14.0,
+    "response": -14.0,
+    "alert": 1.0,
+    "autonomous": -9.0,
+    "human_gate": null
+   },
+   "10": {
+    "alarm": 0.0,
+    "incident_start": -14.0,
+    "response": -14.0,
+    "alert": 1.0,
+    "autonomous": -14.0,
+    "human_gate": null
+   },
+   "11": {
+    "alarm": 0.0,
+    "incident_start": -174.0,
+    "response": -174.0,
+    "alert": -159.0,
+    "autonomous": -174.0,
+    "human_gate": null
+   },
+   "16": {
+    "alarm": 7.0,
+    "incident_start": 0.0,
+    "response": 7.0,
+    "alert": 22.0,
+    "autonomous": 7.0,
+    "human_gate": null
+   },
+   "17": {
+    "alarm": 275.0,
+    "incident_start": 0.0,
+    "response": 280.0,
+    "alert": 290.0,
+    "autonomous": 280.0,
+    "human_gate": null
+   },
+   "19": {
+    "alarm": 45.0,
+    "incident_start": 0.0,
+    "response": 102.0,
+    "alert": 216.0,
+    "autonomous": 102.0,
+    "human_gate": null
+   },
+   "20": {
+    "alarm": 0.0,
+    "incident_start": -15.0,
+    "response": -15.0,
+    "alert": 175.0,
+    "autonomous": -15.0,
+    "human_gate": null
+   },
+   "21": {
+    "alarm": 8.0,
+    "incident_start": 0.0,
+    "response": 8.0,
+    "alert": 725.0,
+    "autonomous": 8.0,
+    "human_gate": null
+   },
+   "22": {
+    "alarm": 0.0,
+    "incident_start": -12.0,
+    "response": -12.0,
+    "alert": 3.0,
+    "autonomous": -12.0,
+    "human_gate": 3.0
+   },
+   "23": {
+    "alarm": 0.0,
+    "incident_start": -16.0,
+    "response": -16.0,
+    "alert": -1.0,
+    "autonomous": -11.0,
+    "human_gate": null
+   },
+   "24": {
+    "alarm": 17.0,
+    "incident_start": 0.0,
+    "response": 47.0,
+    "alert": 57.0,
+    "autonomous": 47.0,
+    "human_gate": null
+   },
+   "25": {
+    "alarm": 0.0,
+    "incident_start": -9.0,
+    "response": -9.0,
+    "alert": 11.0,
+    "autonomous": -9.0,
+    "human_gate": null
+   },
+   "26": {
+    "alarm": 1020.0,
+    "incident_start": 0.0,
+    "response": 1025.0,
+    "alert": 1040.0,
+    "autonomous": 1025.0,
+    "human_gate": null
+   },
+   "27": {
+    "alarm": 9.0,
+    "incident_start": 0.0,
+    "response": 9.0,
+    "alert": 24.0,
+    "autonomous": 9.0,
+    "human_gate": null
+   },
+   "28": {
+    "alarm": 781.0,
+    "incident_start": 0.0,
+    "response": 951.0,
+    "alert": 966.0,
+    "autonomous": 951.0,
+    "human_gate": 1959.0
+   },
+   "30": {
+    "alarm": 18.0,
+    "incident_start": 0.0,
+    "response": 18.0,
+    "alert": 128.0,
+    "autonomous": 18.0,
+    "human_gate": 1155.0
+   },
+   "31": {
+    "alarm": 9.0,
+    "incident_start": 0.0,
+    "response": 9.0,
+    "alert": 396.0,
+    "autonomous": 9.0,
+    "human_gate": null
+   },
+   "32": {
+    "alarm": 47.0,
+    "incident_start": 0.0,
+    "response": 47.0,
+    "alert": 62.0,
+    "autonomous": 48.0,
+    "human_gate": 47.0
+   },
+   "33": {
+    "alarm": 61.0,
+    "incident_start": 0.0,
+    "response": 61.0,
+    "alert": 76.0,
+    "autonomous": 61.0,
+    "human_gate": null
+   },
+   "35": {
+    "alarm": 0.0,
+    "incident_start": 0.0,
+    "response": 56.0,
+    "alert": 66.0,
+    "autonomous": 56.0,
+    "human_gate": null
+   },
+   "36": {
+    "alarm": 9.0,
+    "incident_start": 0.0,
+    "response": 66.0,
+    "alert": 250.0,
+    "autonomous": 75.0,
+    "human_gate": 66.0
+   },
+   "37": {
+    "alarm": 7.0,
+    "incident_start": 0.0,
+    "response": 49.0,
+    "alert": 164.0,
+    "autonomous": 49.0,
+    "human_gate": 67.0
+   },
+   "38": {
+    "alarm": 44.0,
+    "incident_start": 0.0,
+    "response": 44.0,
+    "alert": 59.0,
+    "autonomous": 44.0,
+    "human_gate": null
+   },
+   "39": {
+    "alarm": 42.0,
+    "incident_start": 0.0,
+    "response": 42.0,
+    "alert": 57.0,
+    "autonomous": 42.0,
+    "human_gate": null
+   },
+   "40": {
+    "alarm": 43.0,
+    "incident_start": 0.0,
+    "response": 43.0,
+    "alert": 233.0,
+    "autonomous": 43.0,
+    "human_gate": null
+   },
+   "41": {
+    "alarm": 68.0,
+    "incident_start": 0.0,
+    "response": 68.0,
+    "alert": 83.0,
+    "autonomous": 68.0,
+    "human_gate": null
+   }
+  }
+ },
+ "M+inv": {
+  "42": {
+   "run": "chain_M_seed42_m1.7",
+   "summary": {
+    "incident_start": {
+     "n": 31,
+     "median_s": 0.0
+    },
+    "alarm": {
+     "n": 31,
+     "median_s": 7.0
+    },
+    "alert": {
+     "n": 31,
+     "median_s": 64.0
+    },
+    "response": {
+     "n": 31,
+     "median_s": 8.0
+    },
+    "autonomous": {
+     "n": 31,
+     "median_s": 18.0
+    },
+    "human_gate": {
+     "n": 6,
+     "median_s": 253.0
+    },
+    "incident_to_response": {
+     "n": 31,
+     "median_s": 10.0
+    }
+   },
+   "processing_ms": {
+    "p50": 20.23,
+    "p99": 67.07010000000008
+   },
+   "per_attack": {
+    "1": {
+     "alarm": 0.0,
+     "incident_start": -4.0,
+     "response": 6.0,
+     "alert": 90.0,
+     "autonomous": 80.0,
+     "human_gate": null
+    },
+    "3": {
+     "alarm": 17.0,
+     "incident_start": 0.0,
+     "response": 94.0,
+     "alert": 187.0,
+     "autonomous": 94.0,
+     "human_gate": null
+    },
+    "6": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": 13.0,
+     "autonomous": -17.0,
+     "human_gate": 435.0
+    },
+    "7": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 145.0,
+     "autonomous": -11.0,
+     "human_gate": -15.0
+    },
+    "8": {
+     "alarm": 0.0,
+     "incident_start": -16.0,
+     "response": -16.0,
+     "alert": -1.0,
+     "autonomous": -16.0,
+     "human_gate": null
+    },
+    "10": {
+     "alarm": 0.0,
+     "incident_start": -14.0,
+     "response": -14.0,
+     "alert": 1.0,
+     "autonomous": -14.0,
+     "human_gate": null
+    },
+    "11": {
+     "alarm": 0.0,
+     "incident_start": -174.0,
+     "response": -174.0,
+     "alert": -159.0,
+     "autonomous": -174.0,
+     "human_gate": null
+    },
+    "16": {
+     "alarm": 7.0,
+     "incident_start": 0.0,
+     "response": 7.0,
+     "alert": 22.0,
+     "autonomous": 7.0,
+     "human_gate": null
+    },
+    "17": {
+     "alarm": 288.0,
+     "incident_start": 0.0,
+     "response": 318.0,
+     "alert": 328.0,
+     "autonomous": 318.0,
+     "human_gate": null
+    },
+    "19": {
+     "alarm": 94.0,
+     "incident_start": 0.0,
+     "response": 285.0,
+     "alert": 310.0,
+     "autonomous": 285.0,
+     "human_gate": null
+    },
+    "20": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 10.0,
+     "autonomous": -15.0,
+     "human_gate": null
+    },
+    "21": {
+     "alarm": 8.0,
+     "incident_start": 0.0,
+     "response": 8.0,
+     "alert": 28.0,
+     "autonomous": 8.0,
+     "human_gate": null
+    },
+    "22": {
+     "alarm": 0.0,
+     "incident_start": -13.0,
+     "response": -13.0,
+     "alert": 2.0,
+     "autonomous": -13.0,
+     "human_gate": null
+    },
+    "23": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": -2.0,
+     "autonomous": -17.0,
+     "human_gate": null
+    },
+    "24": {
+     "alarm": 6.0,
+     "incident_start": 0.0,
+     "response": 36.0,
+     "alert": 46.0,
+     "autonomous": 36.0,
+     "human_gate": null
+    },
+    "25": {
+     "alarm": 0.0,
+     "incident_start": -12.0,
+     "response": -12.0,
+     "alert": 8.0,
+     "autonomous": -12.0,
+     "human_gate": null
+    },
+    "26": {
+     "alarm": 1025.0,
+     "incident_start": 0.0,
+     "response": 1025.0,
+     "alert": 1040.0,
+     "autonomous": 1025.0,
+     "human_gate": null
+    },
+    "27": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "28": {
+     "alarm": 0.0,
+     "incident_start": -3.0,
+     "response": 0.0,
+     "alert": 995.0,
+     "autonomous": 0.0,
+     "human_gate": 1959.0
+    },
+    "30": {
+     "alarm": 18.0,
+     "incident_start": 0.0,
+     "response": 18.0,
+     "alert": 128.0,
+     "autonomous": 18.0,
+     "human_gate": 1155.0
+    },
+    "31": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 25.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "32": {
+     "alarm": 45.0,
+     "incident_start": 0.0,
+     "response": 45.0,
+     "alert": 60.0,
+     "autonomous": 48.0,
+     "human_gate": 45.0
+    },
+    "33": {
+     "alarm": 58.0,
+     "incident_start": 0.0,
+     "response": 58.0,
+     "alert": 73.0,
+     "autonomous": 58.0,
+     "human_gate": null
+    },
+    "34": {
+     "alarm": 45.0,
+     "incident_start": 0.0,
+     "response": 75.0,
+     "alert": 85.0,
+     "autonomous": 75.0,
+     "human_gate": null
+    },
+    "35": {
+     "alarm": 43.0,
+     "incident_start": 0.0,
+     "response": 54.0,
+     "alert": 203.0,
+     "autonomous": 54.0,
+     "human_gate": null
+    },
+    "36": {
+     "alarm": 71.0,
+     "incident_start": 0.0,
+     "response": 71.0,
+     "alert": 91.0,
+     "autonomous": 75.0,
+     "human_gate": 71.0
+    },
+    "37": {
+     "alarm": 49.0,
+     "incident_start": 0.0,
+     "response": 49.0,
+     "alert": 64.0,
+     "autonomous": 49.0,
+     "human_gate": null
+    },
+    "38": {
+     "alarm": 0.0,
+     "incident_start": -54.0,
+     "response": -54.0,
+     "alert": -9.0,
+     "autonomous": -54.0,
+     "human_gate": null
+    },
+    "39": {
+     "alarm": 42.0,
+     "incident_start": 0.0,
+     "response": 42.0,
+     "alert": 162.0,
+     "autonomous": 42.0,
+     "human_gate": null
+    },
+    "40": {
+     "alarm": 43.0,
+     "incident_start": 0.0,
+     "response": 125.0,
+     "alert": 233.0,
+     "autonomous": 125.0,
+     "human_gate": null
+    },
+    "41": {
+     "alarm": 68.0,
+     "incident_start": 0.0,
+     "response": 68.0,
+     "alert": 78.0,
+     "autonomous": 68.0,
+     "human_gate": null
+    }
+   }
+  },
+  "43": {
+   "run": "chain_M_seed43_m2.45",
+   "summary": {
+    "incident_start": {
+     "n": 30,
+     "median_s": -2.0
+    },
+    "alarm": {
+     "n": 30,
+     "median_s": 2.5
+    },
+    "alert": {
+     "n": 30,
+     "median_s": 42.5
+    },
+    "response": {
+     "n": 30,
+     "median_s": 5.0
+    },
+    "autonomous": {
+     "n": 30,
+     "median_s": 5.0
+    },
+    "human_gate": {
+     "n": 3,
+     "median_s": 1155.0
+    },
+    "incident_to_response": {
+     "n": 30,
+     "median_s": 9.5
+    }
+   },
+   "processing_ms": {
+    "p50": 15.37,
+    "p99": 69.91030000000028
+   },
+   "per_attack": {
+    "1": {
+     "alarm": 0.0,
+     "incident_start": -4.0,
+     "response": 1.0,
+     "alert": 90.0,
+     "autonomous": 1.0,
+     "human_gate": null
+    },
+    "3": {
+     "alarm": 17.0,
+     "incident_start": 0.0,
+     "response": 99.0,
+     "alert": 192.0,
+     "autonomous": 99.0,
+     "human_gate": null
+    },
+    "6": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": 13.0,
+     "autonomous": -17.0,
+     "human_gate": null
+    },
+    "7": {
+     "alarm": 0.0,
+     "incident_start": -11.0,
+     "response": -11.0,
+     "alert": 202.0,
+     "autonomous": -11.0,
+     "human_gate": null
+    },
+    "8": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": -2.0,
+     "autonomous": -17.0,
+     "human_gate": null
+    },
+    "10": {
+     "alarm": 0.0,
+     "incident_start": -14.0,
+     "response": -14.0,
+     "alert": 1.0,
+     "autonomous": -14.0,
+     "human_gate": null
+    },
+    "11": {
+     "alarm": 0.0,
+     "incident_start": -174.0,
+     "response": -174.0,
+     "alert": -159.0,
+     "autonomous": -174.0,
+     "human_gate": null
+    },
+    "16": {
+     "alarm": 7.0,
+     "incident_start": 0.0,
+     "response": 7.0,
+     "alert": 22.0,
+     "autonomous": 7.0,
+     "human_gate": null
+    },
+    "17": {
+     "alarm": 273.0,
+     "incident_start": 0.0,
+     "response": 288.0,
+     "alert": 298.0,
+     "autonomous": 288.0,
+     "human_gate": null
+    },
+    "19": {
+     "alarm": 119.0,
+     "incident_start": 0.0,
+     "response": 119.0,
+     "alert": 448.0,
+     "autonomous": 119.0,
+     "human_gate": null
+    },
+    "20": {
+     "alarm": 0.0,
+     "incident_start": -42.0,
+     "response": -9.0,
+     "alert": 148.0,
+     "autonomous": -9.0,
+     "human_gate": null
+    },
+    "21": {
+     "alarm": 7.0,
+     "incident_start": 0.0,
+     "response": 12.0,
+     "alert": 22.0,
+     "autonomous": 12.0,
+     "human_gate": null
+    },
+    "22": {
+     "alarm": 0.0,
+     "incident_start": -14.0,
+     "response": -14.0,
+     "alert": 6.0,
+     "autonomous": -14.0,
+     "human_gate": null
+    },
+    "23": {
+     "alarm": 0.0,
+     "incident_start": -19.0,
+     "response": -19.0,
+     "alert": -4.0,
+     "autonomous": -19.0,
+     "human_gate": null
+    },
+    "24": {
+     "alarm": 12.0,
+     "incident_start": 0.0,
+     "response": 12.0,
+     "alert": 22.0,
+     "autonomous": 12.0,
+     "human_gate": null
+    },
+    "25": {
+     "alarm": 0.0,
+     "incident_start": -13.0,
+     "response": -13.0,
+     "alert": 2.0,
+     "autonomous": -13.0,
+     "human_gate": null
+    },
+    "26": {
+     "alarm": 1025.0,
+     "incident_start": 0.0,
+     "response": 1025.0,
+     "alert": 1040.0,
+     "autonomous": 1025.0,
+     "human_gate": null
+    },
+    "27": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "28": {
+     "alarm": 0.0,
+     "incident_start": -159.0,
+     "response": -159.0,
+     "alert": -119.0,
+     "autonomous": -129.0,
+     "human_gate": 1959.0
+    },
+    "30": {
+     "alarm": 0.0,
+     "incident_start": -28.0,
+     "response": -28.0,
+     "alert": -3.0,
+     "autonomous": -28.0,
+     "human_gate": 1155.0
+    },
+    "31": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "32": {
+     "alarm": 48.0,
+     "incident_start": 0.0,
+     "response": 48.0,
+     "alert": 63.0,
+     "autonomous": 48.0,
+     "human_gate": null
+    },
+    "33": {
+     "alarm": 58.0,
+     "incident_start": 0.0,
+     "response": 58.0,
+     "alert": 73.0,
+     "autonomous": 58.0,
+     "human_gate": null
+    },
+    "35": {
+     "alarm": 53.0,
+     "incident_start": 0.0,
+     "response": 58.0,
+     "alert": 68.0,
+     "autonomous": 58.0,
+     "human_gate": null
+    },
+    "36": {
+     "alarm": 0.0,
+     "incident_start": -99.0,
+     "response": -79.0,
+     "alert": -69.0,
+     "autonomous": -79.0,
+     "human_gate": 66.0
+    },
+    "37": {
+     "alarm": 0.0,
+     "incident_start": -22.0,
+     "response": 44.0,
+     "alert": 128.0,
+     "autonomous": 44.0,
+     "human_gate": null
+    },
+    "38": {
+     "alarm": 0.0,
+     "incident_start": -50.0,
+     "response": -50.0,
+     "alert": 135.0,
+     "autonomous": -50.0,
+     "human_gate": null
+    },
+    "39": {
+     "alarm": 42.0,
+     "incident_start": 0.0,
+     "response": 42.0,
+     "alert": 212.0,
+     "autonomous": 42.0,
+     "human_gate": null
+    },
+    "40": {
+     "alarm": 43.0,
+     "incident_start": 0.0,
+     "response": 45.0,
+     "alert": 228.0,
+     "autonomous": 45.0,
+     "human_gate": null
+    },
+    "41": {
+     "alarm": 68.0,
+     "incident_start": 0.0,
+     "response": 68.0,
+     "alert": 78.0,
+     "autonomous": 68.0,
+     "human_gate": null
+    }
+   }
+  },
+  "44": {
+   "run": "chain_M_seed44_m1.75",
+   "summary": {
+    "incident_start": {
+     "n": 32,
+     "median_s": 0.0
+    },
+    "alarm": {
+     "n": 32,
+     "median_s": 6.0
+    },
+    "alert": {
+     "n": 31,
+     "median_s": 63.0
+    },
+    "response": {
+     "n": 31,
+     "median_s": 6.0
+    },
+    "autonomous": {
+     "n": 31,
+     "median_s": 6.0
+    },
+    "human_gate": {
+     "n": 4,
+     "median_s": 613.0
+    },
+    "incident_to_response": {
+     "n": 31,
+     "median_s": 42.0
+    }
+   },
+   "processing_ms": {
+    "p50": 15.57,
+    "p99": 73.48030000000028
+   },
+   "per_attack": {
+    "1": {
+     "alarm": 0.0,
+     "incident_start": -5.0,
+     "response": 0.0,
+     "alert": 5.0,
+     "autonomous": 0.0,
+     "human_gate": null
+    },
+    "2": {
+     "alarm": 99.0,
+     "incident_start": 0.0,
+     "response": null,
+     "alert": null,
+     "autonomous": null,
+     "human_gate": null
+    },
+    "3": {
+     "alarm": 17.0,
+     "incident_start": 0.0,
+     "response": 89.0,
+     "alert": 182.0,
+     "autonomous": 89.0,
+     "human_gate": null
+    },
+    "6": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": 13.0,
+     "autonomous": -17.0,
+     "human_gate": null
+    },
+    "7": {
+     "alarm": 0.0,
+     "incident_start": -11.0,
+     "response": -11.0,
+     "alert": 202.0,
+     "autonomous": -11.0,
+     "human_gate": null
+    },
+    "8": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 0.0,
+     "autonomous": -15.0,
+     "human_gate": null
+    },
+    "10": {
+     "alarm": 0.0,
+     "incident_start": -300.0,
+     "response": -19.0,
+     "alert": -9.0,
+     "autonomous": -19.0,
+     "human_gate": null
+    },
+    "11": {
+     "alarm": 0.0,
+     "incident_start": -300.0,
+     "response": -179.0,
+     "alert": -169.0,
+     "autonomous": -179.0,
+     "human_gate": null
+    },
+    "16": {
+     "alarm": 7.0,
+     "incident_start": 0.0,
+     "response": 7.0,
+     "alert": 22.0,
+     "autonomous": 7.0,
+     "human_gate": null
+    },
+    "17": {
+     "alarm": 279.0,
+     "incident_start": 0.0,
+     "response": 284.0,
+     "alert": 294.0,
+     "autonomous": 284.0,
+     "human_gate": null
+    },
+    "19": {
+     "alarm": 106.0,
+     "incident_start": 0.0,
+     "response": 116.0,
+     "alert": 305.0,
+     "autonomous": 285.0,
+     "human_gate": null
+    },
+    "20": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 5.0,
+     "autonomous": -15.0,
+     "human_gate": null
+    },
+    "21": {
+     "alarm": 6.0,
+     "incident_start": 0.0,
+     "response": 6.0,
+     "alert": 21.0,
+     "autonomous": 6.0,
+     "human_gate": null
+    },
+    "22": {
+     "alarm": 0.0,
+     "incident_start": -14.0,
+     "response": -14.0,
+     "alert": 1.0,
+     "autonomous": -14.0,
+     "human_gate": null
+    },
+    "23": {
+     "alarm": 0.0,
+     "incident_start": -16.0,
+     "response": -11.0,
+     "alert": 4.0,
+     "autonomous": -11.0,
+     "human_gate": null
+    },
+    "24": {
+     "alarm": 6.0,
+     "incident_start": 0.0,
+     "response": 6.0,
+     "alert": 16.0,
+     "autonomous": 6.0,
+     "human_gate": null
+    },
+    "25": {
+     "alarm": 0.0,
+     "incident_start": -13.0,
+     "response": -13.0,
+     "alert": 7.0,
+     "autonomous": -13.0,
+     "human_gate": null
+    },
+    "26": {
+     "alarm": 1025.0,
+     "incident_start": 0.0,
+     "response": 1025.0,
+     "alert": 1040.0,
+     "autonomous": 1025.0,
+     "human_gate": null
+    },
+    "27": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "28": {
+     "alarm": 0.0,
+     "incident_start": -277.0,
+     "response": 203.0,
+     "alert": 690.0,
+     "autonomous": 203.0,
+     "human_gate": 1959.0
+    },
+    "30": {
+     "alarm": 0.0,
+     "incident_start": -28.0,
+     "response": -28.0,
+     "alert": -4.0,
+     "autonomous": -28.0,
+     "human_gate": 1155.0
+    },
+    "31": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 180.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "32": {
+     "alarm": 46.0,
+     "incident_start": 0.0,
+     "response": 46.0,
+     "alert": 61.0,
+     "autonomous": 48.0,
+     "human_gate": 46.0
+    },
+    "33": {
+     "alarm": 57.0,
+     "incident_start": 0.0,
+     "response": 57.0,
+     "alert": 72.0,
+     "autonomous": 57.0,
+     "human_gate": null
+    },
+    "34": {
+     "alarm": 50.0,
+     "incident_start": 0.0,
+     "response": 80.0,
+     "alert": 90.0,
+     "autonomous": 80.0,
+     "human_gate": null
+    },
+    "35": {
+     "alarm": 49.0,
+     "incident_start": 0.0,
+     "response": 49.0,
+     "alert": 209.0,
+     "autonomous": 49.0,
+     "human_gate": null
+    },
+    "36": {
+     "alarm": 71.0,
+     "incident_start": 0.0,
+     "response": 71.0,
+     "alert": 231.0,
+     "autonomous": 75.0,
+     "human_gate": 71.0
+    },
+    "37": {
+     "alarm": 48.0,
+     "incident_start": 0.0,
+     "response": 48.0,
+     "alert": 63.0,
+     "autonomous": 48.0,
+     "human_gate": null
+    },
+    "38": {
+     "alarm": 0.0,
+     "incident_start": -53.0,
+     "response": -53.0,
+     "alert": 127.0,
+     "autonomous": -53.0,
+     "human_gate": null
+    },
+    "39": {
+     "alarm": 42.0,
+     "incident_start": 0.0,
+     "response": 42.0,
+     "alert": 177.0,
+     "autonomous": 42.0,
+     "human_gate": null
+    },
+    "40": {
+     "alarm": 43.0,
+     "incident_start": 0.0,
+     "response": 140.0,
+     "alert": 233.0,
+     "autonomous": 140.0,
+     "human_gate": null
+    },
+    "41": {
+     "alarm": 68.0,
+     "incident_start": 0.0,
+     "response": 68.0,
+     "alert": 83.0,
+     "autonomous": 68.0,
+     "human_gate": null
+    }
+   }
+  },
+  "45": {
+   "run": "chain_M_seed45_m2.25",
+   "summary": {
+    "incident_start": {
+     "n": 31,
+     "median_s": 0.0
+    },
+    "alarm": {
+     "n": 31,
+     "median_s": 7.0
+    },
+    "alert": {
+     "n": 31,
+     "median_s": 62.0
+    },
+    "response": {
+     "n": 31,
+     "median_s": 11.0
+    },
+    "autonomous": {
+     "n": 31,
+     "median_s": 11.0
+    },
+    "human_gate": {
+     "n": 4,
+     "median_s": 613.0
+    },
+    "incident_to_response": {
+     "n": 31,
+     "median_s": 42.0
+    }
+   },
+   "processing_ms": {
+    "p50": 7.96,
+    "p99": 18.56
+   },
+   "per_attack": {
+    "1": {
+     "alarm": 0.0,
+     "incident_start": -7.0,
+     "response": -2.0,
+     "alert": 3.0,
+     "autonomous": -2.0,
+     "human_gate": null
+    },
+    "2": {
+     "alarm": 87.0,
+     "incident_start": 0.0,
+     "response": 87.0,
+     "alert": 92.0,
+     "autonomous": 87.0,
+     "human_gate": null
+    },
+    "3": {
+     "alarm": 17.0,
+     "incident_start": 0.0,
+     "response": 89.0,
+     "alert": 187.0,
+     "autonomous": 89.0,
+     "human_gate": null
+    },
+    "6": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": 13.0,
+     "autonomous": -17.0,
+     "human_gate": null
+    },
+    "7": {
+     "alarm": 0.0,
+     "incident_start": -11.0,
+     "response": -11.0,
+     "alert": 202.0,
+     "autonomous": -11.0,
+     "human_gate": null
+    },
+    "8": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 0.0,
+     "autonomous": -15.0,
+     "human_gate": null
+    },
+    "10": {
+     "alarm": 0.0,
+     "incident_start": -300.0,
+     "response": -172.0,
+     "alert": -300.0,
+     "autonomous": -172.0,
+     "human_gate": null
+    },
+    "11": {
+     "alarm": 0.0,
+     "incident_start": -300.0,
+     "response": -179.0,
+     "alert": -170.0,
+     "autonomous": -179.0,
+     "human_gate": null
+    },
+    "16": {
+     "alarm": 7.0,
+     "incident_start": 0.0,
+     "response": 7.0,
+     "alert": 22.0,
+     "autonomous": 7.0,
+     "human_gate": null
+    },
+    "17": {
+     "alarm": 274.0,
+     "incident_start": 0.0,
+     "response": 279.0,
+     "alert": 289.0,
+     "autonomous": 279.0,
+     "human_gate": null
+    },
+    "20": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 5.0,
+     "autonomous": -15.0,
+     "human_gate": null
+    },
+    "21": {
+     "alarm": 6.0,
+     "incident_start": 0.0,
+     "response": 11.0,
+     "alert": 29.0,
+     "autonomous": 11.0,
+     "human_gate": null
+    },
+    "22": {
+     "alarm": 0.0,
+     "incident_start": -13.0,
+     "response": -13.0,
+     "alert": 2.0,
+     "autonomous": -13.0,
+     "human_gate": null
+    },
+    "23": {
+     "alarm": 0.0,
+     "incident_start": -16.0,
+     "response": -16.0,
+     "alert": -1.0,
+     "autonomous": -16.0,
+     "human_gate": null
+    },
+    "24": {
+     "alarm": 11.0,
+     "incident_start": 0.0,
+     "response": 11.0,
+     "alert": 21.0,
+     "autonomous": 11.0,
+     "human_gate": null
+    },
+    "25": {
+     "alarm": 0.0,
+     "incident_start": -11.0,
+     "response": -11.0,
+     "alert": -1.0,
+     "autonomous": -9.0,
+     "human_gate": null
+    },
+    "26": {
+     "alarm": 1018.0,
+     "incident_start": 0.0,
+     "response": 1028.0,
+     "alert": 1043.0,
+     "autonomous": 1028.0,
+     "human_gate": null
+    },
+    "27": {
+     "alarm": 6.0,
+     "incident_start": 0.0,
+     "response": 6.0,
+     "alert": 21.0,
+     "autonomous": 6.0,
+     "human_gate": null
+    },
+    "28": {
+     "alarm": 1049.0,
+     "incident_start": 0.0,
+     "response": 1079.0,
+     "alert": 1089.0,
+     "autonomous": 1079.0,
+     "human_gate": 1959.0
+    },
+    "30": {
+     "alarm": 0.0,
+     "incident_start": -28.0,
+     "response": -28.0,
+     "alert": -3.0,
+     "autonomous": -28.0,
+     "human_gate": 1155.0
+    },
+    "31": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "32": {
+     "alarm": 47.0,
+     "incident_start": 0.0,
+     "response": 47.0,
+     "alert": 62.0,
+     "autonomous": 48.0,
+     "human_gate": 47.0
+    },
+    "33": {
+     "alarm": 58.0,
+     "incident_start": 0.0,
+     "response": 58.0,
+     "alert": 73.0,
+     "autonomous": 58.0,
+     "human_gate": null
+    },
+    "34": {
+     "alarm": 46.0,
+     "incident_start": 0.0,
+     "response": 76.0,
+     "alert": 86.0,
+     "autonomous": 76.0,
+     "human_gate": null
+    },
+    "35": {
+     "alarm": 51.0,
+     "incident_start": 0.0,
+     "response": 54.0,
+     "alert": 211.0,
+     "autonomous": 54.0,
+     "human_gate": null
+    },
+    "36": {
+     "alarm": 71.0,
+     "incident_start": 0.0,
+     "response": 71.0,
+     "alert": 86.0,
+     "autonomous": 75.0,
+     "human_gate": 71.0
+    },
+    "37": {
+     "alarm": 49.0,
+     "incident_start": 0.0,
+     "response": 49.0,
+     "alert": 64.0,
+     "autonomous": 49.0,
+     "human_gate": null
+    },
+    "38": {
+     "alarm": 0.0,
+     "incident_start": -53.0,
+     "response": -53.0,
+     "alert": 127.0,
+     "autonomous": -53.0,
+     "human_gate": null
+    },
+    "39": {
+     "alarm": 42.0,
+     "incident_start": 0.0,
+     "response": 42.0,
+     "alert": 177.0,
+     "autonomous": 42.0,
+     "human_gate": null
+    },
+    "40": {
+     "alarm": 43.0,
+     "incident_start": 0.0,
+     "response": 140.0,
+     "alert": 233.0,
+     "autonomous": 140.0,
+     "human_gate": null
+    },
+    "41": {
+     "alarm": 68.0,
+     "incident_start": 0.0,
+     "response": 68.0,
+     "alert": 83.0,
+     "autonomous": 68.0,
+     "human_gate": null
+    }
+   }
+  },
+  "46": {
+   "run": "chain_M_seed46_m2.25",
+   "summary": {
+    "incident_start": {
+     "n": 29,
+     "median_s": 0.0
+    },
+    "alarm": {
+     "n": 29,
+     "median_s": 5.0
+    },
+    "alert": {
+     "n": 29,
+     "median_s": 21.0
+    },
+    "response": {
+     "n": 29,
+     "median_s": 5.0
+    },
+    "autonomous": {
+     "n": 29,
+     "median_s": 5.0
+    },
+    "human_gate": {
+     "n": 6,
+     "median_s": 255.0
+    },
+    "incident_to_response": {
+     "n": 29,
+     "median_s": 6.0
+    }
+   },
+   "processing_ms": {
+    "p50": 12.56,
+    "p99": 65.6201000000001
+   },
+   "per_attack": {
+    "1": {
+     "alarm": 0.0,
+     "incident_start": -5.0,
+     "response": 0.0,
+     "alert": 5.0,
+     "autonomous": 0.0,
+     "human_gate": null
+    },
+    "3": {
+     "alarm": 17.0,
+     "incident_start": 0.0,
+     "response": 99.0,
+     "alert": 187.0,
+     "autonomous": 99.0,
+     "human_gate": null
+    },
+    "6": {
+     "alarm": 0.0,
+     "incident_start": -17.0,
+     "response": -17.0,
+     "alert": 13.0,
+     "autonomous": -17.0,
+     "human_gate": 438.0
+    },
+    "7": {
+     "alarm": 0.0,
+     "incident_start": -12.0,
+     "response": -12.0,
+     "alert": 153.0,
+     "autonomous": -11.0,
+     "human_gate": -12.0
+    },
+    "8": {
+     "alarm": 0.0,
+     "incident_start": -14.0,
+     "response": -14.0,
+     "alert": 1.0,
+     "autonomous": -14.0,
+     "human_gate": null
+    },
+    "10": {
+     "alarm": 0.0,
+     "incident_start": -14.0,
+     "response": -14.0,
+     "alert": 6.0,
+     "autonomous": -14.0,
+     "human_gate": null
+    },
+    "11": {
+     "alarm": 0.0,
+     "incident_start": -174.0,
+     "response": -174.0,
+     "alert": -154.0,
+     "autonomous": -174.0,
+     "human_gate": null
+    },
+    "16": {
+     "alarm": 7.0,
+     "incident_start": 0.0,
+     "response": 7.0,
+     "alert": 22.0,
+     "autonomous": 7.0,
+     "human_gate": null
+    },
+    "19": {
+     "alarm": 63.0,
+     "incident_start": 0.0,
+     "response": 285.0,
+     "alert": 305.0,
+     "autonomous": 285.0,
+     "human_gate": null
+    },
+    "20": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 5.0,
+     "autonomous": -15.0,
+     "human_gate": null
+    },
+    "21": {
+     "alarm": 6.0,
+     "incident_start": 0.0,
+     "response": 6.0,
+     "alert": 21.0,
+     "autonomous": 6.0,
+     "human_gate": null
+    },
+    "22": {
+     "alarm": 0.0,
+     "incident_start": -13.0,
+     "response": -13.0,
+     "alert": 7.0,
+     "autonomous": -13.0,
+     "human_gate": null
+    },
+    "23": {
+     "alarm": 0.0,
+     "incident_start": -15.0,
+     "response": -15.0,
+     "alert": 0.0,
+     "autonomous": -10.0,
+     "human_gate": null
+    },
+    "24": {
+     "alarm": 11.0,
+     "incident_start": 0.0,
+     "response": 41.0,
+     "alert": 51.0,
+     "autonomous": 41.0,
+     "human_gate": null
+    },
+    "25": {
+     "alarm": 0.0,
+     "incident_start": -12.0,
+     "response": -12.0,
+     "alert": 8.0,
+     "autonomous": -12.0,
+     "human_gate": null
+    },
+    "26": {
+     "alarm": 1025.0,
+     "incident_start": 0.0,
+     "response": 1025.0,
+     "alert": 1045.0,
+     "autonomous": 1025.0,
+     "human_gate": null
+    },
+    "27": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "28": {
+     "alarm": 979.0,
+     "incident_start": 0.0,
+     "response": 1009.0,
+     "alert": 1019.0,
+     "autonomous": 1009.0,
+     "human_gate": 1959.0
+    },
+    "30": {
+     "alarm": 0.0,
+     "incident_start": -28.0,
+     "response": -28.0,
+     "alert": -4.0,
+     "autonomous": -28.0,
+     "human_gate": 1155.0
+    },
+    "31": {
+     "alarm": 5.0,
+     "incident_start": 0.0,
+     "response": 5.0,
+     "alert": 20.0,
+     "autonomous": 5.0,
+     "human_gate": null
+    },
+    "32": {
+     "alarm": 48.0,
+     "incident_start": 0.0,
+     "response": 48.0,
+     "alert": 63.0,
+     "autonomous": 48.0,
+     "human_gate": 69.0
+    },
+    "33": {
+     "alarm": 58.0,
+     "incident_start": 0.0,
+     "response": 58.0,
+     "alert": 73.0,
+     "autonomous": 58.0,
+     "human_gate": null
+    },
+    "35": {
+     "alarm": 54.0,
+     "incident_start": 0.0,
+     "response": 54.0,
+     "alert": 64.0,
+     "autonomous": 54.0,
+     "human_gate": null
+    },
+    "36": {
+     "alarm": 72.0,
+     "incident_start": 0.0,
+     "response": 72.0,
+     "alert": 247.0,
+     "autonomous": 75.0,
+     "human_gate": 72.0
+    },
+    "37": {
+     "alarm": 49.0,
+     "incident_start": 0.0,
+     "response": 49.0,
+     "alert": 69.0,
+     "autonomous": 49.0,
+     "human_gate": null
+    },
+    "38": {
+     "alarm": 0.0,
+     "incident_start": -53.0,
+     "response": -53.0,
+     "alert": 127.0,
+     "autonomous": -53.0,
+     "human_gate": null
+    },
+    "39": {
+     "alarm": 0.0,
+     "incident_start": -300.0,
+     "response": -223.0,
+     "alert": -213.0,
+     "autonomous": -223.0,
+     "human_gate": null
+    },
+    "40": {
+     "alarm": 0.0,
+     "incident_start": -300.0,
+     "response": -177.0,
+     "alert": -297.0,
+     "autonomous": -177.0,
+     "human_gate": null
+    },
+    "41": {
+     "alarm": 68.0,
+     "incident_start": 0.0,
+     "response": 68.0,
+     "alert": 83.0,
+     "autonomous": 68.0,
+     "human_gate": null
+    }
+   }
+  }
+ }
+}
