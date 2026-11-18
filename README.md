@@ -443,7 +443,7 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 - Random partitions removed the fusion gain, but other physically meaningful partitions (for example from an IEC 62443-3-2 risk assessment) were not tested.
 - FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming. For this reason `on_share` is reported next to it.
 - The main results use LSTM autoencoders. A Transformer autoencoder reproduced the fusion gain but not the parity with Central; convolutional and graph-based detectors were not tested.
-- No adaptive attacker was tested. The inversion attack uses one MLP size.
+- No adaptive attacker was tested. The inversion attackers are an MLP of one size, gradient boosting and an MLP over five consecutive embeddings; larger sequence models were not tried.
 - The K4 response environment is replay-calibrated: the recorded data cannot react to actions.
 - Cross-campaign FL was tested only between campaigns of one testbed with the same zone structure; federation across independent plants is untested.
 
