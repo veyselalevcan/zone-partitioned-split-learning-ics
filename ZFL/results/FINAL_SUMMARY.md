@@ -120,8 +120,18 @@ Same partitioning, fusion objective, thresholds and evaluation; the LSTM-AE of e
 - Communication: operation unchanged; split-learning training 1150 MB per run (LSTM 1267 MB).
 - Reading for the paper: the fusion gain is not specific to the LSTM-AE; parity with the central detector is shown for the LSTM-AE only.
 
+## Partition ablation and second plant HAI 20.07 (DESIGN §15, run 2026-11-17/18, post-hoc, secondary)
+Scripts `30_hai.py`, `31_partition.py`, `32_hai_partition_stats.py`, `33_hai_extra.py`; tables in `partition_summary.md`, `hai_summary.md`, `hai_extra_summary.md`. Seeds 42–46, local CPU, learned scores only (no invariants).
+- **Partition (SWaT, §15.B3 rule): the zone partition matters.** Fusion gain at 1 FA/h: stage zones +5.0 (p = 0.0005), random groups of the same sizes +0.5 on average (p = 0.63; per partition −2.2 to +2.2). Contrast +4.48 [+1.84, +7.36], p = 0.0026. Zone-Local alone is not hurt by random groups at 1 FA/h (−0.16). At 2 FA/h the contrast vanishes (+0.6, p = 0.53). The monotone rule changes 2 of 180 points.
+- **HAI, pre-registered rule (§15.A7): fusion gain does not replicate** (H-M − H-B1 +2.0, p = 0.25); gradients not shown (H-M − H-Mfrozen +1.4, p = 0.50). The H-M point is degenerate: m = 0.5 and on_share 1.000 in all seeds (alarm merging, eTaF1 0).
+- **HAI, monotone rule (§15.D addendum, secondary):** detected at 1 FA/h Central 29.2, Zone-Local 35.8, Split-Fusion 35.4, Frozen-Fusion 36.6; on_share 0.08 / 0.29 / 0.08 / 0.33. H-M − H-B1 −0.4 (p = 0.63); H-M − H-B0 +6.2 [+2.2, +10.8] (p = 0.009). eTaF1 at 1 FA/h 0.577 / 0.470 / **0.628** / 0.403 (H-M > H-B1 in 4/5 seeds, > H-Mfrozen in 5/5); at 2 FA/h Central is highest (0.507 vs 0.459).
+- Localisation against the target processes (default threshold): Zone-Local 1.00, Frozen-Fusion 0.97, Central 0.89, Split-Fusion 0.83.
+- Zone outage (H-M, monotone, 1 FA/h): lost 3.0 boiler, 6.2 turbine, 3.8 water treatment, 0 simulator; 16 of 21 zone–attack pairs lost target the offline process; loss exceeds the evidence-only-in-zone count for boiler and water treatment.
+- Inversion R² (clipped at 0, k = 0): boiler 0.51, turbine 0.24, water treatment 1.00, simulator 0.79; with 10 % of the attacker data almost unchanged.
+- Reading for the paper: on HAI zone-local models do not lose against Central, so there is no gap to close; the fusion matches them with less alarm time. The SWaT fusion gain needs the stage partition.
+
 ## Common limits
-1. There is one main dataset (SWaT 2015, 36 attacks). WADI has 14 attacks with no invariants and no target list.
+1. There is one main dataset (SWaT 2015, 36 attacks). WADI has 14 attacks with no invariants and no target list. HAI 20.07 (38 attacks) is a secondary check without invariants.
 2. FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming (Phase 6b, WADI). The alarm-on share was added after the results.
 3. No adaptive attacker was tested (D9). The inversion attack uses one MLP size (D10).
 4. Everything ran on CPU on one 8 GB machine, with a training stride of 5 on SWaT and 10 on WADI.

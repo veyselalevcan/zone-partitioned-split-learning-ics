@@ -1,0 +1,625 @@
+{
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "partitions": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "n_attacks": 36,
+ "detection": {
+  "stage": {
+   "B1": [
+    16.4,
+    19.6,
+    29.0
+   ],
+   "M": [
+    21.8,
+    24.6,
+    28.6
+   ]
+  },
+  "R1": {
+   "B1": [
+    19.6,
+    20.2,
+    27.8
+   ],
+   "M": [
+    21.0,
+    21.8,
+    24.6
+   ]
+  },
+  "R2": {
+   "B1": [
+    14.8,
+    18.2,
+    22.0
+   ],
+   "M": [
+    18.0,
+    20.4,
+    24.0
+   ]
+  },
+  "R3": {
+   "B1": [
+    16.2,
+    21.8,
+    29.2
+   ],
+   "M": [
+    15.2,
+    19.6,
+    27.4
+   ]
+  },
+  "R4": {
+   "B1": [
+    15.4,
+    18.2,
+    27.0
+   ],
+   "M": [
+    13.2,
+    19.0,
+    25.0
+   ]
+  },
+  "R5": {
+   "B1": [
+    18.2,
+    18.8,
+    22.6
+   ],
+   "M": [
+    15.8,
+    19.0,
+    22.6
+   ]
+  }
+ },
+ "gain": [
+  {
+   "point": "at_0.5",
+   "partition": "stage",
+   "diff": 5.3999999999999995,
+   "ci95": [
+    2.8,
+    8.6
+   ],
+   "n_nonzero": 13,
+   "perm_p": 0.000244140625,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 0,
+    "new_only": 4,
+    "p": 0.125
+   },
+   "pooled": {
+    "ref_only": 0,
+    "new_only": 27,
+    "p": 1.4901161193847656e-08
+   }
+  },
+  {
+   "point": "at_0.5",
+   "partition": "R1",
+   "diff": 1.4000000000000001,
+   "ci95": [
+    -0.8,
+    3.8000000000000007
+   ],
+   "n_nonzero": 11,
+   "perm_p": 0.3505859375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 0,
+    "new_only": 3,
+    "p": 0.25
+   },
+   "pooled": {
+    "ref_only": 9,
+    "new_only": 16,
+    "p": 0.2295229434967041
+   }
+  },
+  {
+   "point": "at_0.5",
+   "partition": "R2",
+   "diff": 3.2,
+   "ci95": [
+    0.6000000000000001,
+    6.2
+   ],
+   "n_nonzero": 11,
+   "perm_p": 0.0498046875,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 1,
+    "new_only": 5,
+    "p": 0.21875
+   },
+   "pooled": {
+    "ref_only": 4,
+    "new_only": 20,
+    "p": 0.001543879508972168
+   }
+  },
+  {
+   "point": "at_0.5",
+   "partition": "R3",
+   "diff": -0.9999999999999999,
+   "ci95": [
+    -3.6000000000000005,
+    2.0
+   ],
+   "n_nonzero": 10,
+   "perm_p": 0.615234375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 3,
+    "new_only": 1,
+    "p": 0.625
+   },
+   "pooled": {
+    "ref_only": 13,
+    "new_only": 8,
+    "p": 0.38331031799316406
+   }
+  },
+  {
+   "point": "at_0.5",
+   "partition": "R4",
+   "diff": -2.2,
+   "ci95": [
+    -5.8,
+    1.0
+   ],
+   "n_nonzero": 11,
+   "perm_p": 0.279296875,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 2,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 19,
+    "new_only": 8,
+    "p": 0.052238985896110535
+   }
+  },
+  {
+   "point": "at_0.5",
+   "partition": "R5",
+   "diff": -2.4000000000000004,
+   "ci95": [
+    -4.6,
+    -0.4000000000000001
+   ],
+   "n_nonzero": 13,
+   "perm_p": 0.046142578125,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 1,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 18,
+    "new_only": 6,
+    "p": 0.022655844688415527
+   }
+  },
+  {
+   "point": "at_1.0",
+   "partition": "stage",
+   "diff": 5.0,
+   "ci95": [
+    2.4,
+    8.0
+   ],
+   "n_nonzero": 12,
+   "perm_p": 0.00048828125,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 0,
+    "new_only": 5,
+    "p": 0.0625
+   },
+   "pooled": {
+    "ref_only": 2,
+    "new_only": 27,
+    "p": 1.6242265701293945e-06
+   }
+  },
+  {
+   "point": "at_1.0",
+   "partition": "R1",
+   "diff": 1.6,
+   "ci95": [
+    -0.6,
+    4.000000000000001
+   ],
+   "n_nonzero": 11,
+   "perm_p": 0.2734375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 0,
+    "new_only": 3,
+    "p": 0.25
+   },
+   "pooled": {
+    "ref_only": 11,
+    "new_only": 19,
+    "p": 0.20048842206597334
+   }
+  },
+  {
+   "point": "at_1.0",
+   "partition": "R2",
+   "diff": 2.2,
+   "ci95": [
+    1.6653345369377348e-16,
+    4.6
+   ],
+   "n_nonzero": 9,
+   "perm_p": 0.1015625,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 3,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 6,
+    "new_only": 17,
+    "p": 0.03468966484069824
+   }
+  },
+  {
+   "point": "at_1.0",
+   "partition": "R3",
+   "diff": -2.2,
+   "ci95": [
+    -5.3999999999999995,
+    0.7999999999999996
+   ],
+   "n_nonzero": 17,
+   "perm_p": 0.205169677734375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 7,
+    "new_only": 1,
+    "p": 0.0703125
+   },
+   "pooled": {
+    "ref_only": 22,
+    "new_only": 11,
+    "p": 0.08014331245794892
+   }
+  },
+  {
+   "point": "at_1.0",
+   "partition": "R4",
+   "diff": 0.7999999999999998,
+   "ci95": [
+    -3.2,
+    4.6
+   ],
+   "n_nonzero": 12,
+   "perm_p": 0.7822265625,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 4,
+    "p": 0.6875
+   },
+   "pooled": {
+    "ref_only": 14,
+    "new_only": 18,
+    "p": 0.5966148958541453
+   }
+  },
+  {
+   "point": "at_1.0",
+   "partition": "R5",
+   "diff": 0.20000000000000007,
+   "ci95": [
+    -2.6,
+    2.8000000000000003
+   ],
+   "n_nonzero": 12,
+   "perm_p": 1.0,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 2,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 14,
+    "new_only": 15,
+    "p": 1.0
+   }
+  },
+  {
+   "point": "at_2.0",
+   "partition": "stage",
+   "diff": -0.4000000000000001,
+   "ci95": [
+    -2.4,
+    1.2000000000000002
+   ],
+   "n_nonzero": 8,
+   "perm_p": 0.84375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 1,
+    "new_only": 0,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 12,
+    "new_only": 10,
+    "p": 0.8318119049072266
+   }
+  },
+  {
+   "point": "at_2.0",
+   "partition": "R1",
+   "diff": -3.2,
+   "ci95": [
+    -5.199999999999999,
+    -1.4000000000000001
+   ],
+   "n_nonzero": 19,
+   "perm_p": 0.003253936767578125,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 1,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 26,
+    "new_only": 10,
+    "p": 0.011330984183587134
+   }
+  },
+  {
+   "point": "at_2.0",
+   "partition": "R2",
+   "diff": 2.0,
+   "ci95": [
+    -0.39999999999999986,
+    4.6000000000000005
+   ],
+   "n_nonzero": 12,
+   "perm_p": 0.18359375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 2,
+    "new_only": 5,
+    "p": 0.453125
+   },
+   "pooled": {
+    "ref_only": 9,
+    "new_only": 19,
+    "p": 0.08715855330228806
+   }
+  },
+  {
+   "point": "at_2.0",
+   "partition": "R3",
+   "diff": -1.7999999999999998,
+   "ci95": [
+    -3.8,
+    0.20000000000000018
+   ],
+   "n_nonzero": 12,
+   "perm_p": 0.1396484375,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 0,
+    "new_only": 1,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 14,
+    "new_only": 5,
+    "p": 0.063568115234375
+   }
+  },
+  {
+   "point": "at_2.0",
+   "partition": "R4",
+   "diff": -1.9999999999999998,
+   "ci95": [
+    -4.6,
+    0.40000000000000036
+   ],
+   "n_nonzero": 14,
+   "perm_p": 0.1802978515625,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 3,
+    "new_only": 1,
+    "p": 0.625
+   },
+   "pooled": {
+    "ref_only": 16,
+    "new_only": 6,
+    "p": 0.052478790283203125
+   }
+  },
+  {
+   "point": "at_2.0",
+   "partition": "R5",
+   "diff": 0.0,
+   "ci95": [
+    -3.2,
+    3.2000000000000006
+   ],
+   "n_nonzero": 12,
+   "perm_p": 1.0,
+   "perm_kind": "exact",
+   "majority": {
+    "ref_only": 3,
+    "new_only": 3,
+    "p": 1.0
+   },
+   "pooled": {
+    "ref_only": 16,
+    "new_only": 16,
+    "p": 1.0
+   }
+  }
+ ],
+ "contrast": [
+  {
+   "point": "at_0.5",
+   "quantity": "Delta = gain(stage) - mean gain(random)",
+   "value": 5.6,
+   "ci95": [
+    3.0,
+    8.6
+   ],
+   "n_nonzero": 21,
+   "perm_p": 0.00010499947500262499
+  },
+  {
+   "point": "at_0.5",
+   "quantity": "mean gain over random partitions",
+   "value": -0.20000000000000004,
+   "ci95": [
+    -2.08,
+    1.8
+   ],
+   "n_nonzero": 19,
+   "perm_p": 0.8850860595703125
+  },
+  {
+   "point": "at_1.0",
+   "quantity": "Delta = gain(stage) - mean gain(random)",
+   "value": 4.4799999999999995,
+   "ci95": [
+    1.84,
+    7.359999999999999
+   ],
+   "n_nonzero": 20,
+   "perm_p": 0.0026397705078125
+  },
+  {
+   "point": "at_1.0",
+   "quantity": "mean gain over random partitions",
+   "value": 0.5200000000000002,
+   "ci95": [
+    -1.44,
+    2.3200000000000003
+   ],
+   "n_nonzero": 21,
+   "perm_p": 0.6301818490907546
+  },
+  {
+   "point": "at_2.0",
+   "quantity": "Delta = gain(stage) - mean gain(random)",
+   "value": 0.6,
+   "ci95": [
+    -1.1199999999999999,
+    2.28
+   ],
+   "n_nonzero": 22,
+   "perm_p": 0.5304123479382603
+  },
+  {
+   "point": "at_2.0",
+   "quantity": "mean gain over random partitions",
+   "value": -0.9999999999999999,
+   "ci95": [
+    -2.2,
+    0.08000000000000007
+   ],
+   "n_nonzero": 22,
+   "perm_p": 0.12214438927805361
+  }
+ ],
+ "b1": [
+  {
+   "point": "at_0.5",
+   "value": 0.43999999999999995,
+   "ci95": [
+    -3.04,
+    3.9199999999999995
+   ],
+   "perm_p": 0.8244895935058594
+  },
+  {
+   "point": "at_1.0",
+   "value": -0.15999999999999986,
+   "ci95": [
+    -3.0399999999999996,
+    2.64
+   ],
+   "perm_p": 0.9347248077392578
+  },
+  {
+   "point": "at_2.0",
+   "value": -3.28,
+   "ci95": [
+    -5.92,
+    -0.7200000000000003
+   ],
+   "perm_p": 0.019174904125479373
+  }
+ ],
+ "reading_rule": {
+  "verdict": "the zone partition matters",
+  "delta": {
+   "point": "at_1.0",
+   "quantity": "Delta = gain(stage) - mean gain(random)",
+   "value": 4.4799999999999995,
+   "ci95": [
+    1.84,
+    7.359999999999999
+   ],
+   "n_nonzero": 20,
+   "perm_p": 0.0026397705078125
+  },
+  "mean_random_gain": {
+   "point": "at_1.0",
+   "quantity": "mean gain over random partitions",
+   "value": 0.5200000000000002,
+   "ci95": [
+    -1.44,
+    2.3200000000000003
+   ],
+   "n_nonzero": 21,
+   "perm_p": 0.6301818490907546
+  }
+ },
+ "mono_differs": [
+  [
+   "R1",
+   "B1-R1",
+   45,
+   "2.0"
+  ],
+  [
+   "R1",
+   "B1-R1",
+   46,
+   "2.0"
+  ]
+ ]
+}

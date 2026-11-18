@@ -1,6 +1,6 @@
 # FL-WGAN-GP-GRAD-RLv2: zone-partitioned and cross-campaign federated anomaly detection for industrial control systems
 
-This repository contains the code for a pre-registered evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study. Two federation settings are tested.
+This repository contains the code for a pre-registered evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study and HAI 20.07 as a second-plant check. Two federation settings are tested.
 
 1. **Inside one plant (vertical / split learning).** The plant is cut into IEC 62443 zones. Each zone keeps its own sensors and runs its own detector. Only compact embeddings, scores and a few conduit signals cross the zone boundary.
 2. **Across campaigns (horizontal FL).** Each zone model is federated with the same zone at two later SWaT campaigns, A10 (Dec 2023) and A11 (Feb 2026). They come from the same testbed, so this is a proxy for, not a test of, federation across independent plants.
@@ -226,7 +226,36 @@ Post-hoc, secondary ([`DESIGN.md`](DESIGN.md) §14, model and reading rule fixed
 - **Non-inferiority to Central does not replicate:** Split-Fusion+Inv − Central = −0.6 [−2.8, +1.8]; the lower bound is below the −1 margin. The difference is not significant (p = 0.75), so parity is not shown rather than refuted. The central Transformer is about one attack stronger than the central LSTM.
 - The parity claim of section 1 therefore holds for the LSTM family only.
 
-### 8. WADI case study
+### 8. Zone partition and a second plant (HAI 20.07)
+
+Post-hoc, secondary ([`DESIGN.md`](DESIGN.md) §15, criteria fixed before the code; addendum §15.D; [`ZFL/results/partition_summary.md`](ZFL/results/partition_summary.md), [`ZFL/results/hai_summary.md`](ZFL/results/hai_summary.md), [`ZFL/results/hai_extra_summary.md`](ZFL/results/hai_extra_summary.md); scripts `30_hai.py` to `33_hai_extra.py`).
+
+**Partition ablation (SWaT).** The five stage zones were replaced by five random tag groups of the same sizes (learned scores only, no invariants).
+
+| at 1 FA/h | stage zones | random groups (mean of 5) |
+|---|---|---|
+| Zone-Local | 19.6 | 19.4 |
+| Split-Fusion | 24.6 | 20.0 |
+| fusion gain | +5.0 (p = 0.0005) | +0.5 (p = 0.63) |
+
+- Contrast stage − random = +4.5 [+1.8, +7.4], p = 0.003: **the zone partition matters** (DESIGN 15.B3 reading rule).
+
+**HAI 20.07** (51 tags, 38 attacks, zones = boiler, turbine, water treatment, HIL simulator; no invariants, so no +Inv variants and no response chain).
+
+| at 1 FA/h | Central | Zone-Local | Split-Fusion | Frozen-Fusion |
+|---|---|---|---|---|
+| detected, pre-registered rule (of 38) | 31.8 | 36.0 | 38.0* | 36.6 |
+| detected, monotone-branch rule | 29.2 | 35.8 | 35.4 | 36.6 |
+| share of normal time in alarm (monotone) | 0.08 | 0.29 | 0.08 | 0.33 |
+| eTaF1 (monotone) | 0.577 | 0.470 | **0.628** | 0.403 |
+
+\* In alarm for all test-period normal time in every seed (alarm merging; eTaF1 = 0).
+
+- Under the pre-registered rule the fusion gain **does not replicate** (+2.0, p = 0.25) and the effect of the gradients is not shown (+1.4, p = 0.50). The Split-Fusion point there is degenerate, so the monotone-branch reading was added in a dated entry (§15.D) before further analysis.
+- Monotone rule: Split-Fusion = Zone-Local in attacks (−0.4, p = 0.63) with less than a third of the alarm time, and +6.2 [+2.2, +10.8] over Central (p = 0.009). Localisation is worse with the fusion (0.83 vs 1.00 for Zone-Local).
+- Zone outage (monotone, 1 FA/h): 3.0 / 6.2 / 3.8 / 0 attacks lost for boiler / turbine / water treatment / simulator. Inversion R² (clipped at 0): 0.51 / 0.24 / 1.00 / 0.79.
+
+### 9. WADI case study
 
 WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 0.115), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
 
@@ -275,7 +304,7 @@ ZFL imports the sibling package `gradrl` from `../GRAD-RL`, so keep both folders
 
 ## Data
 
-SWaT and WADI are licensed by iTrust, Centre for Research in Cyber Security, Singapore University of Technology and Design. **They are not redistributed here.** Request them from iTrust; their licence terms apply.
+SWaT and WADI are licensed by iTrust, Centre for Research in Cyber Security, Singapore University of Technology and Design. **They are not redistributed here.** Request them from iTrust; their licence terms apply. HAI 20.07 is published by its authors (Shin et al., USENIX CSET 2020) and is not redistributed here either.
 
 The data paths are set in the following files. Edit them to match your machine.
 
@@ -284,6 +313,7 @@ The data paths are set in the following files. Edit them to match your machine.
 | SWaT 2015 normal and attack CSV | `GRAD-RL/configs/swat.yaml` (`normal_csv`, `attack_csv`) |
 | SWaT A10 / A11, A12, CISS 2019 | `ZFL/zfl/sites.py`, `ZFL/zfl/extra.py`, or the environment variable `ZFL_ITRUST` |
 | WADI A1 (2017) | `ZFL/zfl/wadi.py` |
+| HAI 20.07 (public release by its authors) | `ZFL/zfl/hai.py` |
 
 The attack labels are derived from the official attack lists:
 - SWaT attack catalogue: `GRAD-RL/scripts/00_prepare_swat.py`
@@ -325,6 +355,13 @@ for s in 42 43 44 45 46; do
   python scripts/26_etapr.py --seed $s --family T
 done
 python scripts/29_transformer_stats.py && python scripts/26_etapr.py --summary --family T
+for s in 42 43 44 45 46; do                         # partition ablation and HAI (DESIGN 15)
+  python scripts/31_partition.py --seed $s --partition stage
+  for r in 1 2 3 4 5; do python scripts/31_partition.py --seed $s --partition $r; done
+  python scripts/30_hai.py --seed $s
+  python scripts/33_hai_extra.py --seed $s
+done
+python scripts/32_hai_partition_stats.py && python scripts/33_hai_extra.py --summary
 cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
 ```
 
@@ -332,7 +369,8 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 
 ## Limitations
 
-- There is one main dataset: SWaT 2015, with 36 attacks. WADI is a 14-attack case study without invariants.
+- There is one main dataset: SWaT 2015, with 36 attacks. WADI is a 14-attack case study without invariants. HAI 20.07 is a secondary check without invariants; on it the fusion gain did not replicate under the pre-registered rule.
+- Random partitions removed the fusion gain, but other physically meaningful partitions (for example from an IEC 62443-3-2 risk assessment) were not tested.
 - FA/h counts alarm onsets, so merged alarms can hide near-permanent alarming. For this reason `on_share` is reported next to it.
 - The main results use LSTM autoencoders. A Transformer autoencoder reproduced the fusion gain but not the parity with Central; convolutional and graph-based detectors were not tested.
 - No adaptive attacker was tested. The inversion attack uses one MLP size.

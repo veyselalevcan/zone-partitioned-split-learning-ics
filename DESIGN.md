@@ -661,3 +661,123 @@ smoke run projects more than 6 h per seed, all -T runs move to Colab GPU (user r
 variants run in that one runtime, and the across-family comparison is labelled as cross-runtime.
 Scripts `28_transformer.py` (train/evaluate, `--seed`, `--variants`, `--smoke`) and
 `29_transformer_stats.py`; output `ZFL/results/transformer_seed<s>.json` and `transformer_summary.{md,json}`.
+
+## 15. Second plant (HAI 20.07) and partition ablation (added 2026-11-17, after all results; post-hoc, secondary)
+
+Reason. Two expected reviewer objections are not covered by §1-14. (a) All primary results rest on one
+plant (SWaT 2015); WADI (§D11) has 14 attacks and low power. (b) The fusion gain is attributed to the
+IEC 62443 zone partition, but no other partition was tested, so the gain could come from any split of
+the tags. Part A repeats the core vertical comparison on a second testbed; part B replaces the stage
+partition of SWaT by random partitions of the same sizes. Everything below is fixed before any code or
+run. The SWaT LSTM results of Phases 2-8 stay the primary results; nothing here replaces them.
+
+### 15.A HAI 20.07 (second plant)
+
+A1 Data (`zfl/hai.py`, read-only, official release files only). HAI 20.07 (Shin et al., HAI dataset,
+ETRI/NSR; not iTrust): `train1.csv` (2019-09-11..15, 309,600 s), `train2.csv` (2019-11-01..04, 241,200 s),
+`test1.csv` (2019-10-29..11-01, 291,600 s, 28 attacks), `test2.csv` (2019-11-04..06, 153,000 s, 10 attacks);
+1 Hz, no gaps (checked 2026-11-17). The user-made `train.csv` / `test.csv` copies are not used.
+- Tags: the 59 process tags minus the 8 constant in train (P1_PCV02D, P2_Auto, P2_Emgy, P2_On,
+  P2_TripEx, P3_LH, P3_LL, P4_HT_PS) = 51 tags.
+- Splits: each training file is one block; its last 15 % (chronological) is validation, the rest train.
+  `train2.csv` contains 2 labelled attack segments (776 s); those rows and the 900 s after each are
+  excluded from train and validation and are not scored. The test files are the test period; the 38
+  label segments of `attack` are the attacks (ids in time order); normal rows within 900 s after an attack
+  are grace (not scored). No start-up skip (the release has none) and no recalibration window (no D6).
+- The official split interleaves in time (test1 lies between train1 and train2). This is the standard
+  HAI split and is used as released; it is disclosed.
+
+A2 Zones. One zone per HAI process: ZB = P1 boiler (30 tags), ZT = P2 turbine (8), ZW = P3 water
+treatment (3), ZH = P4 hardware-in-the-loop simulator (10). Same rule as SWaT: zone = process stage.
+
+A3 Labels and localisation (before any detector). `attack_P1..P3` give the target processes of each
+attack. An attack is cross-zone if it targets ≥ 2 processes (13 of 38 by the 2026-11-17 count). Zone
+localisation is correct if the alarm zone is one of the target processes; ZH is never a target. This is a
+documented ground truth, which SWaT and WADI lacked.
+
+A4 Variants (`scripts/30_hai.py`, seeds 42-46, d = 8, codes with prefix H-):
+| Code | As | Note |
+|---|---|---|
+| H-B0 | B0 | central K1 over all 51 tags (GRAD-RL v2 K1 settings) |
+| H-B1 | B1 | 4 zone LSTM-AEs (32/8), plant score max over zones |
+| H-M | M | zone AEs + F, split learning, masked-zone prediction (D3) |
+| H-Mfrozen | M-frozen | zone AEs trained alone, then F |
+No invariants exist for HAI (no knowledge base; writing one is out of scope), so B2, M+inv and the
+GRAD-RL chain (K2 is SWaT-specific) are not run. Tag-mean aggregation is reported next to max (§5.5).
+Training settings as SWaT: window 20 s, stride 5, lr 0.001, batch 512, epochs ≤ 25, patience 4.
+Only fallback, fixed now: if a run exceeds the 8 GB RAM, the training stride becomes 10 for all HAI
+variants (as WADI, §D11), and this is reported.
+
+A5 Resilience and leakage (descriptive, evaluation of the saved H-M models only): zone outage (D8, each
+zone replaced by the missing token; attacks lost at 1 FA/h) and embedding inversion (D10, same MLP
+attacker, R² per zone, k = 0 only). No H3/H4/H5 criterion is evaluated on HAI.
+
+A6 Thresholds and evaluation exactly as §5 / §10 8.2: q 0.999 x 1.10 on validation normal,
+persistence 6 of 10, operating curve geomspace(0.5, 32, 25) on test-period normal, operating points
+0.5 / 1 / 2 FA/h by the primary rule, on_share stored; eTaPR (§13.1) with the same parameters.
+
+A7 Tests and reading rule (fixed now; secondary, not in the Holm family of §11). Attack-level tests of
+§11 (sign-flip permutation, bootstrap 95 % CI; pooled McNemar shown) at 0.5 / 1 / 2 FA/h for
+H-M vs H-B1, H-M vs H-B0, H-M vs H-Mfrozen.
+- "The fusion gain replicates on HAI" if H-M - H-B1 at 1 FA/h > 0 with permutation p < 0.05.
+- "Gradients to the zones matter on HAI" if H-M - H-Mfrozen at 1 FA/h > 0 with p < 0.05.
+- H-M - H-B0 is reported with its CI next to the -1 margin, descriptively only (no invariants, so the
+  SWaT non-inferiority claim of M+inv is not tested here).
+- Localisation of H-B0 / H-B1 / H-M against the target processes, with bootstrap CI over attacks.
+- If a criterion fails, the paper says so and limits the claim to SWaT. Nothing is re-tuned after a result.
+
+### 15.B Partition ablation on SWaT 2015
+
+B1 Partitions. The stage partition of D1 (sizes Z1 4, Z2 6, Z3 9, Z4 4, Z56 13 of the 36 detector tags)
+against R = 5 random partitions with the same sizes: tags shuffled with numpy seed 1000 + r (r = 1..5)
+and cut in zone order. Fixed now; no partition is drawn twice or replaced.
+
+B2 Variants (`scripts/31_partition.py`, seeds 42-46, d = 8): B1-R<r> (zone-local LSTM-AEs on the random
+groups) and M-R<r> (split learning with F on the random groups), settings identical to B1 and M.
+Invariants are not used in this comparison (their intra/cross split depends on the partition), so all
+15.B comparisons use the learned scores only. The stage-partition reference is B1 and M without
+invariant flags, re-evaluated from the saved artifacts `artifacts/B1`, `artifacts/M` (seeds 42-46; no
+retraining).
+
+B3 Tests and reading rule (fixed now; secondary).
+- Fusion gain per partition: g_r = M-R<r> - B1-R<r> at 1 FA/h, with the §11 attack-level tests.
+- Partition contrast: per attack, Δ = (M - B1)_stage - mean_r (M-R<r> - B1-R<r>), seed-averaged;
+  bootstrap 95 % CI over attacks and sign-flip permutation test.
+- "The zone partition matters" if Δ > 0 with permutation p < 0.05.
+- "The fusion gain does not need the zone partition" if mean_r g_r > 0 with p < 0.05 and Δ is not
+  significant. Any other outcome is reported as inconclusive.
+- Also reported: B1-R vs B1 (does the zone-local loss depend on the partition?), at 0.5 / 1 / 2 FA/h.
+- Zone localisation is not scored for random groups (no physical zone).
+
+### 15.C Order, resources and reporting
+
+1. Smoke runs (1 epoch, seed 42): `30_hai.py --smoke` and `31_partition.py --smoke --partition 1`;
+   they check the code paths and time per epoch and are not evaluated on attacks.
+2. Full runs on local CPU, one job at a time (estimate from the SWaT logs: about 10 min per M, a few
+   minutes per zone set). If a projected run exceeds 6 h per seed, it moves to Colab (user rule, §10).
+3. Statistics: `32_hai_partition_stats.py` -> `results/hai_summary.{md,json}`, `results/partition_summary.{md,json}`.
+4. The paper gets one subsection (second plant and partition) and one table; abstract, limitations and
+   conclusion are updated with the outcome, whatever it is. The HAI data are not redistributed; only
+   result files are released.
+
+### 15.D Addendum (2026-11-18, after the 15.A7 statistics and the first 15.A5 run, before any further code)
+
+What was seen. Under the primary rule (most sensitive multiplier with <= 1 FA/h), H-M sits at the lowest
+grid multiplier (m = 0.5) in all five seeds with on_share = 1.000: it is in alarm for the whole test-period
+normal time, so it has almost no alarm onsets. Its 38/38 at 0.5 / 1 / 2 FA/h is alarm merging, not
+detection (the WADI case of §D11 / 8.2). H-B1, H-B1-mean, H-Mfrozen and H-B0 also have on_share
+0.2-0.4 in several seeds. The first eTaPR of H-M at this point is 0 (one prediction range covering all).
+The first inversion run gave R^2 of order -1e9 for ZT (tags almost constant on the test period).
+
+What is added (nothing is removed; the 15.A7 verdicts under the primary rule stay as computed).
+1. Every HAI result is also reported under the monotone-branch rule of §8.2 (mono_x, already stored by
+   `evaluate`). The 15.A7 attack-level tests are repeated under it, as secondary and uncorrected. The
+   paper reports the primary-rule numbers, their on_share, and the monotone-rule numbers side by side and
+   says which comparisons are degenerate. No reading rule is changed after the fact: the 15.A7 verdicts
+   are quoted as they are, with the note that the primary-rule H-M point is degenerate.
+2. 15.A5 outage: the full-model reference and each degraded model are read at both rules.
+3. 15.A6 eTaPR: computed at the stored multipliers of both rules.
+4. Inversion: the zone mean of per-tag R^2 clipped at 0 (as Fig. resilience of the SWaT results); the
+   unclipped mean is stored too.
+5. Partition ablation (15.B) on SWaT is not affected (SWaT selects the same points under both rules, §8.2);
+   the check is repeated in `32_hai_partition_stats.py` and reported.
