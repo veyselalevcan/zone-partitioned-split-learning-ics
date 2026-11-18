@@ -1,5 +1,11 @@
 # FL-WGAN-GP-GRAD-RLv2: zone-partitioned and cross-campaign federated anomaly detection for industrial control systems
 
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
+![Protocol: pre-registered](https://img.shields.io/badge/protocol-pre--registered-6250d6.svg)
+![Seeds: 5](https://img.shields.io/badge/seeds-42--46-1baf7a.svg)
+![Paper: in preparation](https://img.shields.io/badge/paper-in%20preparation-eda100.svg)
+
 This repository contains the code for a pre-registered evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study and HAI 20.07 as a second-plant check. Two federation settings are tested.
 
 1. **Inside one plant (vertical / split learning).** The plant is cut into IEC 62443 zones. Each zone keeps its own sensors and runs its own detector. Only compact embeddings, scores and a few conduit signals cross the zone boundary.
@@ -9,12 +15,39 @@ The detector output then feeds the GRAD-RL response chain: technique classificat
 
 The protocol, hypotheses, thresholds and statistical tests were written into [`DESIGN.md`](DESIGN.md) before the corresponding runs. The git history keeps those dates. Negative results are reported against the protocol, not removed.
 
-> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Pre-Registered Evaluation of Detection, Resilience and Leakage", manuscript in preparation for IEEE Open Journal of the Industrial Electronics Society.
+> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Pre-Registered Evaluation of Detection, Resilience and Leakage", manuscript in preparation for IEEE Open Journal of the Industrial Electronics Society. The link and DOI will be added here once the paper is published; see [Publications](#publications).
+
+## At a glance
+
+![Results at a glance](docs/figures/fig_overview.png)
+
+- **(a)** At one false alarm per hour, zone-local detectors miss 8.4 of 36 SWaT attacks compared with a central detector. Split learning recovers 4.0 of them with LSTM autoencoders (p = 0.002) and with Transformer autoencoders (p = 0.020). With four documented conduit signals, the LSTM zone design is non-inferior to the central detector.
+- **(b)** The gain needs zones that follow the process stages. With random tag groups of the same sizes it disappears (+0.5 against +5.0 attacks; contrast p = 0.003).
+- **(c)** On the second testbed (HAI 20.07), zone-local detectors already match the central detector. Under the pre-registered rule the fusion gain does not replicate, and the Split-Fusion point there is degenerate. On the monotone branch of the operating curve, split learning detects as many attacks as zone-local detectors with 8% instead of 29% of normal time in alarm.
+- **(d)** In the range-based eTaPR score, the fusion variants have the highest eTaF1 on both plants.
+- Not shown in the figure:
+  - Losing a zone costs a bounded number of attacks, while a central detector depends on one link.
+  - The embeddings can be inverted, so the design gives segmentation, not privacy.
+  - Cross-campaign federation brings no detection gain.
+
+## What is in this repository
+
+![Repository map](docs/figures/fig_repo_map.png)
+
+| You want to... | Go to |
+|---|---|
+| read the protocol, hypotheses and dated decisions | [`DESIGN.md`](DESIGN.md) |
+| see every number behind the paper | [`ZFL/results/FINAL_SUMMARY.md`](ZFL/results/FINAL_SUMMARY.md) and the `*_summary.md` files |
+| run the experiments | [How to reproduce](#how-to-reproduce) and [`ZFL/README.md`](ZFL/README.md) |
+| reuse the zone models or the fusion layer | [`ZFL/zfl/`](ZFL/zfl) |
+| redraw the README figures | `python docs/make_readme_figures.py` |
 
 ---
 
 ## Contents
 
+- [At a glance](#at-a-glance)
+- [What is in this repository](#what-is-in-this-repository)
 - [Architecture](#architecture)
 - [What is compared](#what-is-compared)
 - [Evaluation protocol](#evaluation-protocol)
@@ -24,7 +57,7 @@ The protocol, hypotheses, thresholds and statistical tests were written into [`D
 - [Data](#data)
 - [How to reproduce](#how-to-reproduce)
 - [Limitations](#limitations)
-- [Related work by the authors](#related-work-by-the-authors)
+- [Publications](#publications)
 - [Funding](#funding)
 
 ---
@@ -262,7 +295,7 @@ WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 
 ## Repository layout
 
 ```
-DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-14)
+DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-15)
 ZFL/             zone-partitioned and cross-campaign FL package (this work)
   zfl/           zones.py       zone partition, access to GRAD-RL
                  baselines.py   B0 / B1 / B2 evaluation
@@ -273,7 +306,8 @@ ZFL/             zone-partitioned and cross-campaign FL package (this work)
                  extra.py       A12 and CISS 2019 loader
                  wadi.py        WADI loader
                  transformer.py Transformer AE variants (DESIGN 14)
-  scripts/       numbered pipeline 00-29 plus run_*.sh wrappers (see ZFL/README.md)
+                 hai.py         HAI 20.07 loader (DESIGN 15)
+  scripts/       numbered pipeline 00-33 plus run_*.sh wrappers (see ZFL/README.md)
   configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
   results/       per-seed result JSONs and Markdown reports behind every number and figure (FINAL_SUMMARY.md, INDEX.md)
 GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
@@ -283,11 +317,12 @@ GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, r
   api/, dashboard/   FastAPI replay server and Streamlit operator dashboard
 colab/           notebook used for the Phase 8.3 FL ablation on a Colab GPU
 docs/figures/    figures used in this README
+docs/make_readme_figures.py   draws fig_overview.png and fig_repo_map.png
 ```
 
 Not included:
 - trained models and run logs (the scripts regenerate them);
-- any SWaT or WADI data (see [Data](#data)).
+- any SWaT, WADI or HAI data (see [Data](#data)).
 
 ## Installation
 
@@ -377,11 +412,38 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 - The K4 response environment is replay-calibrated: the recorded data cannot react to actions.
 - Cross-campaign FL was tested only between campaigns of one testbed with the same zone structure; federation across independent plants is untested.
 
-## Related work by the authors
+## Publications
+
+**This work**
+
+| | Status | Link |
+|---|---|---|
+| V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Pre-Registered Evaluation of Detection, Resilience and Leakage" | manuscript in preparation (IEEE Open Journal of the Industrial Electronics Society) | will be added on publication |
+| Code, protocol and per-seed results | this repository | [github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2](https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2) |
+
+Until the paper is out, please cite this repository:
+
+```bibtex
+@misc{alevcan2026zonesplit,
+  author       = {Alevcan, Veysel and Mateus-Coelho, Nuno and Campos, Lu\'{i}s Miguel},
+  title        = {Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems:
+                  A Pre-Registered Evaluation of Detection, Resilience and Leakage},
+  year         = {2026},
+  howpublished = {\url{https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2}},
+  note         = {Manuscript in preparation}
+}
+```
+
+**Data sets used**
+
+- SWaT and WADI: J. Goh *et al.*, "A Dataset to Support Research in the Design of Secure Water Treatment Systems," CRITIS 2016; C. M. Ahmed *et al.*, "WADI: A Water Distribution Testbed for Research in the Design of Secure Cyber Physical Systems," CySWATER 2017. Available from [iTrust, SUTD](https://itrust.sutd.edu.sg/) on request.
+- HAI 20.07: H.-K. Shin *et al.*, "HAI 1.0: HIL-based Augmented ICS Security Dataset," USENIX CSET 2020, [presentation page](https://www.usenix.org/conference/cset20/presentation/shin).
+
+**Related work by the authors**
 
 - V. Alevcan *et al.*, "A Decentralized Federated WGAN-GP Framework for Anomaly Detection in Industrial Control Systems," *IEEE Access*, vol. 14, pp. 94646–94667, 2026. doi: [10.1109/ACCESS.2026.3704897](https://doi.org/10.1109/ACCESS.2026.3704897)
 - V. Alevcan *et al.*, "Communication-Efficient Federated Anomaly Detection Across the IT/OT DMZ: A Deployment Architecture for Industrial Control Systems," in *Proc. IEEE ETFA*, 2026, pp. 1–6. doi: [10.1109/ETFA68377.2026.11725204](https://doi.org/10.1109/ETFA68377.2026.11725204)
-- V. Alevcan *et al.*, "GRAD-RL: Autonomous Cyber-Physical Defense for Industrial Control Systems via Graph-Augmented Hybrid AI and MITRE ATT&CK-Aligned Threat Classification," submitted to *IEEE Access*, under review.
+- V. Alevcan *et al.*, "GRAD-RL: Autonomous Cyber-Physical Defense for Industrial Control Systems via Graph-Augmented Hybrid AI and MITRE ATT&CK-Aligned Threat Classification," submitted to *IEEE Access*, under review. Code: [github.com/veyselalevcan/GRAD-RL-Autonomous-Cyber-Physical-Defense-for-ICS](https://github.com/veyselalevcan/GRAD-RL-Autonomous-Cyber-Physical-Defense-for-ICS)
 
 ## Funding
 
@@ -389,7 +451,7 @@ This work was funded by the European Commission Marie Skłodowska-Curie Actions 
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The SWaT and WADI datasets are not covered by this license; their iTrust licence terms apply.
+The code is released under the [MIT License](LICENSE). The SWaT, WADI and HAI datasets are not covered by this license; their own licence terms apply.
 
 ## Contact
 
