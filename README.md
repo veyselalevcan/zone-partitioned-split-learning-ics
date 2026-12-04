@@ -2,20 +2,20 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
-![Protocol: pre-registered](https://img.shields.io/badge/protocol-pre--registered-6250d6.svg)
+![Protocol: fixed in advance](https://img.shields.io/badge/protocol-fixed%20in%20advance-6250d6.svg)
 ![Seeds: 5](https://img.shields.io/badge/seeds-42--46-1baf7a.svg)
-![Paper: in preparation](https://img.shields.io/badge/paper-in%20preparation-eda100.svg)
+![Paper: submitted to IEEE OJIES](https://img.shields.io/badge/paper-submitted%20to%20IEEE%20OJIES-eda100.svg)
 
-This repository contains the code for a pre-registered evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study and HAI 20.07 as a second-plant check. Two federation settings are tested.
+This repository contains the code, configuration, design document and per-seed results for a protocol-fixed evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study and HAI 20.07 as a second-plant check. Two federation settings are tested.
 
 1. **Inside one plant (vertical / split learning).** The plant is cut into IEC 62443 zones. Each zone keeps its own sensors and runs its own detector. Only compact embeddings, scores and a few conduit signals cross the zone boundary.
 2. **Across campaigns (horizontal FL).** Each zone model is federated with the same zone at two later SWaT campaigns, A10 (Dec 2023) and A11 (Feb 2026). They come from the same testbed, so this is a proxy for, not a test of, federation across independent plants.
 
 The detector output then feeds the GRAD-RL response chain: technique classification, attack graph and risk, a PPO response policy, a rule shield and a human-approval gate. This lets the evaluation check whether the detection changes keep the end-to-end response quality.
 
-The protocol, hypotheses, thresholds and statistical tests were written into [`DESIGN.md`](DESIGN.md) before the corresponding runs. The git history keeps those dates. Negative results are reported against the protocol, not removed.
+The protocol, hypotheses, thresholds and statistical tests were written into [`DESIGN.md`](DESIGN.md) before the corresponding runs. Each entry is dated and the git history keeps those dates. "Pre-registered" in this README and in the paper is meant in this internal sense: the plan was fixed in a version-controlled design document, not filed with an external registry. Negative results are reported against the protocol, not removed.
 
-> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Pre-Registered Evaluation of Detection, Resilience and Leakage", manuscript in preparation for IEEE Open Journal of the Industrial Electronics Society. The link and DOI will be added here once the paper is published; see [Publications](#publications).
+> **Paper.** V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Protocol-Fixed Evaluation of Detection, Resilience and Leakage", submitted to the IEEE Open Journal of the Industrial Electronics Society (OJIES). The link and DOI will be added here once the paper is published; see [Citation](#citation).
 
 ## At a glance
 
@@ -52,11 +52,14 @@ The protocol, hypotheses, thresholds and statistical tests were written into [`D
 - [What is compared](#what-is-compared)
 - [Evaluation protocol](#evaluation-protocol)
 - [Main results](#main-results)
+- [Paper tables and figures](#paper-tables-and-figures)
 - [Repository layout](#repository-layout)
 - [Installation](#installation)
 - [Data](#data)
 - [How to reproduce](#how-to-reproduce)
+- [Runtime and hardware](#runtime-and-hardware)
 - [Limitations](#limitations)
+- [Citation](#citation)
 - [Publications](#publications)
 - [Funding](#funding)
 
@@ -74,12 +77,12 @@ The protocol, hypotheses, thresholds and statistical tests were written into [`D
 - Z56: 13 tags
 
 Each zone client runs:
-- an LSTM encoder;
+- an LSTM encoder (hidden size 32) that maps a window of its own tags to an 8-dimensional embedding `h_z`;
 - a local LSTM autoencoder, which gives the local score `s_z`;
 - its intra-zone physics and logic invariants.
 
 Across the conduit a zone sends only three things:
-- its embedding `h_z`;
+- its embedding `h_z` (8 float32 values per window);
 - its local score and alarm bit;
 - its invariant flags.
 
@@ -292,9 +295,9 @@ Post-hoc, secondary ([`DESIGN.md`](DESIGN.md) §15, criteria fixed before the co
 
 WADI has 14 attacks and no invariants. Split-Fusion − Zone-Local is +1.6 (p = 0.115), so H1 is not met on WADI. The comparison with Central depends on how alarms are merged at the operating point, so WADI counts as a hint only.
 
-### 10. Revision analyses (DESIGN 16)
+### 10. Additional analyses (DESIGN 16)
 
-Added after the main results to clarify points they left open; protocols fixed in [`DESIGN.md`](DESIGN.md) §16 before any code, outcomes in §16.G and §16.H. Scripts `34_calibration.py` to `39_followup_checks.py`.
+Added after the main results to check points they left open; protocols fixed in [`DESIGN.md`](DESIGN.md) §16 before any code, outcomes in §16.G and §16.H. Scripts `34_calibration.py` to `39_followup_checks.py`.
 
 **Operating-point calibration.** The main tables set the threshold multiplier on test-period normal operation (P0). It was re-set with four other rules: m = 1 (P1), validation normal (P2), the 6 h recalibration window (P3) and leave-one-day-out over the six calendar dates of the attack week (P4) ([`calib_summary.md`](ZFL/results/calib_summary.md), [`calib_hai_summary.md`](ZFL/results/calib_hai_summary.md)).
 
@@ -317,10 +320,36 @@ Added after the main results to clarify points they left open; protocols fixed i
 
 **Follow-up checks** ([`followup_summary.md`](ZFL/results/followup_summary.md), DESIGN §16.H, exploratory). With tag-mean aggregation the invariants alone take Zone-Local from 22.0 to 27.8 attacks (−1.4 vs Central, p = 0.50), and the fusion adds +1.6 (p = 0.25), not shown. The +0.14 eTaF1 fusion gain also holds under max aggregation only (tag-mean: +0.024 and −0.005). The later SWaT campaigns A10 and A11 lie a median 1.23 and 1.26 sd from the 2015 training data, against 0.10 for 2015 test-period normal operation.
 
+## Paper tables and figures
+
+Each table and figure of the paper maps to one script and one result file. Run the scripts from `ZFL/`; result files are in [`ZFL/results/`](ZFL/results). [`ZFL/results/INDEX.md`](ZFL/results/INDEX.md) lists the script behind every result file.
+
+| paper item | content | script(s) | result file(s) |
+|---|---|---|---|
+| Table (related work matrix) | comparison with prior work | none (literature) | none |
+| Fig. (architecture) | zones, conduit, fusion, response chain | `22_paper_figures.py` | `docs/figures/fig_architecture.png` |
+| Table (conduit) | what crosses the conduit, bytes per window | `19_comm_cost.py` | `comm_cost.md`, `comm_cost.json` |
+| Table (invariants) | intra-zone and cross-zone invariants | none (configuration) | `GRAD-RL/knowledge/swat/invariants.yaml`, `ZFL/configs/zones_swat.yaml` |
+| Table (variants) | the six detection variants | none (definition) | [What is compared](#what-is-compared) |
+| Table (fixed before the runs) | protocol entries and their dates | none | [`DESIGN.md`](DESIGN.md) |
+| Table (hypotheses) | H1 to H5 outcomes | `23_attack_level_stats.py`, `09_resilience_stats.py` | `attack_level_stats.md`, `resilience_summary.md`, `resilience_d16_summary.md` |
+| Fig. (operating curves) | attacks detected against FA/h | `02_baseline_stats.py`, `05_vertical_stats.py`, `22_paper_figures.py` | `baselines_summary.md`, `vertical_summary.md`, `vertical_d16_summary.md` |
+| Table (detection) | detection and localisation at 1 FA/h | `02_baseline_stats.py`, `05_vertical_stats.py`, `23_attack_level_stats.py` | as above, `attack_level_stats.md` |
+| Table (calibration) | operating-point rules P0 to P4 | `34_calibration.py`, `35_stat_robustness.py` | `calib_summary.md`, `calib_hai_summary.md`, `stat_robustness.md` |
+| Table (eTaPR) | range-based scores | `26_etapr.py` | `etapr_summary.md` |
+| Fig. (attack matrix) | per-attack detection | `22_paper_figures.py` | `vertical_seed*.json` |
+| Table (encoder family) | Transformer autoencoders | `28_transformer.py`, `29_transformer_stats.py`, `26_etapr.py --family T` | `transformer_summary.md` |
+| Table (partition and HAI) | random partitions, HAI 20.07 | `30_hai.py` to `33_hai_extra.py` | `partition_summary.md`, `hai_summary.md`, `hai_extra_summary.md` |
+| Fig. (resilience) | zone outage, falsified zone, inversion | `08_resilience.py`, `09_resilience_stats.py`, `22_paper_figures.py` | `resilience_summary.md`, `resilience_d16_summary.md` |
+| Table (response chain) | GRAD-RL chain, Central against Split-Fusion+Inv | `07_chain_compare.py`, `24_rq7_table.py`, `27_chain_actions.py`, `38_chain_latency.py` | `rq7_5seed_table.md`, `RQ7_chain.md`, `chain_actions.md`, `chain_latency.md` |
+| FL ablation (text and README figure) | cross-campaign FL configurations | `run_phase8_fl.py`, `20_fl_compact.py`, `21_fl_ablation_stats.py` | `phase8_fl_summary.md`, `phase8_fl_selection.json` |
+
+`22_paper_figures.py` writes the paper figures to `paper/figures/`, a folder that is not part of this repository; the PNG copies used in this README are in `docs/figures/`. The supplementary tables of the paper are built from the same result files.
+
 ## Repository layout
 
 ```
-DESIGN.md        pre-registered protocol, hypotheses, dated corrections (sections 1-16)
+DESIGN.md        protocol fixed before the runs, hypotheses, dated corrections (sections 1-16)
 ZFL/             zone-partitioned and cross-campaign FL package (this work)
   zfl/           zones.py       zone partition, access to GRAD-RL
                  baselines.py   B0 / B1 / B2 evaluation
@@ -332,9 +361,11 @@ ZFL/             zone-partitioned and cross-campaign FL package (this work)
                  wadi.py        WADI loader
                  transformer.py Transformer AE variants (DESIGN 14)
                  hai.py         HAI 20.07 loader (DESIGN 15)
-  scripts/       numbered pipeline 00-38 plus run_*.sh wrappers (see ZFL/README.md)
+  scripts/       numbered pipeline 00-39 plus run_*.sh wrappers (see ZFL/README.md)
   configs/       zones_swat.yaml (zones, conduit signals, impact-label rule, model size)
   results/       per-seed result JSONs and Markdown reports behind every number and figure (FINAL_SUMMARY.md, INDEX.md)
+  DATA_HASHES.md SHA-256 checksums of the input data files used
+  requirements.txt  pinned packages of the ZFL code
 GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, rules, gate, XAI)
   gradrl/        library
   knowledge/     plant topology, MITRE ATT&CK for ICS procedures, IFTTT rules, invariants
@@ -343,6 +374,8 @@ GRAD-RL/         GRAD-RL v2.1 detection and response chain (K1-K4, invariants, r
 colab/           notebook used for the Phase 8.3 FL ablation on a Colab GPU
 docs/figures/    figures used in this README
 docs/make_readme_figures.py   draws fig_overview.png and fig_repo_map.png
+requirements-exact.txt        every third-party package used, pinned to the tested version
+CITATION.cff, .zenodo.json    citation and archive metadata
 ```
 
 Not included:
@@ -354,26 +387,48 @@ Not included:
 The code was tested with Python 3.13.7, on CPU. CUDA is optional: set `ZFL_DEVICE=cuda`.
 
 ```bash
+git clone https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2.git
+cd FL-WGAN-GP-GRAD-RLv2
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r GRAD-RL/requirements.txt
-pip install -r ZFL/requirements.txt
+pip install -r requirements-exact.txt
 ```
 
-ZFL imports the sibling package `gradrl` from `../GRAD-RL`, so keep both folders side by side.
+[`requirements-exact.txt`](requirements-exact.txt) pins every third-party package to the version used for the paper (Python 3.13.7): numpy 2.4.2, pandas 3.0.3, scipy 1.17.0, scikit-learn 1.8.0, torch 2.11.0 (CPU build), PyYAML 6.0.3, xgboost 3.2.0, stable-baselines3 2.8.0, gymnasium 1.2.3, networkx 3.6.1, joblib 1.5.3, matplotlib 3.10.8, openpyxl 3.1.5 and psutil 7.2.2. FastAPI, uvicorn, requests and Streamlit are needed only for the optional replay API and dashboard in `GRAD-RL/`. `ZFL/requirements.txt` and `GRAD-RL/requirements.txt` list the packages of each folder separately.
+
+ZFL imports the sibling package `gradrl` from `../GRAD-RL`, so keep both folders side by side. No package is installed with `pip install -e`; the scripts add the paths themselves.
 
 ## Data
 
 SWaT and WADI are licensed by iTrust, Centre for Research in Cyber Security, Singapore University of Technology and Design. **They are not redistributed here.** Request them from iTrust; their licence terms apply. HAI 20.07 is published by its authors (Shin et al., USENIX CSET 2020) and is not redistributed here either.
 
-The data paths are set in the following files. Edit them to match your machine.
+By default the code expects a folder `data/` next to the repository folder:
 
-| data | set in |
-|---|---|
-| SWaT 2015 normal and attack CSV | `GRAD-RL/configs/swat.yaml` (`normal_csv`, `attack_csv`) |
-| SWaT A10 / A11, A12, CISS 2019 | `ZFL/zfl/sites.py`, `ZFL/zfl/extra.py`, or the environment variable `ZFL_ITRUST` |
-| WADI A1 (2017) | `ZFL/zfl/wadi.py` |
-| HAI 20.07 (public release by its authors) | `ZFL/zfl/hai.py` |
+```
+<parent>/
+  FL-WGAN-GP-GRAD-RLv2/                  this repository
+  data/
+    SWaT_Dataset_Normal_v1.csv           SWaT 2015 normal (A1)
+    swat2015/SWaT_Dataset_Attack_v0.csv  SWaT 2015 attack, converted from the official xlsx
+    WADI_14days_new.csv                  WADI A1 (2017) normal
+    WADI_attackdataLABLE.csv             WADI A1 (2017) attack
+    itrust/
+      swat_tag_map_2015_2019plus.csv     tag map from the 2015 names to the 2019+ names
+      SWaT_A10_Dec2023/                  SWaT A10 historian export
+      SWaT_A11_Feb2026/                  SWaT A11, one CSV per day
+      SWaT_A12_Mar2026/                  SWaT A12 and its attack list
+      CISS2019_A1/                       CISS 2019 and its attack list
+    hai-20.07/                           HAI 20.07: train1.csv, train2.csv, test1.csv, test2.csv
+```
+
+| data | set in | override |
+|---|---|---|
+| SWaT 2015 normal and attack CSV | `GRAD-RL/configs/swat.yaml` (`normal_csv`, `attack_csv`, relative to `GRAD-RL/`) | edit the YAML |
+| WADI A1 (2017) | `ZFL/zfl/wadi.py` | `ZFL_DATA` (the `data/` folder) |
+| SWaT A10, A11, A12, CISS 2019, tag map | `ZFL/zfl/sites.py` (`ITRUST`, also used by `extra.py` and `13_extra_labels.py`) | `ZFL_ITRUST`, else `$ZFL_DATA/itrust` |
+| HAI 20.07 (public release by its authors) | `ZFL/zfl/hai.py` | `ZFL_HAI`, else `$ZFL_DATA/hai-20.07` |
+
+The tag map `swat_tag_map_2015_2019plus.csv` (columns `tag2015`, `tag2019plus`) renames the columns of the later SWaT releases to the 2015 tag names; build it from the tag lists that iTrust ships with each release. [`ZFL/DATA_HASHES.md`](ZFL/DATA_HASHES.md) gives the SHA-256 checksums of the SWaT 2015 and HAI 20.07 files used, so you can check that your copies match.
 
 The attack labels are derived from the official attack lists:
 - SWaT attack catalogue: `GRAD-RL/scripts/00_prepare_swat.py`
@@ -422,7 +477,7 @@ for s in 42 43 44 45 46; do                         # partition ablation and HAI
   python scripts/33_hai_extra.py --seed $s
 done
 python scripts/32_hai_partition_stats.py && python scripts/33_hai_extra.py --summary
-for s in 42 43 44 45 46; do                         # revision analyses (DESIGN 16)
+for s in 42 43 44 45 46; do                         # additional analyses (DESIGN 16)
   python scripts/34_calibration.py --seed $s
   python scripts/34_calibration.py --seed $s --hai
   python scripts/36_leakage_ext.py --seed $s
@@ -439,7 +494,13 @@ python scripts/39_followup_checks.py --summary
 cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/figures/)
 ```
 
-The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB CPU machine. The FL ablation ran on a Colab T4 GPU through `colab/phase8_fl.ipynb`.
+## Runtime and hardware
+
+- All detection, resilience, chain and statistics runs used one Windows machine with 8 GB RAM, on CPU, one job at a time. The full Phase 2–7 runs and the 5-seed re-runs took several days in total.
+- The cross-campaign FL ablation (Phase 8.3: L, C0 to C5, C\*, C\*-fedper, 5 seeds, 2 data levels) ran on a Google Colab T4 GPU through [`colab/phase8_fl.ipynb`](colab/phase8_fl.ipynb) and `ZFL/scripts/run_phase8_fl.py`. Set `ZFL_DEVICE=cuda` to use a GPU locally.
+- The WADI and HAI loaders read large CSV files; 8 GB RAM is enough because they read only the needed columns, as float32.
+- In operation each zone model (about 11k parameters) and the fusion model (9.2k) run in under 1 ms per window on one CPU thread ([`ZFL/results/compute_cost.json`](ZFL/results/compute_cost.json)).
+- Seeds 42 to 46 are passed with `--seed`. GPU runs can differ from CPU runs in the last digits.
 
 ## Limitations
 
@@ -452,27 +513,34 @@ The full Phase 2–7 runs and the 5-seed re-runs took several days on one 8 GB C
 - The K4 response environment is replay-calibrated: the recorded data cannot react to actions.
 - Cross-campaign FL was tested only between campaigns of one testbed with the same zone structure; federation across independent plants is untested.
 
+## Citation
+
+The paper is submitted to the IEEE Open Journal of the Industrial Electronics Society. Until it is published, please cite this repository. [`CITATION.cff`](CITATION.cff) holds the same data, and GitHub shows it under "Cite this repository".
+
+```bibtex
+@misc{alevcan2026zonesplit,
+  author       = {Alevcan, Veysel and Mateus-Coelho, Nuno and Campos, Lu\'{i}s Miguel},
+  title        = {Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems:
+                  A Protocol-Fixed Evaluation of Detection, Resilience and Leakage},
+  year         = {2026},
+  howpublished = {\url{https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2}},
+  note         = {Submitted to IEEE Open Journal of the Industrial Electronics Society}
+}
+```
+
+Authors:
+- Veysel Alevcan, COPELABS, ECATI, Lusófona University, Lisbon, Portugal, and PDMFC SA, Lisbon, Portugal (corresponding author)
+- Nuno Mateus-Coelho, COPELABS, FCNET, Lusófona University, Porto, Portugal, and CTS-UNINOVA, Universidade NOVA de Lisboa, Portugal
+- Luís Miguel Campos, COPELABS, ECATI, Lusófona University, Lisbon, Portugal, and PDMFC SA, Lisbon, Portugal
+
 ## Publications
 
 **This work**
 
 | | Status | Link |
 |---|---|---|
-| V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Pre-Registered Evaluation of Detection, Resilience and Leakage" | manuscript in preparation (IEEE Open Journal of the Industrial Electronics Society) | will be added on publication |
+| V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Protocol-Fixed Evaluation of Detection, Resilience and Leakage" | submitted to IEEE Open Journal of the Industrial Electronics Society | will be added on publication |
 | Code, protocol and per-seed results | this repository | [github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2](https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2) |
-
-Until the paper is out, please cite this repository:
-
-```bibtex
-@misc{alevcan2026zonesplit,
-  author       = {Alevcan, Veysel and Mateus-Coelho, Nuno and Campos, Lu\'{i}s Miguel},
-  title        = {Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems:
-                  A Pre-Registered Evaluation of Detection, Resilience and Leakage},
-  year         = {2026},
-  howpublished = {\url{https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2}},
-  note         = {Manuscript in preparation}
-}
-```
 
 **Data sets used**
 

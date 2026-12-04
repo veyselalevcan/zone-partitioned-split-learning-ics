@@ -14,7 +14,6 @@ Sources:
 - `resilience_summary.md`, `resilience_d16_summary.md`
 - `horizontal_summary.md`, `wadi_summary.md`
 - `phase8_fl_summary.md` (+ `.json`, made from `phase8_fl_compact.json` by `scripts/20_fl_compact.py` and `scripts/21_fl_ablation_stats.py`)
-- `Phase8_interim_report.md` (full context)
 
 ## 8.1 Five seeds
 

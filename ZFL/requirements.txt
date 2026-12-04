@@ -1,4 +1,4 @@
-# Python 3.13.7 (version used in D:\PhD_Project\.venv)
+# Python 3.13.7
 # Third-party packages imported by zfl/ and scripts/ (versions as installed in that environment).
 # Also needed: the sibling package gradrl in ../GRAD-RL (not on PyPI); see ../GRAD-RL/requirements.txt for its own
 # dependencies (its modules import xgboost, stable-baselines3 and gymnasium, which ZFL itself does not import).

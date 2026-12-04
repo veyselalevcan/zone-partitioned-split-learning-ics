@@ -1,0 +1,31 @@
+{
+  "title": "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Protocol-Fixed Evaluation of Detection, Resilience and Leakage",
+  "upload_type": "software",
+  "description": "<p>Code, configuration, design document with dated protocol entries and per-seed results for an evaluation of zone-partitioned split learning for anomaly detection in industrial control systems. The SWaT water-treatment testbed is split into IEC 62443 zones; each zone runs its own LSTM encoder and autoencoder and sends an 8-dimensional embedding over the conduit to a fusion detector trained by split learning. The repository also covers cross-campaign federated learning over later SWaT campaigns, the GRAD-RL v2.1 response chain, a WADI case study and an HAI 20.07 check.</p><p>The paper is submitted to the IEEE Open Journal of the Industrial Electronics Society. No SWaT, WADI or HAI data are included; SWaT and WADI are available from iTrust, Singapore University of Technology and Design, on request.</p>",
+  "creators": [
+    {
+      "name": "Alevcan, Veysel",
+      "affiliation": "COPELABS, ECATI, Lusófona University, Lisbon, Portugal; PDMFC SA, Lisbon, Portugal"
+    },
+    {
+      "name": "Mateus-Coelho, Nuno",
+      "affiliation": "COPELABS, FCNET, Lusófona University, Porto, Portugal; CTS-UNINOVA, Universidade NOVA de Lisboa, Portugal"
+    },
+    {
+      "name": "Campos, Luís Miguel",
+      "affiliation": "COPELABS, ECATI, Lusófona University, Lisbon, Portugal; PDMFC SA, Lisbon, Portugal"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "split learning",
+    "federated learning",
+    "anomaly detection",
+    "industrial control systems",
+    "IEC 62443",
+    "SWaT",
+    "cyber-physical systems security",
+    "intrusion response"
+  ]
+}

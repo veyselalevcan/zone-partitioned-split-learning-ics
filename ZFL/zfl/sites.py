@@ -16,7 +16,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ITRUST = Path(os.environ.get("ZFL_ITRUST", "D:/PhD_Project/data/itrust"))   # env: Colab copy (Phase 8.3)
+# Later SWaT campaigns: env ZFL_ITRUST, else <ZFL_DATA>/itrust, default ../data/itrust next to the repository.
+ITRUST = Path(os.environ.get("ZFL_ITRUST",
+                             Path(os.environ.get("ZFL_DATA", Path(__file__).resolve().parents[3] / "data")) / "itrust"))
 SKIP_S = {"A10": 6 * 3600, "A11": 3600}
 
 

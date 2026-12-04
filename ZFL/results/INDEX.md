@@ -19,9 +19,8 @@ Status of a mapping:
 | `G3_assessment.md` | no script (hand-written) | `vertical_summary.md`, `baselines_summary.md` | unconfirmed |
 | `horizontal_summary.md` | `scripts/12_horizontal_stats.py` (also writes `horizontal_summary.json`) | `horizontal_seed42.json` to `horizontal_seed46.json` | confirmed |
 | `Phase6b_extra.md` | no script (hand-written) | `extra_eval_seed42.json`, `extra_eval_seed43.json`, `extra_eval_seed44.json` (written by `scripts/14_extra_eval.py`); labels from `scripts/13_extra_labels.py` | unconfirmed |
-| `Phase8_ablation.md` | no script (hand-written) | the summary reports `baselines_summary.md`, `vertical_summary.md`, `vertical_d16_summary.md`, `resilience_summary.md`, `resilience_d16_summary.md`, `horizontal_summary.md`, `wadi_summary.md`, `phase8_fl_summary.md`; `phase8_fl_selection.json`; `phase8_fl_compact.json` and `horizontal_p8*.json` (both not in this folder, kept on Drive) | unconfirmed |
+| `Phase8_ablation.md` | no script (hand-written) | the summary reports `baselines_summary.md`, `vertical_summary.md`, `vertical_d16_summary.md`, `resilience_summary.md`, `resilience_d16_summary.md`, `horizontal_summary.md`, `wadi_summary.md`, `phase8_fl_summary.md`; `phase8_fl_selection.json`; `phase8_fl_compact.json` and `horizontal_p8*.json` (both not in this folder) | unconfirmed |
 | `phase8_fl_summary.md` | `scripts/21_fl_ablation_stats.py` (code also writes `phase8_fl_summary.json`, which is not in this folder) | `phase8_fl_compact.json` (written by `scripts/20_fl_compact.py` from `horizontal_p8*_seed*.json`); neither input is in this folder | confirmed in code; inputs not available here |
-| `Phase8_interim_report.md` | no script (hand-written) | text cites `chain_compare_seed*.json`, `live_analysis_M_seed*.json`, `horizontal_p8*.json` (not in this folder) | unconfirmed |
 | `R10_G4_check.md` | no script (hand-written) | `g4_check_seed42.json`, `g4_check_noAIT_seed42.json` (written by `scripts/10_g4_check.py`) | unconfirmed |
 | `resilience_d16_summary.md` | `scripts/09_resilience_stats.py _d16` (tag passed as the first positional argument) | `resilience_d16_seed42.json` to `resilience_d16_seed46.json` | confirmed by the tag mechanism; exact command unconfirmed |
 | `resilience_summary.md` | `scripts/09_resilience_stats.py` | `resilience_seed42.json` to `resilience_seed46.json` | confirmed |
@@ -53,6 +52,6 @@ Inputs of other scripts that are not orphans, for completeness: `baselines*_seed
 
 ## Other notes
 
-- Files named in the reports or scripts but absent from this folder: `phase8_fl_compact.json`, `phase8_fl_summary.json`, `horizontal_p8*_seed*.json` (kept on Drive according to `Phase8_ablation.md`).
+- Files named in the reports or scripts but absent from this folder: `phase8_fl_compact.json`, `phase8_fl_summary.json`, `horizontal_p8*_seed*.json`.
 - Other files here that are not JSON or Markdown: `phase8_fl_colab_logs.csv`, and the folders `chain_M_seed*/` (live-run outputs of `06_l3_chain.py`), `bak_phase6/` and `bak_phase8/` (backups of earlier JSON files). The backup folders were not checked against any script.
 - `scripts/22_*` does not exist; the numbered scripts are 00 to 21 and 23.

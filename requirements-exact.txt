@@ -1,0 +1,24 @@
+# Exact versions used for the paper (Python 3.13.7, CPU).
+# Install with: pip install -r requirements-exact.txt
+# ZFL code (ZFL/requirements.txt)
+numpy==2.4.2
+pandas==3.0.3
+scipy==1.17.0
+scikit-learn==1.8.0
+torch==2.11.0
+PyYAML==6.0.3
+# GRAD-RL response chain (GRAD-RL/requirements.txt)
+xgboost==3.2.0
+stable-baselines3==2.8.0
+gymnasium==1.2.3
+networkx==3.6.1
+joblib==1.5.3
+openpyxl==3.1.5
+# Figures (ZFL/scripts/22_paper_figures.py, docs/make_readme_figures.py) and compute cost (37_packet_loss.py)
+matplotlib==3.10.8
+psutil==7.2.2
+# Optional: GRAD-RL replay API and operator dashboard
+fastapi==0.136.1
+uvicorn==0.47.0
+requests==2.34.2
+streamlit==1.57.0

@@ -13,6 +13,7 @@ rows within 900 s after an attack = grace (not scored). No recalibration window.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -21,7 +22,8 @@ import pandas as pd
 
 from gradrl.data import NORMAL, Dataset, RobustScaler
 
-DATA = Path("D:/PhD_Project/data")
+# Data folder: env ZFL_DATA, default ../data next to the repository (same folder as GRAD-RL/configs/swat.yaml).
+DATA = Path(os.environ.get("ZFL_DATA", Path(__file__).resolve().parents[3] / "data"))
 NORMAL_CSV, ATTACK_CSV = DATA / "WADI_14days_new.csv", DATA / "WADI_attackdataLABLE.csv"
 STAGE_RE = re.compile(r"^(1|2|2A|2B|3)_")
 SKIP_S, NORMAL_TRAIN, GRACE_S, MAX_GAP_S = 6 * 3600, 0.85, 900, 5

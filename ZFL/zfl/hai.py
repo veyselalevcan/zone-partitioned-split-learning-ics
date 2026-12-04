@@ -13,6 +13,7 @@ Target processes per attack (15.A3) come from attack_P1..attack_P3.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,9 @@ import pandas as pd
 
 from gradrl.data import NORMAL, Dataset, RobustScaler
 
-DATA = Path("D:/ICS Data and Papers/hai data and models/hai-20.07")
+# HAI 20.07 release folder: env ZFL_HAI, else <ZFL_DATA>/hai-20.07, default ../data/hai-20.07 next to the repository.
+DATA = Path(os.environ.get("ZFL_HAI",
+                           Path(os.environ.get("ZFL_DATA", Path(__file__).resolve().parents[3] / "data")) / "hai-20.07"))
 TRAIN_FILES, TEST_FILES = ("train1.csv", "train2.csv"), ("test1.csv", "test2.csv")
 NORMAL_TRAIN, GRACE_S = 0.85, 900
 ZONE = {"P1": "ZB", "P2": "ZT", "P3": "ZW", "P4": "ZH"}

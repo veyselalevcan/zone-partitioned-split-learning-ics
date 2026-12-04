@@ -32,7 +32,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from zfl.extra import load_campaign, ciss_entries, normal_mask  # noqa: E402
 from zfl.zones import ZFL_ROOT, is_actuator, load_zone_config, zone_of  # noqa: E402
 
-TAGS = pd.read_csv("D:/PhD_Project/data/itrust/swat_tag_map_2015_2019plus.csv")["tag2015"].tolist()
+from zfl.sites import ITRUST  # noqa: E402
+
+TAGS = pd.read_csv(ITRUST / "swat_tag_map_2015_2019plus.csv")["tag2015"].tolist()
 
 
 def runs_at_least(mask: np.ndarray, n: int) -> bool:

@@ -96,22 +96,23 @@ Notes:
 - Script 22 (`22_paper_figures.py`) draws the paper figures from the result JSONs; 24 (`24_rq7_table.py`) builds the 5-seed RQ7 table; 25 (`25_clock_skew.py`) runs the clock-skew sensitivity of DESIGN 12 (`--seed`, `--lag`, then `--summary`). 26 (`26_etapr.py`) computes eTaPR from the saved models at the stored operating points (DESIGN 13.1; `--seed`, then `--summary`); 27 (`27_chain_actions.py`) counts the chain actions by type and mode from the saved decision logs (DESIGN 13.2). 28 (`28_transformer.py`) trains and evaluates the Transformer AE variants B0-T, B1-T, B2-T, M-T and M+inv-T (DESIGN 14; `--seed`, `--variants`, `--smoke`); 29 (`29_transformer_stats.py`) gives their attack-level tests and the DESIGN 14.4 reading rule, and `26_etapr.py --family T` their eTaPR. 30 (`30_hai.py`) trains and evaluates H-B0, H-B1, H-M and H-Mfrozen on HAI 20.07 (DESIGN 15.A; loader `zfl/hai.py`; `--seed`, `--eval-only`, `--smoke`); 31 (`31_partition.py`) runs the random-partition ablation on SWaT (DESIGN 15.B; `--seed`, `--partition 1..5|stage`); 32 (`32_hai_partition_stats.py`) gives the attack-level tests and reading rules 15.A7 / 15.B3, with the monotone-branch rule of 15.D; 33 (`33_hai_extra.py`) runs HAI zone outage, embedding inversion and eTaPR at both rules (`--seed`, then `--summary`).
 - The order for a full reproduction is 00, then 01-03, 04-05, 06-07 (with the GRAD-RL analysis), 08-09, 10-12, 13-14, 15-18, then the Phase 8 scripts, then 19 and 23.
 - `run_phase8_local.sh` mixes the Phase 8 parts that ran on the local CPU; the FL ablation was not part of it.
-- On Colab, `run_phase8_fl.py` writes the per-run `horizontal_p8*.json` files to the Drive results folder; copy them to `results/` before running 20 and 21.
+- On Colab, `run_phase8_fl.py` writes the per-run `horizontal_p8*.json` files to the results folder given to it; copy them to `results/` before running 20 and 21.
 
 ## Data
 
 SWaT and WADI are licensed by iTrust (Singapore University of Technology and Design). They are not redistributed with this package. They must be requested from iTrust, and the licence terms of iTrust apply. No raw dataset rows are included here.
 
-Expected local paths (as found in the code and configs):
+All data sit in one folder `data/` next to the repository folder (`<parent>/data/`, where `<parent>` holds `FL-WGAN-GP-GRAD-RLv2/`). The environment variable `ZFL_DATA` points the ZFL code to another folder; `ZFL_ITRUST` and `ZFL_HAI` override the two subfolders below. The GRAD-RL config uses paths relative to `../GRAD-RL`, so edit `../GRAD-RL/configs/swat.yaml` if the SWaT 2015 files are elsewhere.
 
 | Data | Expected path | Set in |
 |---|---|---|
-| SWaT 2015 normal (A1) | `D:/PhD_Project/data/SWaT_Dataset_Normal_v1.csv` | `../GRAD-RL/configs/swat.yaml` (`normal_csv`, relative to `../GRAD-RL`), selected by `configs/zones_swat.yaml` |
-| SWaT 2015 attacks (A1, converted from the official xlsx) | `D:/PhD_Project/data/swat2015/SWaT_Dataset_Attack_v0.csv` | `../GRAD-RL/configs/swat.yaml` (`attack_csv`) |
-| SWaT later releases: A10 (Dec 2023), A11 (Feb 2026), A12 (Mar 2026), CISS 2019, and the tag map `swat_tag_map_2015_2019plus.csv` | `D:/PhD_Project/data/itrust/` (subfolders `SWaT_A10_Dec2023`, `SWaT_A11_Feb2026`, `SWaT_A12_Mar2026`, `CISS2019_A1`) | `zfl/sites.py` and `zfl/extra.py`; the environment variable `ZFL_ITRUST` overrides the folder (used on Colab); `scripts/13_extra_labels.py` has the tag map path hard-coded |
-| WADI A1 (2017, iTrust 2019 release) | `D:/PhD_Project/data/WADI_14days_new.csv`, `D:/PhD_Project/data/WADI_attackdataLABLE.csv` | `zfl/wadi.py` (hard-coded) |
+| SWaT 2015 normal (A1) | `data/SWaT_Dataset_Normal_v1.csv` | `../GRAD-RL/configs/swat.yaml` (`normal_csv`, relative to `../GRAD-RL`), selected by `configs/zones_swat.yaml` |
+| SWaT 2015 attacks (A1, converted from the official xlsx) | `data/swat2015/SWaT_Dataset_Attack_v0.csv` | `../GRAD-RL/configs/swat.yaml` (`attack_csv`) |
+| SWaT later releases: A10 (Dec 2023), A11 (Feb 2026), A12 (Mar 2026), CISS 2019, and the tag map `swat_tag_map_2015_2019plus.csv` | `data/itrust/` (subfolders `SWaT_A10_Dec2023`, `SWaT_A11_Feb2026`, `SWaT_A12_Mar2026`, `CISS2019_A1`) | `zfl/sites.py` (`ITRUST`, also used by `zfl/extra.py` and `scripts/13_extra_labels.py`); `ZFL_ITRUST` overrides it |
+| WADI A1 (2017, iTrust 2019 release) | `data/WADI_14days_new.csv`, `data/WADI_attackdataLABLE.csv` | `zfl/wadi.py` (`ZFL_DATA`) |
+| HAI 20.07 (train1, train2, test1, test2) | `data/hai-20.07/` | `zfl/hai.py`; `ZFL_HAI` overrides it |
 
-Attack labels derived by the scripts are written to `../labels/` (`cross_stage_2015.csv`, `extra_attacks.csv`, `wadi_attacks.csv`). The attack definitions for SWaT 2015 are in `../GRAD-RL/knowledge/swat/attacks.yaml`. To use other locations, edit the paths above.
+Attack labels derived by the scripts are written to `../labels/` (`cross_stage_2015.csv`, `extra_attacks.csv`, `wadi_attacks.csv`). The attack definitions for SWaT 2015 are in `../GRAD-RL/knowledge/swat/attacks.yaml`. To use other locations, set the environment variables above.
 
 ## Reproducibility
 
