@@ -1,4 +1,6 @@
-# FL-WGAN-GP-GRAD-RLv2: zone-partitioned and cross-campaign federated anomaly detection for industrial control systems
+# Zone-partitioned split learning for ICS anomaly detection
+
+Zone-partitioned split learning and cross-campaign federated anomaly detection for industrial control systems, evaluated on SWaT. The internal project name, used in DESIGN.md and in the result files, is FL-WGAN-GP-GRAD-RLv2.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
@@ -387,8 +389,8 @@ Not included:
 The code was tested with Python 3.13.7, on CPU. CUDA is optional: set `ZFL_DEVICE=cuda`.
 
 ```bash
-git clone https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2.git
-cd FL-WGAN-GP-GRAD-RLv2
+git clone https://github.com/veyselalevcan/zone-partitioned-split-learning-ics.git
+cd zone-partitioned-split-learning-ics
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements-exact.txt
@@ -406,7 +408,7 @@ By default the code expects a folder `data/` next to the repository folder:
 
 ```
 <parent>/
-  FL-WGAN-GP-GRAD-RLv2/                  this repository
+  zone-partitioned-split-learning-ics/   this repository
   data/
     SWaT_Dataset_Normal_v1.csv           SWaT 2015 normal (A1)
     swat2015/SWaT_Dataset_Attack_v0.csv  SWaT 2015 attack, converted from the official xlsx
@@ -523,7 +525,7 @@ The paper is submitted to the IEEE Open Journal of the Industrial Electronics So
   title        = {Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems:
                   A Protocol-Fixed Evaluation of Detection, Resilience and Leakage},
   year         = {2026},
-  howpublished = {\url{https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2}},
+  howpublished = {\url{https://github.com/veyselalevcan/zone-partitioned-split-learning-ics}},
   note         = {Submitted to IEEE Open Journal of the Industrial Electronics Society}
 }
 ```
@@ -540,7 +542,7 @@ Authors:
 | | Status | Link |
 |---|---|---|
 | V. Alevcan, N. Mateus-Coelho and L. M. Campos, "Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems: A Protocol-Fixed Evaluation of Detection, Resilience and Leakage" | submitted to IEEE Open Journal of the Industrial Electronics Society | will be added on publication |
-| Code, protocol and per-seed results | this repository | [github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2](https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2) |
+| Code, protocol and per-seed results | this repository | [github.com/veyselalevcan/zone-partitioned-split-learning-ics](https://github.com/veyselalevcan/zone-partitioned-split-learning-ics) |
 
 **Data sets used**
 

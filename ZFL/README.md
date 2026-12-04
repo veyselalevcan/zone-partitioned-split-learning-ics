@@ -102,7 +102,7 @@ Notes:
 
 SWaT and WADI are licensed by iTrust (Singapore University of Technology and Design). They are not redistributed with this package. They must be requested from iTrust, and the licence terms of iTrust apply. No raw dataset rows are included here.
 
-All data sit in one folder `data/` next to the repository folder (`<parent>/data/`, where `<parent>` holds `FL-WGAN-GP-GRAD-RLv2/`). The environment variable `ZFL_DATA` points the ZFL code to another folder; `ZFL_ITRUST` and `ZFL_HAI` override the two subfolders below. The GRAD-RL config uses paths relative to `../GRAD-RL`, so edit `../GRAD-RL/configs/swat.yaml` if the SWaT 2015 files are elsewhere.
+All data sit in one folder `data/` next to the repository folder (`<parent>/data/`, where `<parent>` holds the repository folder `zone-partitioned-split-learning-ics/`). The environment variable `ZFL_DATA` points the ZFL code to another folder; `ZFL_ITRUST` and `ZFL_HAI` override the two subfolders below. The GRAD-RL config uses paths relative to `../GRAD-RL`, so edit `../GRAD-RL/configs/swat.yaml` if the SWaT 2015 files are elsewhere.
 
 | Data | Expected path | Set in |
 |---|---|---|

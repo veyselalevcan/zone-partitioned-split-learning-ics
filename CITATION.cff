@@ -14,7 +14,7 @@ authors:
   - family-names: Campos
     given-names: "Luís Miguel"
     affiliation: "COPELABS, ECATI, Lusófona University, Lisbon, Portugal; PDMFC SA, Lisbon, Portugal"
-repository-code: "https://github.com/veyselalevcan/FL-WGAN-GP-GRAD-RLv2"
+repository-code: "https://github.com/veyselalevcan/zone-partitioned-split-learning-ics"
 license: MIT
 date-released: "2026-12-04"
 keywords:
