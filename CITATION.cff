@@ -14,6 +14,15 @@ authors:
   - family-names: Campos
     given-names: "Luís Miguel"
     affiliation: "COPELABS, ECATI, Lusófona University, Lisbon, Portugal; PDMFC SA, Lisbon, Portugal"
+doi: 10.5281/zenodo.24684448
+version: 1.0.0
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24684448
+    description: Zenodo archive of version 1.0.0
+  - type: doi
+    value: 10.5281/zenodo.24684447
+    description: Zenodo concept DOI (all versions)
 repository-code: "https://github.com/veyselalevcan/zone-partitioned-split-learning-ics"
 license: MIT
 date-released: "2026-12-04"

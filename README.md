@@ -7,6 +7,7 @@ Zone-partitioned split learning and cross-campaign federated anomaly detection f
 ![Protocol: fixed in advance](https://img.shields.io/badge/protocol-fixed%20in%20advance-6250d6.svg)
 ![Seeds: 5](https://img.shields.io/badge/seeds-42--46-1baf7a.svg)
 ![Paper: submitted to IEEE OJIES](https://img.shields.io/badge/paper-submitted%20to%20IEEE%20OJIES-eda100.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24684448.svg)](https://doi.org/10.5281/zenodo.24684448)
 
 This repository contains the code, configuration, design document and per-seed results for a protocol-fixed evaluation of federated anomaly detection on the iTrust SWaT water-treatment testbed, with WADI as a case study and HAI 20.07 as a second-plant check. Two federation settings are tested.
 
@@ -517,7 +518,7 @@ cd .. && python ZFL/scripts/22_paper_figures.py    # figures (written to paper/f
 
 ## Citation
 
-The paper is submitted to the IEEE Open Journal of the Industrial Electronics Society. Until it is published, please cite this repository. [`CITATION.cff`](CITATION.cff) holds the same data, and GitHub shows it under "Cite this repository".
+The paper is submitted to the IEEE Open Journal of the Industrial Electronics Society. Until it is published, please cite this repository. Version 1.0.0 (commit 69f7853) is archived on Zenodo: [10.5281/zenodo.24684448](https://doi.org/10.5281/zenodo.24684448); the DOI [10.5281/zenodo.24684447](https://doi.org/10.5281/zenodo.24684447) always resolves to the latest version. [`CITATION.cff`](CITATION.cff) holds the same data, and GitHub shows it under "Cite this repository".
 
 ```bibtex
 @misc{alevcan2026zonesplit,
@@ -525,6 +526,9 @@ The paper is submitted to the IEEE Open Journal of the Industrial Electronics So
   title        = {Zone-Partitioned Split Learning for Anomaly Detection in Industrial Control Systems:
                   A Protocol-Fixed Evaluation of Detection, Resilience and Leakage},
   year         = {2026},
+  version      = {1.0.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24684448},
   howpublished = {\url{https://github.com/veyselalevcan/zone-partitioned-split-learning-ics}},
   note         = {Submitted to IEEE Open Journal of the Industrial Electronics Society}
 }
